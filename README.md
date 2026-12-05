@@ -95,6 +95,9 @@ Modern theme inspired by Elliot Parker's "Blades Reimagined". Keyboards inspired
 
 ## 📸 Imagens / Visual Showcase
 
+### Tema Clássico (Classic Theme — v2.25.2)
+![Tema Clássico - Xbox 360 Blades](screenshots/tema-classico-2.25.2.png)
+
 ### Tema Moderno (Modern Theme — v2.25.2)
 ![Tema Moderno - Xbox 360 Blades](screenshots/tema-moderno-2.25.2.png)
 
