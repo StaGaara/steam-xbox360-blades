@@ -1,0 +1,10 @@
+{
+  "name": "Xbox 360 Blades",
+  "author": "deck",
+  "flags": [],
+  "api_version": 1,
+  "publish": {
+    "tags": ["customization"],
+    "description": "Recreation of the Xbox 360 Blades dashboard for the Steam Big Picture home."
+  }
+}

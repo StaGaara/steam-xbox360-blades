@@ -1,0 +1,160 @@
+# Xbox 360 Blades — Steam / Decky Loader
+
+## 🇧🇷 Português
+
+**Blades no Steam: feito de fã para fã 💚**
+
+Sempre gostei do dashboard Blades e quis ter essa sensação no meu portátil. Este é um projeto pessoal, um plugin para Decky Loader que venho montando e testando no meu Legion Go com SteamOS.
+
+### Três temas
+
+- **Clássico:** guias laterais (Marketplace, Comunidade, Jogos, Mídia e Sistema), cartão de perfil, Guia central, conquistas e Meus jogos.
+- **Mica:** a mesma ideia em vidro e luz, com jogo em destaque, jogados recentemente, coleções e cores em degradê.
+- **Moderno:** vitrine da loja, jogos, apps e ajustes, com 12 degradês, 20 cores, cor personalizada e modo claro.
+
+### Extras
+
+- 17 visuais e cores de teclado, entre eles mecânicos, Neon, Retrô e Synthwave
+- Avisos de conquista, com destaque para as raras no Mica
+- Proteção de tela, menu de energia e telas do Steam no estilo de cada tema
+
+### ☕ Quer apoiar?
+
+Cada tema, tela e teclado leva bastante tempo de criação, teste e correção, que faço como fã nas horas que consigo dedicar. Pretendo criar novos projetos para a comunidade do SteamOS, do Steam Deck e de outros portáteis.
+
+Se quiser incentivar, pode me pagar um café de US$ 1 no Ko-fi: https://ko-fi.com/stagaaractba
+
+O apoio é totalmente voluntário: não é uma compra, não libera download nem dá acesso a arquivos. Ele reconhece o meu tempo de trabalho. As texturas, os sons, as fontes e as marcas de terceiros pertencem aos seus donos, e nada disso está à venda.
+
+Curtir, comentar e mandar sugestões também ajuda muito. 💚
+
+### Aviso e créditos
+
+Projeto de fã, sem vínculo com a Microsoft ou a Valve.
+Material de terceiros: MC360 (Team Blackbolt), DashX360, 360dashes e XBOX360 Achievement (Kai Schtrom).
+Tema Moderno inspirado em "Blades Reimagined", de Elliot Parker. Teclados inspirados nos temas de Hooandee.
+
+---
+
+## 🇺🇸 English
+
+**Blades on Steam: made by a fan, for fans 💚**
+
+I've always loved the Blades dashboard and wanted that feeling on my handheld. This is a personal project, a Decky Loader plugin I've been building and testing on my Legion Go with SteamOS.
+
+### Three themes
+
+- **Classic:** side blades (Marketplace, Community, Games, Media and System), profile card, central Guide, achievements and My Games.
+- **Mica:** the same idea in glass and light, with a featured game, recently played, collections and gradient colors.
+- **Modern:** store showcase, games, apps and settings, with 12 gradients, 20 colors, custom color and light mode.
+
+### Extras
+
+- 17 keyboard looks and colors, including mechanical, Neon, Retro and Synthwave
+- Achievement pop-ups, with a special one for rare achievements in Mica
+- Screensaver, power menu and Steam screens styled for each theme
+
+### ☕ Want to support?
+
+Every theme, screen and keyboard takes a lot of time to design, test and fix, which I do as a fan whenever I can. I plan to create new projects for the SteamOS community, Steam Deck and other handhelds.
+
+If you'd like to encourage me, you can buy me a  coffee on Ko-fi: https://ko-fi.com/stagaaractba
+
+Support is completely voluntary: it isn't a purchase, and it doesn't unlock any download or files. It's a thank-you for my time. Third-party textures, sounds, fonts and trademarks belong to their owners, and none of them are for sale.
+
+Likes, comments and suggestions help a lot too. 💚
+
+### Notice and credits
+
+Fan project, not affiliated with Microsoft or Valve.
+Third-party material: MC360 (Team Blackbolt), DashX360, 360dashes and XBOX360 Achievement (Kai Schtrom).
+Modern theme inspired by Elliot Parker's "Blades Reimagined". Keyboards inspired by Hooandee's themes.
+
+---
+# Xbox 360 Blades 2.0
+
+Plugin do Decky que recria o dashboard "Blades" do Xbox 360 no modo Big Picture do Steam.
+Uso pessoal: texturas, sons e fonte são material de terceiros (veja `ASSETS-NOTICE.txt`).
+
+## Instalar
+Decky > engrenagem > **Developer** > **Install Plugin from ZIP file** > `xbox360-blades.zip`. Depois, reinicie o Steam.
+
+**Plugins no Guia:** **Abrir o Decky** mostra o menu original dele (loja, ajustes, remover e todos os plugins). Soltos no Guia aparecem só os que você marcar em **Fixar plugins aqui**.
+
+**Windows (experimental):** com o Decky para Windows, o mesmo pacote funciona no Big Picture. No Windows o menu de energia é o do próprio Steam e, na guia Ajustes, ficam de fora os itens que o PC não informa (brilho, bateria, volume), a rede e o desempenho.
+
+**Teclado:** em Guia > Ajustes > Temas (ou no menu do Decky), escolha com fotos o teclado, em qualquer tema: Mecânico (claro, colorido ou escuro, com teclas quase quadradas), Neon na largura toda, o do tema, Chatpad, Fliperama, Retrô, Synthwave ou o original do Steam / o de outro plugin. Enquanto um teclado do tema estiver escolhido, temas de teclado do Panel de Control ou CSS Loader ficam desligados para não se misturarem.
+
+**Tela de Configurações:** é uma só, como no vídeo (barra no alto, painel e barra de botões), sobre o mesmo fundo do tema e na cor dele.
+
+**Blades do Clássico:** bateria e hora no alto; barra com o CD do último jogo em todas as blades (também no Mica); a Comunidade tem cartão de status e grade dos amigos online.
+
+**Teclado Neon:** no seletor há paletas (Duelo, Reator, Crepúsculo, Menta, Plasma, Magma, Lendário, Ártico ou as do tema) e o tamanho Normal ou Grande. **Conquistas no Clássico:** as de um jogo aparecem em grade de ícones.
+
+**Barra Continuar:** na blade Jogos ela já vem selecionada (A joga) e o botão **Y** continua o último jogo. No Clássico a lista é curta: Biblioteca de jogos, Meus jogos, Conquistas e os 3 últimos jogos.
+
+**Menu do teclado:** cada opção mostra uma foto real do teclado naquele visual.
+
+**Detalhes do 360 (Clássico):** em Meus jogos a linha escolhida cresce; os totais de conquistas sobem contando; os botões X e B ficam apagados quando não fazem nada; ao carregar aparece o console com a roda de luzes.
+
+**Animação do CD:** no Clássico e no Mica, ao jogar pelo dashboard o CD da barra Continuar gira no próprio lugar e o jogo abre.
+
+
+**Meus jogos (Clássico e Mica):** item da blade Jogos com abas Favoritos, Recentes, Todos e Instalados, lista e painel com desenvolvedora, tempo de jogo e conquistas. **A** abre o menu do jogo (Jogar ou Instalar, Detalhes, Conquistas, Downloads e Opções); **X** joga.
+
+## Três temas
+**Nebula e Cyberpunk no Mica:** em Guia > Ajustes > Temas, na lista de cores do fundo, as duas primeiras opções (também no menu do Decky, com “Uma cor por blade” desligada). Elas valem só no Mica: o Clássico mantém as cores escolhidas para ele.
+**Cor do tema (Moderno):** em Guia > Ajustes > Temas (ou no menu do Decky), **Moderno: cor do tema** abre um seletor com 12 degradês (Nebula, Galáxia, Synthwave e outros), 20 cores lisas e uma cor personalizada, de uma ou duas cores.
+Nos três temas, a barra de cima do Steam fica escondida e as telas ocupam o lugar dela.
+
+- **Clássico:** blades, cartão do perfil (Silver ou Gold), fitas do topo e da base, como no console.
+- **Mica:** a mesma navegação em vidro, na cor do tema, com cartões e o destaque do jogo.
+- **Moderno:** conceito "Blades Reimagined" de Elliot Parker: quatro blades curvas, claras ou escuras, destaque do jogo e grade da biblioteca. No dashboard: LB/RB trocam de blade, A abre, X joga, Y abre a Biblioteca. Tem visual próprio no dashboard, no Guia, na tela de energia, nas telas do Steam, nos avisos, no volume, no teclado, na proteção de tela e nas conquistas. As páginas do Steam (inclusive a Loja, com o azul trocado pela cor de destaque) ficam escuras nos dois modos; o menu rápido (com a lista de amigos) e o menu do botão Steam seguem o modo claro ou escuro. **Jogos** também é uma vitrine (Recentes, Favoritos, Instalados e Todos; a fileira rola pelas pontas ou com LT / RT), com a opção **Jogos em vitrine** para voltar à grade. Com **Moderno: animações** (ligado por padrão), a blade leva a própria tela ao trocar, a entrada acontece em cascata, o item escolhido reage ao toque, o claro/escuro muda com um círculo que se abre e o dashboard dá boas-vindas. **Apps** é uma vitrine do que é seu (atalhos fora do Steam, favoritos, instalados e trilhas sonoras). A **Loja** é uma vitrine com jogos reais (ofertas, mais vendidos, novidades e em breve), com capa, preço em reais e desconto; precisa de internet, é atualizada a cada 30 minutos e o pedido não leva dados seus. Com **Moderno: efeito Mica** (ligado por padrão), blades, blocos, Guia, menu rápido e avisos viram vidro, com a arte do jogo atrás e brilho na cor de destaque.
+
+## Botões
+| Botão | O que faz |
+|---|---|
+| LB / RB | Troca de blade |
+| LT / RT | Pula uma página da lista |
+| A | Abre o item (um jogo abre a página dele) |
+| X | Inicia o jogo selecionado |
+| Botão Steam ou "..." | Abre o **Guia** (no Moderno, do lado do botão apertado: Steam à esquerda, "..." à direita) |
+| Mesmo botão duas vezes rápido | Abre o menu original do Steam |
+
+## Guia
+No Moderno, as conquistas mostram o destaque do jogo com anel de progresso, capas largas com medalha (jogos 100% repetem a animação da conquista rara: estrela de cristal, louros, raios, cristais que estouram e névoa de luz) e cartões completos de cada conquista. No Moderno, o volume e o brilho aparecem numa aba fina no topo, no canto direito. No Moderno, as guias trocam com **LB / RB** e a esquerda / direita andam entre os ícones de baixo. Três guias: **Steam** (atalhos, amigos, conquistas), **Ajustes** (temas, volume, brilho, bateria) e **Plugins**.
+As opções do plugin ficam em **Ajustes > Temas** e no menu do Decky.
+
+## Conquistas
+Guia > Steam > **Conquistas**: jogos com progresso e as conquistas de cada um.
+**A** abre, **B** volta, **Y** muda a ordem, **X** abre a página do jogo.
+No Mica, conquistas que menos de 10% dos jogadores têm aparecem como raras.
+
+## Avisos
+| Aviso | Quando |
+|---|---|
+| Conquista desbloqueada | Ao desbloquear (no Mica há a versão rara) |
+| Amigo online | Quando um amigo entra (todos, só favoritos ou desligado) |
+| Amigo jogando | Quando um amigo online começa um jogo |
+| Bateria fraca | Em 20% e 10%, fora da tomada |
+| Download concluído | Quando um jogo termina de instalar ou atualizar |
+
+Durante um jogo, em tamanho menor (opção **Avisos durante o jogo**): a **conquista** aparece embaixo, no centro; amigos, bateria e download aparecem no canto das notificações do Steam.
+Os avisos (e sons) de conquista e de amigo do Steam são desligados, no lugar dos nossos. Eles voltam ao que eram ao desativar ou remover o plugin. Download e bateria do Steam não são alterados.
+
+Fazem parte dos temas e ficam sempre ligados: barra de cima escondida, informações na página do jogo, tela de conquistas, substituição dos avisos do Steam, avisos de bateria fraca, de amigo online, de amigo jogando e de download concluído, a animação de conquista, as animações do Moderno, o som ao abrir um jogo e o indicador de volume.
+
+## Outros recursos
+- Cores (inclusive blades **Preto brilhante**), texturas das blades, uma cor por blade e **vídeo de fundo** (arquivos em `Vídeos/Blades`).
+- **Economia de energia:** parado por 12 s, as animações e os vídeos pausam.
+- Amigos e conversas na barra lateral; teclado nos estilos prata ou Chatpad; indicador de volume e brilho (também no jogo, no lugar do indicador do Steam); proteção de tela.
+
+## Se algo der errado
+- Tela com visual estranho depois de atualizar: reinicie o Steam.
+- Plugin sumiu: no Decky, veja se ele está desativado em Plugins.
+- Voltar a uma versão anterior: instale um zip de `~/xbox360-blades-versoes`.
+- Desinstalar o plugin apaga as opções salvas no Steam.
+
+## Para quem mantém o código
+- `dist/index.js` (front-end, sem etapa de compilação) e `main.py` (back-end: CSS nas outras janelas e vídeos).
+- Cada versão é um commit com a marca `vX.Y.Z`. `git checkout v1.3.55` volta ao estado anterior à limpeza.

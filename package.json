@@ -1,0 +1,7 @@
+{
+  "name": "xbox360-blades",
+  "version": "2.25.1",
+  "description": "Xbox 360 Blades dashboard for Steam Big Picture.",
+  "type": "module",
+  "license": "GPL-3.0-only"
+}

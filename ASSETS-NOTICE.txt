@@ -1,0 +1,17 @@
+The files in assets/ (blade, background, button and icon textures, UI sounds) and the embedded MC360 font
+come from the MC360 Xbox 360 skin by Team Blackbolt (2006), as packaged in the DeckHomeThemes/ThemeHub
+"x360" asset pack already installed on this device. They are third-party material kept here for personal use
+only; do not redistribute this plugin with them. All plugin code is original.
+
+Additionally, assets/snd/*.wav (UI sounds) and assets/x-*.png (32/64 px blade icons, x-library.png = "Games Library") were copied from the
+"DashX360 V1.3.0 Blades" fan project folder the user downloaded (an Xbox 360 Blades dashboard recreation).
+Third-party material, personal use only; do not redistribute.
+
+x-gscore.png: moeda do gamerscore extraida do pacote de recursos de uma dashboard do Xbox 360 (360dashes); apenas uso pessoal.
+x-orb.png: copiado de Assets/ do "DashX360 V1.3.0 Blades"; uso pessoal.
+
+x360-convection.ttf, snd/x360-achievement.wav: fonte e som do exemplo "XBOX360Achievement V1" (Kai Schtrom), baixado pelo usuario; material do Xbox 360, apenas uso pessoal.
+x-console.png: reduzidos de Assets/Misc do "DashX360 V1.3.0 Blades"; uso pessoal.
+x-alert.png, x-cursor-lb.png, x-cursor-rb.png: de Assets/Misc (SignIn/live-alert, SearchMenuIcons) do mesmo pacote; uso pessoal.
+kb-*.jpg: fotos tiradas do proprio teclado com cada visual.
+x-steamlogo.png: logotipo oficial da Valve (store.akamai.steamstatic.com/public/shared/images/header/logo_steam.svg) em prata; uso pessoal. kbz-*.jpg: recortes das fotos do teclado.
