@@ -1,5 +1,14 @@
 # Xbox 360 Blades — Steam / Decky Loader
 
+![Version](https://img.shields.io/badge/version-2.25.2-107C10?style=for-the-badge)
+![Platform](https://img.shields.io/badge/Decky%20Loader-SteamOS%20%7C%20Windows%20(exp.)-1b2838?style=for-the-badge)
+![License](https://img.shields.io/badge/license-GPL--3.0-blue?style=for-the-badge)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Apoiar%20%2F%20Support-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/stagaaractba)
+
+[🇧🇷 Português](#-português) • [🇺🇸 English](#-english) • [📸 Imagens / Showcase](#-imagens--visual-showcase) • [📥 Download (v2.25.2)](https://github.com/StaGaara/steam-xbox360-blades/releases/latest)
+
+---
+
 ## 🇧🇷 Português
 
 **Blades no Steam: feito de fã para fã 💚**
@@ -17,6 +26,12 @@ Sempre gostei do dashboard Blades e quis ter essa sensação no meu portátil. E
 - 17 visuais e cores de teclado, entre eles mecânicos, Neon, Retrô e Synthwave
 - Avisos de conquista, com destaque para as raras no Mica
 - Proteção de tela, menu de energia e telas do Steam no estilo de cada tema
+
+### 📥 Como instalar
+
+1. Baixe o arquivo **xbox360-blades.zip** na aba [**Releases**](https://github.com/StaGaara/steam-xbox360-blades/releases/latest).
+2. No Steam (modo Big Picture), abra **Decky** > ícone de engrenagem > **Developer** > **Install Plugin from ZIP file** > selecione xbox360-blades.zip.
+3. Reinicie o Steam.
 
 ### ☕ Quer apoiar?
 
@@ -54,6 +69,12 @@ I've always loved the Blades dashboard and wanted that feeling on my handheld. T
 - Achievement pop-ups, with a special one for rare achievements in Mica
 - Screensaver, power menu and Steam screens styled for each theme
 
+### 📥 Installation
+
+1. Download **xbox360-blades.zip** from the [**Releases**](https://github.com/StaGaara/steam-xbox360-blades/releases/latest) page.
+2. In Steam Big Picture mode, open **Decky** > gear icon > **Developer** > **Install Plugin from ZIP file** > select xbox360-blades.zip.
+3. Restart Steam.
+
 ### ☕ Want to support?
 
 Every theme, screen and keyboard takes a lot of time to design, test and fix, which I do as a fan whenever I can. I plan to create new projects for the SteamOS community, Steam Deck and other handhelds.
@@ -69,6 +90,16 @@ Likes, comments and suggestions help a lot too. 💚
 Fan project, not affiliated with Microsoft or Valve.
 Third-party material: MC360 (Team Blackbolt), DashX360, 360dashes and XBOX360 Achievement (Kai Schtrom).
 Modern theme inspired by Elliot Parker's "Blades Reimagined". Keyboards inspired by Hooandee's themes.
+
+---
+
+## 📸 Imagens / Visual Showcase
+
+### Tema Moderno (Modern Theme — v2.25.2)
+![Tema Moderno - Xbox 360 Blades](screenshots/tema-moderno-2.25.2.png)
+
+### Tema Mica (Mica Theme — v2.25.2)
+![Tema Mica - Xbox 360 Blades](screenshots/tema-mica-2.25.2.png)
 
 ---
 # Xbox 360 Blades 2.0

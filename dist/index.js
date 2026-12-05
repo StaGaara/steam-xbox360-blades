@@ -749,8 +749,8 @@ function GamerCardMica({ prof, st, accent, style, games, H }) {
   const cell = (key, path, value, label, col) => h("div", { key, style: { display: "flex", alignItems: "center", gap: 8, minWidth: 0 } },
     h("span", { style: { width: 26, height: 26, borderRadius: "50%", flex: "0 0 auto", display: "inline-flex", alignItems: "center", justifyContent: "center", background: "linear-gradient(180deg,color-mix(in srgb," + col + " 62%,#fff),color-mix(in srgb," + col + " 94%,#000))", boxShadow: "0 0 10px color-mix(in srgb," + col + " 60%,transparent),inset 0 1px 0 rgba(255,255,255,.55)" } }, ico(path)),
     h("span", { style: { display: "flex", flexDirection: "column", minWidth: 0, lineHeight: 1.05 } },
-      h("b", { style: { fontSize: 19, fontWeight: 700, whiteSpace: "nowrap", textShadow: "0 1px 3px rgba(0,0,0,.45)" } }, value),
-      h("span", { style: { fontSize: 11, letterSpacing: ".1em", textTransform: "uppercase", opacity: 0.62 } }, label)));
+      h("b", { style: { fontSize: String(value).length > 8 ? 16 : 19, fontWeight: 700, whiteSpace: "nowrap", lineHeight: "20px", textShadow: "0 1px 3px rgba(0,0,0,.45)" } }, value),
+      h("span", { style: { fontSize: 10.5, letterSpacing: ".03em", whiteSpace: "nowrap", textTransform: "uppercase", opacity: 0.62 } }, label)));
   return h("div", { className: "x3m-gc", style },
     h(Avatar, { url: prof.avatar, size: Math.min(74, H * 0.145), st, accent }),
     h("div", { style: { flex: 1, minWidth: 0, overflow: "hidden", display: "flex", flexDirection: "column", gap: 5 } },
@@ -760,7 +760,7 @@ function GamerCardMica({ prof, st, accent, style, games, H }) {
           h("img", { src: tex("x-gscore"), alt: "", style: { width: 24, height: 24, imageRendering: "auto", filter: "invert(1) sepia(1) saturate(6) hue-rotate(-14deg) brightness(1.08) drop-shadow(0 0 5px rgba(255,200,60,.65)) drop-shadow(0 1px 2px rgba(0,0,0,.5))" } }),
           fmtNum(prof.ach.unlocked)) : null),
       st.motto ? h("div", { style: { fontSize: 13, lineHeight: 1.1, fontStyle: "italic", opacity: 0.8, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" } }, st.motto) : null,
-      h("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", columnGap: 12, rowGap: 6 } },
+      h("div", { style: { display: "grid", gridTemplateColumns: "auto auto", justifyContent: "space-between", columnGap: 8, rowGap: 6 } },
         cell("j", GUIDE_ICON.pad, fmtNum(games.length), "Jogos", "#4cd964"),
         cell("h", "M12 7v5l3 2M12 3a9 9 0 100 18 9 9 0 000-18z", fmtNum(prof.hours), "Horas", "#ff9f2e"),
         hasAch ? cell("a", GUIDE_ICON.trophy, prof.ach.unlocked + "/" + fmtNum(prof.ach.total), "Conquistas", "#ffd23f") : null,
