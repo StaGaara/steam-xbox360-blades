@@ -1,11 +1,11 @@
 # Xbox 360 Blades — Steam / Decky Loader
 
-![Version](https://img.shields.io/badge/version-2.25.2-107C10?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-2.27.1-107C10?style=for-the-badge)
 ![Platform](https://img.shields.io/badge/Decky%20Loader-SteamOS%20%7C%20Windows%20(exp.)-1b2838?style=for-the-badge)
 ![License](https://img.shields.io/badge/license-GPL--3.0-blue?style=for-the-badge)
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-Apoiar%20%2F%20Support-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/stagaaractba)
 
-[🇧🇷 Português](#-português) • [🇺🇸 English](#-english) • [📸 Imagens / Showcase](#-imagens--visual-showcase) • [📥 Download (v2.25.2)](https://github.com/StaGaara/steam-xbox360-blades/releases/latest)
+[🇧🇷 Português](#-português) • [🇺🇸 English](#-english) • [📸 Imagens / Showcase](#-imagens--visual-showcase) • [📥 Download (v2.27.1)](https://github.com/StaGaara/steam-xbox360-blades/releases/latest)
 
 ---
 
@@ -26,11 +26,13 @@ Sempre gostei do dashboard Blades e quis ter essa sensação no meu portátil. E
 - 17 visuais e cores de teclado, entre eles mecânicos, Neon, Retrô e Synthwave
 - Avisos de conquista, com destaque para as raras no Mica
 - Proteção de tela, menu de energia e telas do Steam no estilo de cada tema
+- **Idioma (PT-BR e Inglês):** segue automaticamente o idioma do Steam ou pode ser escolhido manualmente em *Idioma / Language* nos ajustes do plugin
+- **Configurações seguras:** cópia automática em `~/homebrew/settings/Xbox 360 Blades/settings.json`, restaurada caso o Steam perca os dados locais
 
 ### 📥 Como instalar
 
-1. Baixe o arquivo **xbox360-blades.zip** na aba [**Releases**](https://github.com/StaGaara/steam-xbox360-blades/releases/latest).
-2. No Steam (modo Big Picture), abra **Decky** > ícone de engrenagem > **Developer** > **Install Plugin from ZIP file** > selecione xbox360-blades.zip.
+1. Baixe o arquivo **`xbox360-blades.zip`** na aba [**Releases**](https://github.com/StaGaara/steam-xbox360-blades/releases/latest).
+2. No Steam (modo Big Picture), abra **Decky** > ícone de engrenagem > **Developer** > **Install Plugin from ZIP file** > selecione `xbox360-blades.zip`.
 3. Reinicie o Steam.
 
 ### ☕ Quer apoiar?
@@ -68,18 +70,20 @@ I've always loved the Blades dashboard and wanted that feeling on my handheld. T
 - 17 keyboard looks and colors, including mechanical, Neon, Retro and Synthwave
 - Achievement pop-ups, with a special one for rare achievements in Mica
 - Screensaver, power menu and Steam screens styled for each theme
+- **Language (English & PT-BR):** follows Steam's language automatically or can be selected manually under *Idioma / Language* in the plugin settings
+- **Safe settings backup:** automatically backed up to `~/homebrew/settings/Xbox 360 Blades/settings.json` and restored if Steam loses browser storage
 
 ### 📥 Installation
 
-1. Download **xbox360-blades.zip** from the [**Releases**](https://github.com/StaGaara/steam-xbox360-blades/releases/latest) page.
-2. In Steam Big Picture mode, open **Decky** > gear icon > **Developer** > **Install Plugin from ZIP file** > select xbox360-blades.zip.
+1. Download **`xbox360-blades.zip`** from the [**Releases**](https://github.com/StaGaara/steam-xbox360-blades/releases/latest) page.
+2. In Steam Big Picture mode, open **Decky** > gear icon > **Developer** > **Install Plugin from ZIP file** > select `xbox360-blades.zip`.
 3. Restart Steam.
 
 ### ☕ Want to support?
 
 Every theme, screen and keyboard takes a lot of time to design, test and fix, which I do as a fan whenever I can. I plan to create new projects for the SteamOS community, Steam Deck and other handhelds.
 
-If you'd like to encourage me, you can buy me a  coffee on Ko-fi: https://ko-fi.com/stagaaractba
+If you'd like to encourage me, you can buy me a $1 coffee on Ko-fi: https://ko-fi.com/stagaaractba
 
 Support is completely voluntary: it isn't a purchase, and it doesn't unlock any download or files. It's a thank-you for my time. Third-party textures, sounds, fonts and trademarks belong to their owners, and none of them are for sale.
 
@@ -95,13 +99,13 @@ Modern theme inspired by Elliot Parker's "Blades Reimagined". Keyboards inspired
 
 ## 📸 Imagens / Visual Showcase
 
-### Tema Clássico (Classic Theme — v2.25.2)
+### Tema Clássico (Classic Theme)
 ![Tema Clássico - Xbox 360 Blades](screenshots/tema-classico-2.25.2.png)
 
-### Tema Moderno (Modern Theme — v2.25.2)
+### Tema Moderno (Modern Theme)
 ![Tema Moderno - Xbox 360 Blades](screenshots/tema-moderno-2.25.2.png)
 
-### Tema Mica (Mica Theme — v2.25.2)
+### Tema Mica (Mica Theme)
 ![Tema Mica - Xbox 360 Blades](screenshots/tema-mica-2.25.2.png)
 
 ---
@@ -192,3 +196,7 @@ Fazem parte dos temas e ficam sempre ligados: barra de cima escondida, informaç
 ## Para quem mantém o código
 - `dist/index.js` (front-end, sem etapa de compilação) e `main.py` (back-end: CSS nas outras janelas e vídeos).
 - Cada versão é um commit com a marca `vX.Y.Z`. `git checkout v1.3.55` volta ao estado anterior à limpeza.
+
+**Idioma:** o plugin fala português (Brasil) e inglês. No modo Automático ele segue o idioma do Steam; para escolher à mão, use Idioma / Language nos ajustes do plugin no Decky. As frases do próprio Steam (configurações, página do jogo, rodapés) seguem o idioma do Steam.
+
+**Configurações seguras:** as suas escolhas ficam também numa cópia em `~/homebrew/settings/Xbox 360 Blades/settings.json`; se o Steam perder os dados do navegador, o plugin restaura a cópia sozinho.

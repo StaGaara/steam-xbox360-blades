@@ -20,6 +20,14 @@ try:
 except Exception:  # fora do Decky (testes)
     _HOME = os.path.expanduser("~")
 
+# copia de seguranca das configuracoes: o Steam guarda as escolhas no localStorage, que pode ser perdido (queda de energia, limpeza do cache);
+# esta copia fica na pasta de configuracoes do Decky, que sobrevive a reinicios, atualizacoes e reinstalacoes do plugin
+try:
+    _SETTINGS_DIR = decky.DECKY_PLUGIN_SETTINGS_DIR  # type: ignore
+except Exception:
+    _SETTINGS_DIR = os.path.join(_HOME, ".config", "blades-dashboard")
+SETTINGS_FILE = os.path.join(_SETTINGS_DIR, "settings.json")
+
 # videos de fundo: o usuario coloca arquivos em ~/Videos/Blades e o backend os serve em http://127.0.0.1:1338/v/<arquivo>
 VIDEO_DIR = os.path.join(_HOME, "Videos", "Blades")
 VIDEO_PORT = 1338
@@ -119,10 +127,10 @@ async def _value(session, ws_url, expression, wait=False):
 
 
 # vitrine da Loja (tema Moderno): lista publica da loja Steam; o pedido nao leva nenhum dado do usuario
-STORE_URL = "https://store.steampowered.com/api/featuredcategories?cc=br&l=brazilian"
+STORE_URL = "https://store.steampowered.com/api/featuredcategories?cc=br&l=%s"
 STORE_KEYS = ("specials", "top_sellers", "new_releases", "coming_soon")
 STORE_TTL = 1800
-_store = {"at": 0.0, "data": None}
+_store = {"at": 0.0, "data": None, "lang": ""}
 
 
 def _ssl_context():
@@ -151,23 +159,24 @@ def _store_items(block):
 
 
 class Plugin:
-    async def store_featured(self) -> dict:
+    async def store_featured(self, lang: str = "brazilian") -> dict:
         """Ofertas, mais vendidos, lancamentos e em breve (com capa e preco), guardados por 30 minutos."""
-        if _store["data"] and time.time() - _store["at"] < STORE_TTL:
+        lang = "english" if lang == "english" else "brazilian"
+        if _store["data"] and _store["lang"] == lang and time.time() - _store["at"] < STORE_TTL:
             return _store["data"]
         try:
             timeout = aiohttp.ClientTimeout(total=12)
             async with aiohttp.ClientSession(timeout=timeout) as session:
-                async with session.get(STORE_URL, ssl=_ssl_context()) as response:
+                async with session.get(STORE_URL % lang, ssl=_ssl_context()) as response:
                     raw = await response.json(content_type=None)
             cats = {k: _store_items(raw.get(k)) for k in STORE_KEYS}
             if not any(cats.values()):
                 raise ValueError("lista vazia")
-            _store.update(at=time.time(), data={"ok": True, "cats": cats})
+            _store.update(at=time.time(), lang=lang, data={"ok": True, "cats": cats})
             return _store["data"]
         except Exception:
             # sem internet: devolve a ultima lista, se houver
-            return _store["data"] or {"ok": False}
+            return (_store["data"] if _store["lang"] == lang else None) or {"ok": False}
 
     async def _main(self):
         _applied.clear()
@@ -194,6 +203,30 @@ class Plugin:
         await runner.setup()
         await web.TCPSite(runner, "127.0.0.1", VIDEO_PORT).start()
         self._runner = runner
+
+    async def load_settings(self) -> str:
+        """Copia das configuracoes (texto JSON) ou vazio."""
+        try:
+            with open(SETTINGS_FILE, encoding="utf8") as f:
+                data = f.read()
+            json.loads(data)
+            return data
+        except Exception:
+            return ""
+
+    async def save_settings(self, data: str) -> bool:
+        try:
+            json.loads(data)
+            os.makedirs(_SETTINGS_DIR, exist_ok=True)
+            tmp = SETTINGS_FILE + ".tmp"
+            with open(tmp, "w", encoding="utf8") as f:
+                f.write(data)
+                f.flush()
+                os.fsync(f.fileno())
+            os.replace(tmp, SETTINGS_FILE)
+            return True
+        except Exception:
+            return False
 
     async def list_videos(self) -> list:
         """Videos disponiveis em ~/Videos/Blades (so os formatos que o Steam toca)."""

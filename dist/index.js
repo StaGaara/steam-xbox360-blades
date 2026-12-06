@@ -13,7 +13,8 @@ try { api = internals.connect(2, NAME); } catch { api = internals.connect(1, NAM
 const routerHook = api.routerHook;
 
 const R = SP_REACT;
-const h = R.createElement;
+// (h, traducao e idioma: mais abaixo, depois das configuracoes)
+const hRaw = R.createElement;
 const HOME_ROUTE = "/library/home";
 const STORE_KEY = "x360blades.enabled";
 const ASSET = "http://127.0.0.1:1337/plugins/" + encodeURIComponent(NAME) + "/assets/";
@@ -67,10 +68,14 @@ let bladeHook = null;
 const PAL_TEX = { aurora: "orange", oceano: "blue", floresta: "green", violeta: "purple" };
 // configuracoes (estilo, paleta, cor do classico)
 const SETTINGS_KEY = "x360blades.settings";
+// as escolhas ficam no localStorage do Steam e tambem numa copia em arquivo (backend); se o localStorage vier vazio (perdido), a copia volta
+const SETTINGS_WAS_EMPTY = safe(() => { const r = localStorage.getItem(SETTINGS_KEY); return !r || !JSON.parse(r).cv; }, true);
+let settingsBackup = null, settingsBackupTimer = 0;
+const backupSettings = () => { clearTimeout(settingsBackupTimer); settingsBackupTimer = setTimeout(() => { safe(() => settingsBackup && settingsBackup(JSON.stringify(settingsRaw))); }, 350); };
 // Steam no Windows (Decky nao oficial): o que depende do SteamOS e ajustado
 const IS_WIN = (() => { try { return /Windows/i.test(navigator.userAgent); } catch (e) { return false; } })();
 let ecoPaused = false; // economia de energia: animacoes continuas e videos parados (ver startEco)
-const SETTINGS_DEFAULTS = { style: "classic", palette: "aurora", classicColor: "auto", skin: true, frame: true, footer: false, bg: "auto", motto: "", avatarFrame: "round", intro: true, perBlade: false, frameMode: "auto",
+const SETTINGS_DEFAULTS = { style: "classic", palette: "aurora", classicColor: "auto", skin: true, frame: true, footer: false, bg: "auto", motto: "", avatarFrame: "round", intro: true, perBlade: false, frameMode: "auto", lang: "auto",
   };
 let settingsNow = { ...SETTINGS_DEFAULTS,
   ...safe(() => JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}"), {}) };
@@ -95,7 +100,76 @@ const effSettings = (r) => {
 };
 let settingsRaw = settingsNow;
 settingsNow = effSettings(settingsRaw);
+// ---------- idioma: o plugin segue o idioma do Steam (portugues do Brasil ou ingles) ou o que for escolhido nos ajustes ----------
+let LANG = "pt";
+const L_CACHE = new Map();
+const EN = {"Abas":"Tabs","A biblioteca completa do Steam":"Your complete Steam library","A para abrir a biblioteca":"Press A to open the library","Abre o Guia no lugar dos menus laterais (o menu rápido e o Decky continuam no Guia)":"Opens the Guide instead of the side menus (Quick Access and Decky stay in the Guide)","Abrir a biblioteca nativa do Steam":"Open Steam's native library","Abrir a página do jogo":"Open the game page","Abrir a web":"Open the web","Abrir o Decky":"Open Decky","Ainda não jogado":"Not played yet","Ajustes":"Settings","Ajustes do plugin":"Plugin settings","Algodão-doce":"Cotton candy","Amarelo neon":"Neon yellow","Amigo":"Friend","Amigo online no Steam":"Friend online on Steam","Amigos":"Friends","Amigos online":"Friends online","Animação de conquista":"Achievement animation","Animação de conquista (360)":"Achievement animation (classic)","Animações de entrada":"Entrance animations","Aparece no dashboard depois de um tempo parado, sem jogo aberto":"Appears on the dashboard after a while idle, with no game running","Aperte o botão Steam ou o \\\"...\\\" duas vezes rápido para abrir o menu rápido original do Steam em vez do Guia":"Press the Steam or \\\"...\\\" button twice quickly to open Steam's original Quick Access menu instead of the Guide","Aperte qualquer botão":"Press any button","Aplicar":"Apply","Aplicar estilo nas telas do Steam":"Apply the style to Steam screens","Apps":"Apps","Armazenamento":"Storage","Arquivos da pasta Vídeos/Blades":"Files from the Videos/Blades folder","Arte do jogo selecionado":"Selected game artwork","Atalhos":"Shortcuts","Ativar dashboard":"Turn dashboard on","Atualização concluída":"Update complete","Audio":"Audio","Aurora":"Aurora","Automático (blades, menus sem blades)":"Automatic (blades, menus without blades)","Aviso especial (estouro de cristais, estrela e névoa de luz) para conquistas que menos de 10% dos jogadores têm; só no tema Mica":"Special notice (crystal burst, star and light mist) for achievements that fewer than 10% of players have; Mica theme only","Avisos durante o jogo":"Notices during games","Avisos e alertas":"Notices and alerts","Azul":"Blue","Azul elétrico":"Electric blue","Backspace":"Backspace","Baixando ":"Downloading ","Barra Continuar jogo":"Continue game bar","Barra com o CD do último jogo, em todas as blades (Clássico e Mica)":"Bar with the last game's disc on every blade (Classic and Mica)","Bateria":"Battery","Bateria e energia":"Battery and power","Bateria fraca":"Low battery","Bem-vindo de volta":"Welcome back","Biblioteca":"Library","Biblioteca Steam":"Steam Library","Biblioteca de jogos":"Game library","Biblioteca, loja e menus":"Library, store and menus","Blades azul-noite no lugar das brancas":"Midnight-blue blades instead of the white ones","Blades coloridas":"Colored blades","Blades e blocos de vidro, arte do jogo atrás das telas e brilho na cor de destaque":"Blades and glass panels, game art behind the screens and a glow in the accent color","Blades e itens deslizam ao abrir o dashboard":"Blades and items slide in when the dashboard opens","Blades nas bordas (menus sem blades)":"Blades on the edges (menus without blades)","Bloqueada":"Locked","Bloqueadas primeiro":"Locked first","Branco gelo":"Ice white","Brasa":"Ember","Brilho":"Brightness","Brilhos de vidro":"Glass sparkles","Buscando ofertas e lançamentos":"Looking for deals and releases","Buscar":"Search","Cada blade passa a usar a sua própria cor. A cor do tema fica guardada.":"Each blade now uses its own color. The theme color is kept.","Cada seção com a sua cor (Marketplace laranja, Comunidade dourado, Jogos verde, Mídia azul, Sistema roxo). Desligada, o tema inteiro usa uma cor só.":"Each section with its own color (Marketplace orange, Community gold, Games green, Media blue, System purple). When off, the whole theme uses a single color.","CapsLock":"CapsLock","Capturas":"Captures","Capturas de tela":"Screenshots","Carbono":"Carbon","Card grande com a arte e o logo do jogo selecionado, ao lado do cartão do perfil (só no tema Mica, blade Jogos)":"Large card with the selected game's art and logo, next to the profile card (Mica theme only, Games blade)","Carmesim":"Crimson","Carregando":"Loading","Carregando a loja…":"Loading the store…","Carregando conquistas…":"Loading achievements…","Cartão do perfil (Clássico)":"Profile card (Classic)","Chatpad":"Chatpad","Ciano neon":"Neon cyan","Clássico (Xbox 360)":"Classic","Coleções":"Collections","Coloque arquivos .mp4 ou .webm na pasta Vídeos/Blades":"Put .mp4 or .webm files in the Videos/Blades folder","Coloque vídeos em Vídeos/Blades":"Put videos in Videos/Blades","Comunidade":"Community","Comunidade Steam":"Steam Community","Concluir":"Done","Conectado":"Connected","Configurações":"Settings","Configurações do Steam":"Steam settings","Conquista":"Achievement","Conquista desbloqueada":"Achievement unlocked","Conquista rara (Mica)":"Rare achievement (Mica)","Conquista rara desbloqueada":"Rare achievement unlocked","Conquista secreta":"Secret achievement","Conquistas":"Achievements","Conquistas ":"Achievements ","Conquistas do jogo":"Game achievements","Conquistas por data":"Achievements by date","Conquistas por nome":"Achievements by name","Conta e amigos":"Account and friends","Continuar":"Continue","Continuar jogando":"Keep playing","Continuar: ":"Continue: ","Continue jogando para desbloquear.":"Keep playing to unlock.","Controle parental e compartilhamento":"Parental controls and sharing","Conversas":"Chats","Convites":"Invites","Convites de jogo":"Game invites","Cor":"Color","Cor das blades":"Blade color","Cor diferente em cada blade":"A different color on each blade","Cor do fundo":"Background color","Cor do fundo e dos menus":"Background and menu color","Cor do tema":"Theme color","Cor fixa":"Fixed color","Cor personalizada":"Custom color","Cores do jogo":"Game colors","Cores do jogo selecionado":"Selected game's colors","Cores do teclado Neon":"Neon keyboard colors","Cores lisas":"Solid colors","Crepúsculo":"Twilight","Criar cor personalizada…":"Create custom color…","Cromo":"Chrome","Cyberpunk":"Cyberpunk","Dashboard":"Dashboard","Dashboard na tela inicial":"Dashboard on the home screen","Decky":"Decky","Degradê (duas cores)":"Gradient (two colors)","Degradês":"Gradients","Demos":"Demos","Desativar dashboard":"Turn dashboard off","Desbloqueada ":"Unlocked ","Desejos":"Wishlist","Desempenho":"Performance","Desenvolvedora":"Developer","Desliga este dashboard":"Turns this dashboard off","Desligada":"Off","Desligado":"Off","Desligar":"Power off","Destaque":"Highlight","Destaque do jogo (Mica)":"Game highlight (Mica)","Destaques, categorias e uma fileira que rola. Desligado, volta a grade da biblioteca":"Highlights, categories and a scrolling row. When off, the library grid returns","Detalhes":"Details","Detalhes além da cor, sobre o formato das blades (funciona no Clássico e no Mica)":"Details beyond color, about the shape of the blades (works in Classic and Mica)","Detalhes da conquista":"Achievement details","Detalhes do jogo":"Game details","Discos e espaço livre":"Drives and free space","Do tema":"From the theme","Dourado":"Gold","Download concluído":"Download complete","Downloads":"Downloads","Downloads e atualizações":"Downloads and updates","Duelo":"Duel","Economia de energia":"Power saving","Em breve":"Coming soon","Em destaque":"Featured","Em execução: ":"Running: ","Em uso: ":"In use: ","Energia":"Power","Enter":"Enter","Escolha o visual do teclado, com fotos":"Choose the keyboard look, with photos","Esconder a barra de cima":"Hide the top bar","Esmeralda":"Emerald","Estado":"Status","Estilo":"Style","Estilo Mica (vidro)":"Mica style (glass)","Estilo Moderno (novo)":"Modern style (new)","Estilo Clássico":"Classic style","Exibição":"Display","Experimente antes de comprar":"Try before you buy","Faixas de vidro e fundo da seção":"Glass bands and the section background","Faltam ":"Left: ","Família":"Family","Favoritos":"Favorites","Fibra de carbono":"Carbon fiber","Fixar plugins aqui":"Pin plugins here","Fliperama":"Arcade","Floresta":"Forest","Frase do perfil":"Profile motto","Free to Play na loja":"Free to Play in the store","Fundo animado":"Animated background","Fundo reage ao jogo":"Background reacts to the game","Galáxia":"Galaxy","Gelo":"Ice","Geral":"General","Gold":"Gold","Grade":"Grid","Grande":"Large","Grupos, guias e oficina":"Groups, guides and workshop","Grátis":"Free","Guia":"Guide","Guia central nos botões Steam e ...":"Central Guide on the Steam and ... buttons","Horas":"Hours","Igual ao fundo":"Same as background","Imagens dos seus jogos":"Pictures from your games","Indicador de volume":"Volume indicator","Indicador de volume do tema":"Theme volume indicator","Instalado":"Installed","Instalados":"Installed","Instalar":"Install","Intensidade":"Intensity","Início":"Home","Início do Steam":"Steam home","Itens e brindes com pontos Steam":"Items and freebies with Steam points","Jogado ":"Played ","Jogado hoje":"Played today","Jogado ontem":"Played yesterday","Jogado há ":"Played ","Jogador":"Player","Jogadores que têm":"Players who have it","Jogados recentemente":"Recently played","Jogando ":"Playing ","Jogar":"Play","Jogo":"Game","Jogos":"Games","Jogos gratuitos":"Free games","Jogos por nome":"Games by name","Jogos por progresso":"Games by progress","Jogos por último acesso":"Games by last played","Jogos que você quer":"Games you want","Jogável":"Playable","LB RB":"LB RB","Lançamento":"Release","Lançamentos recentes na loja":"Recent releases in the store","Lançamentos, ofertas e demos":"Releases, deals and demos","Laranja":"Orange","Laranja neon":"Neon orange","Lava":"Lava","Lendário":"Legendary","Ligada":"On","Ligado":"On","Lilás":"Lilac","Lista de amigos":"Friends list","Lista de desejos":"Wishlist","Listras":"Stripes","Loja":"Store","Loja Steam":"Steam Store","Loja de pontos":"Points Shop","Loja indisponível":"Store unavailable","Magenta":"Magenta","Magma":"Magma","Mais opções":"More options","Mais vendidos":"Top sellers","Marketplace":"Marketplace","Matiz":"Hue","Mecânico claro":"Mechanical light","Mecânico colorido":"Mechanical colorful","Mecânico escuro":"Mechanical dark","Mensagens dos amigos":"Friends' messages","Menta":"Mint","Menu do Steam":"Steam menu","Menu rápido e plugins (Decky)":"Quick Access and plugins (Decky)","Metal escovado":"Brushed metal","Meu perfil":"My profile","Meus jogos":"My games","Mica (vidro)":"Mica (glass)","Moderno (novo)":"Modern (new)","Moderno: Jogos em vitrine":"Modern: Games showcase","Moderno: cor do tema":"Modern: theme color","Moderno: efeito Mica":"Modern: Mica effect","Moderno: escolher cor":"Modern: choose color","Moderno: modo escuro":"Modern: dark mode","Modo claro":"Light mode","Modo escuro":"Dark mode","Mods e conteúdo da comunidade":"Mods and community content","Moldura do avatar":"Avatar frame","Moldura nas telas do Steam":"Frame on Steam screens","Mostra conquista, amigos, bateria e download por cima do jogo, pelo sistema de notificações do Steam":"Shows achievements, friends, battery and downloads over the game, through Steam's notification system","Mudar ordem":"Change order","Mudar para o modo claro":"Switch to light mode","Mudar para o modo escuro":"Switch to dark mode","Mythic":"Mythic","Mídia":"Media","Músicas dos seus jogos":"Music from your games","Nada em ":"Nothing in ","Navegador":"Browser","Nebula":"Nebula","Nenhum":"None","Nenhum amigo online agora":"No friends online right now","Nenhum download ativo":"No active downloads","Nenhum jogo aqui":"No games here","Nenhum jogo com conquistas encontrado":"No games with achievements found","Nenhum jogo em execução":"No game running","Nenhuma":"None","Nenhuma conquista encontrada":"No achievements found","Neon":"Neon","None":"None","Normal (do Steam)":"Normal (Steam's own)","Notificações":"Notifications","Novidades":"New releases","Nunca jogado":"Never played","Não foi possível ler as conquistas":"Couldn't read the achievements","Não foi possível ler as conquistas deste jogo":"Couldn't read this game's achievements","Não suportado":"Not supported","Névoa (clássico)":"Mist (classic)","O que voce quer fazer?":"What would you like to do?","O que você quer fazer?":"What would you like to do?","Oceano":"Ocean","Ofertas":"Deals","Offline":"Offline","Oficina":"Workshop","Online":"Online","Open Tray":"Open Tray","Opções de ":"Options for ","Opções do jogo":"Game options","Orbe brilhante":"Shiny orb","Ordem":"Order","Original / outro plugin":"Original / other plugin","Os detalhes aparecem quando ela for desbloqueada.":"The details appear once it is unlocked.","Os jogos mais comprados agora":"The best-selling games right now","Ouro":"Gold","Padrão do estilo":"Style default","Parado por 12 s, com jogo aberto ou bateria fraca: as animações do fundo e os vídeos pausam e voltam ao primeiro toque":"After 12 s idle, with a game running or low battery: background animations and videos pause and resume at the first touch","Perfil":"Profile","Perfurado":"Perforated","Personalizada":"Custom","Plasma":"Plasma","Plugins":"Plugins","Pode ser diferente do fundo":"Can differ from the background","Pontuação":"Score","Por blade":"Per blade","Porcentagem e economia":"Percentage and savings","Prata":"Silver","Prata (original)":"Silver (original)","Preto brilhante":"Glossy black","Primeira cor":"First color","Procurar na biblioteca":"Search the library","Progresso de conquistas":"Achievement progress","Progresso de conquistas dos seus jogos":"Achievement progress across your games","Promoções da Steam":"Steam sales","Propriedades":"Properties","Protetor de tela":"Screen saver","Proteção de tela":"Screen saver","Próximos lançamentos":"Upcoming releases","Página do jogo":"Game page","Pôr do sol":"Sunset","Quadrada":"Square","Rara":"Rare","Reator":"Reactor","Recentes":"Recent","Rede":"Network","Rede e Wi-Fi":"Network and Wi-Fi","Redonda":"Round","Reiniciar":"Restart","Restam ":"Left: ","Retrô":"Retro","Rosa choque":"Hot pink","Roxo":"Purple","Segunda cor":"Second color","Selecionar":"Select","Sem conexão com a Steam. A para abrir a loja.":"No connection to Steam. Press A to open the store.","Sem fundo":"No background","Sem vídeo (usar a cor)":"No video (use the color)","Sempre só o fundo":"Always only the background","Seu perfil da Steam":"Your Steam profile","Seus jogos":"Your games","Shift":"Shift","Silver":"Silver","Silver (cinza-prata) ou Gold (dourado)":"Silver (gray) or Gold","Sistema":"System","Steam":"Steam","Steam Deck":"Steam Deck","Suas coleções":"Your collections","Suspender":"Suspend","Suspender, reiniciar ou desligar":"Suspend, restart or shut down","Synthwave":"Synthwave","Só no centro":"Center only","Tab":"Tab","Tamanho":"Size","Tamanho do teclado":"Keyboard size","Teclado":"Keyboard","Teclado do tema":"Theme keyboard","Tela e resolução":"Display and resolution","Tela e som":"Display and sound","Tela toda":"Full screen","Tela toda (passa por trás das blades) ou só no miolo entre as blades":"Full screen (behind the blades) or only the middle between the blades","Telas do Steam":"Steam screens","Temas":"Themes","Temas e opções":"Themes and options","Tempo de jogo":"Play time","Textura das blades":"Blade texture","Todas as ":"All ","Todos":"All","Todos os amigos":"All friends","Toque duplo abre o menu rápido":"Double tap opens Quick Access","Transmissões":"Broadcasts","Transmissões ao vivo da comunidade":"Live community broadcasts","Trilha sonora":"Soundtrack","Trilhas sonoras":"Soundtracks","Trocar as cores":"Swap the colors","Turquesa":"Turquoise","Uma cor por blade":"One color per blade","Uma cor só para tudo: vale a cor escolhida em Cor do fundo.":"One color for everything: the one chosen in Background color applies.","Vale para o fundo, o Guia, os menus e as telas do Steam":"Applies to the background, the Guide, the menus and Steam screens","Veja em Downloads":"See it in Downloads","Ver conquistas":"View achievements","Ver na loja":"View in store","Verde":"Green","Verde vivo":"Vivid green","Verde neon":"Neon green","Verificado":"Verified","Vermelho vivo":"Vivid red","Vidro":"Glass","Violeta":"Violet","Violeta elétrico":"Electric violet","Voltar":"Back","Voltar ao jogo / Config. de controle / ... / Sair do jogo":"Back to game / Controller settings / ... / Exit game","Voltar às cores prontas":"Back to the ready-made colors","Volume":"Volume","Volume e dispositivos de som":"Volume and sound devices","Vídeo (pasta Vídeos/Blades)":"Video (Videos/Blades folder)","Vídeo de fundo":"Background video","Vídeo: onde aparece":"Video: where it appears","Welcome back":"Welcome back","Wi-Fi e conexão":"Wi-Fi and connection","Ártico":"Arctic","Áudio":"Audio","Ônix":"Onyx","Última vez":"Last played","“Uma cor por blade” está ligada. Escolher uma cor aqui vai desligá-la.":"“One color per blade” is on. Choosing a color here will turn it off.","“Uma cor por blade” está ligada: cada blade usa a sua cor e a cor do tema não vale. Desligue a opção acima para escolher o fundo e as blades.":"“One color per blade” is on: each blade uses its own color and the theme color doesn't apply. Turn the option above off to choose the background and the blades.","“Uma cor por blade” foi desligada para aplicar a cor escolhida.":"“One color per blade” was turned off to apply the chosen color.","★ 100% COMPLETO":"★ 100% COMPLETE","✓ Desbloqueada em ":"✓ Unlocked on ","100% completo":"100% complete","ainda não jogado":"not played yet","arte do jogo":"game art","rara":"rare","têm":"have it","10 minutos":"10 minutes","2 minutos":"2 minutes","20 minutos":"20 minutes","5 minutos":"5 minutes","Xbox Guide":"Guide","Blades Reimagined":"Blades Reimagined","Indicador de volume Xbox":"Volume indicator","Teclado estilo Xbox":"Keyboard in the theme style","Verde Xbox":"Vivid green","Language":"Language"};
+const EN_RULES = [
+  [/^Jogado há (\d+) dias?$/, "Played $1 days ago"], [/^há (\d+) dias?$/, "$1 days ago"], [/^Jogando (.+)$/, "Playing $1"], [/^Em execução: (.+)$/, "Running: $1"],
+  [/^Opções de (.+)$/, "Options for $1"], [/^Baixando (\d+)%$/, "Downloading $1%"], [/^Faltam (\d+)$/, "$1 left"], [/^Restam (\d+)%$/, "$1% left"],
+  [/^Restam (\d+)%  ·  conecte o carregador$/, "$1% left  ·  plug in the charger"], [/^Nada em (.+) ainda$/, "Nothing in $1 yet"], [/^Todas as (\d+) conquistas$/, "All $1 achievements"],
+  [/^(\d+) de (\d+) desbloqueadas$/, "$1 of $2 unlocked"], [/^(\d+) desbloqueadas em (\d+) jogos$/, "$1 unlocked in $2 games"], [/^(\d+) desbloqueadas  ·  (\d+) completos$/, "$1 unlocked  ·  $2 complete"],
+  [/^([\d.,]+) desbloqueadas$/, "$1 unlocked"], [/^(\d+) jogo completo$/, "$1 game complete"], [/^(\d+) jogos completos$/, "$1 games complete"], [/^(\d+) jogos?$/, "$1 games"],
+  [/^Desbloqueada (.+)$/, "Unlocked $1"], [/^✓ Desbloqueada em (.+)$/, "✓ Unlocked on $1"], [/^([\d.,]+) jogos na biblioteca  ·  (\d+) amigos online$/, "$1 games in library  ·  $2 friends online"],
+  [/^([\d.,]+) jogos na biblioteca$/, "$1 games in library"], [/^([\d.,]+) conquistas na biblioteca$/, "$1 achievements in library"], [/^(.+) jogos: favoritos, recentes, todos e instalados$/, "$1 games: favorites, recent, all and installed"],
+  [/^(menos de [\d.,]+|[\d.,]+)% dos jogadores$/, (m, a) => a.replace("menos de", "less than") + "% of players"], [/^Meus jogos  –  (.+)$/, "My games  –  $1"],
+  [/^(\d+) min jogados$/, "$1 min played"], [/^(\d+) h jogadas$/, "$1 h played"], [/^(.+) está jogando$/, "$1 is playing"], [/^(.+) está online$/, "$1 is online"], [/^(\d+) minutos$/, "$1 minutes"],
+  [/^(\d+) amigos? online$/, "$1 friends online"], [/^(\d+) em jogo$/, "$1 playing"], [/^(\d+) \/ (\d+) amigos online$/, "$1 / $2 friends online"], [/^(\d+) horas?$/, "$1 hours"],
+];
+Object.assign(EN, { "Automático (idioma do Steam)": "Automatic (Steam language)", "Português (Brasil)": "Português (Brasil)", "English": "English", "Idioma / Language": "Language / Idioma" });
+Object.assign(EN, { "está online": "is online", "está jogando": "is playing", "conquistas": "achievements", "Jogos instalados localmente": "Games installed locally", "Sem categoria": "Uncategorized", "Jogos instalados": "Installed games", "Biblioteca Steam": "Steam Library", "Meus jogos": "My games" });
+EN_RULES.unshift([/^(\d+) de (\d+) conquistas$/, "$1 of $2 achievements"], [/^Conquistas (\d+)%$/, "Achievements $1%"], [/^([\d.,]+) conquistas$/, "$1 achievements"], [/^Recentes  (\d+)–(\d+) de (\d+)$/, "Recent  $1–$2 of $3"], [/^Em uso: (.+)$/, "In use: $1"]);
+const EN_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const EN_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+function L(s) {
+  if (LANG !== "en" || typeof s !== "string" || s.length < 2) return s;
+  let r = L_CACHE.get(s);
+  if (r !== undefined) return r;
+  r = EN[s];
+  if (r === undefined) {
+    r = s;
+    const tr = s.trim();
+    if (tr && tr !== s) { const m0 = /^(\s*)([\s\S]*?)(\s*)$/.exec(s); r = m0[1] + L(m0[2]) + m0[3]; L_CACHE.set(s, r); return r; }
+    if (/\s·\s/.test(s)) { r = s.split(/(\s+·\s+)/).map((p) => (/^\s*·\s*$/.test(p) ? p : L(p))).join(""); if (r !== s) { L_CACHE.set(s, r); return r; } }
+    for (const [re, to] of EN_RULES) {
+      if (!to) continue;
+      const m = re.exec(s);
+      if (!m) continue;
+      r = typeof to === "function" ? to(...m) : to.replace(/\$(\d)/g, (_, i) => L(m[i]));
+      break;
+    }
+  }
+  if (L_CACHE.size > 4000) L_CACHE.clear();
+  L_CACHE.set(s, r);
+  return r;
+}
+const T_PROPS = ["label", "description", "title", "alt", "placeholder", "aria-label", "valueText", "sub", "strTitle", "text"];
+const tk = (k) => (typeof k === "string" ? L(k) : Array.isArray(k) ? k.map(tk) : k);
+const tp = (p) => { if (!p || typeof p !== "object") return p; let o = null; for (const k of T_PROPS) { const v = p[k]; if (typeof v === "string") { const t = L(v); if (t !== v) { if (!o) o = { ...p }; o[k] = t; } } } return o || p; };
+const h0 = R.createElement;
+const h = (t, p, ...k) => (LANG === "en" ? h0(t, tp(p), ...k.map(tk)) : h0(t, p, ...k));
+const isEn = () => LANG === "en";
+const DSEP = () => (LANG === "en" ? "." : ",");
+const TSEP = () => (LANG === "en" ? "," : ".");
+const dateLocale = () => (LANG === "en" ? "en-US" : "pt-BR");
+const STEAM_LANG_KEY = "x360blades.steamLang";
+let steamLang = safe(() => localStorage.getItem(STEAM_LANG_KEY) || "", "");
+const langFromSteam = (n) => (/portug|brazil/i.test(n || "") || !n ? "pt" : "en");
+let langListener = null;
+function computeLang() {
+  const pref = (settingsRaw && settingsRaw.lang) || "auto";
+  const next = pref === "pt" || pref === "en" ? pref : langFromSteam(steamLang);
+  if (next !== LANG) { LANG = next; L_CACHE.clear(); return true; }
+  return false;
+}
+safe(() => Promise.resolve(window.SteamClient.Settings.GetCurrentLanguage()).then((n) => {
+  if (!n || n === steamLang) return;
+  steamLang = n; safe(() => localStorage.setItem(STEAM_LANG_KEY, n));
+  if (langListener && computeLang()) langListener();
+}).catch(() => {}));
+computeLang();
 const sListeners = new Set();
+langListener = () => sListeners.forEach((l) => l());
 function setSetting(key, value) {
   const micaOn = settingsRaw.style === "mica" && !!MICA_BASE[settingsRaw.micaColor];
   settingsRaw = { ...settingsRaw, [key]: value };
@@ -103,6 +177,8 @@ function setSetting(key, value) {
   if (micaOn && (key === "themeColor" || key === "bladeColor")) settingsRaw = { ...settingsRaw, micaColor: "", perBlade: false };
   if (micaOn && key === "perBlade") settingsRaw = { ...settingsRaw, micaColor: "" };
   safe(() => localStorage.setItem(SETTINGS_KEY, JSON.stringify(settingsRaw)));
+  backupSettings();
+  if (key === "lang") computeLang();
   settingsNow = effSettings(settingsRaw);
   sListeners.forEach((l) => l());
 }
@@ -170,9 +246,9 @@ function artUrl(game) {
   }, null);
 }
 function ago(sec) {
-  if (!sec) return "Nunca jogado";
+  if (!sec) return L("Nunca jogado");
   const d = Math.floor((Date.now() / 1000 - sec) / 86400);
-  return d <= 0 ? "Jogado hoje" : d === 1 ? "Jogado ontem" : "Jogado há " + d + " dias";
+  return L(d <= 0 ? "Jogado hoje" : d === 1 ? "Jogado ontem" : "Jogado há " + d + " dias");
 }
 const userName = () => safe(() => window.App?.m_CurrentUser?.strAccountName, "") || "Jogador";
 // ---------- perfil do jogador (gamercard) ----------
@@ -213,7 +289,7 @@ function useProfile(games) {
   const ach = R.useMemo(achTotals, []);
   return { ...p, hours, ach };
 }
-const fmtNum = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+const fmtNum = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, TSEP());
 // amigos online como itens da blade Comunidade
 // "Amigos"/"Conversas": abre a barra lateral de amigos do Steam (igual ao botao do menu rapido); se falhar, cai na pagina /chat
 function openFriends(steamid) {
@@ -342,7 +418,7 @@ function MyGames({ closeModal }) {
   const panelW = 470, panel = !game ? null : h("div", { style: { position: "absolute", right: 96, top: 128, width: panelW, bottom: 108, boxSizing: "border-box", padding: 16, borderRadius: 10, background: "rgba(255,255,255,.13)", border: "1.5px solid rgba(255,255,255,.45)", boxShadow: "inset 0 0 24px rgba(255,255,255,.14)", overflow: "hidden", color: "#fff", textShadow: "0 1px 2px rgba(0,0,0,.45)" } },
     one(game.name, { fontSize: 24, paddingBottom: 8, marginBottom: 12, borderBottom: "1px solid rgba(255,255,255,.45)" }),
     h("div", { style: { display: "flex", gap: 14, alignItems: "flex-start" } }, thumb(game, 74), h("div", { style: { minWidth: 0 } },
-      info("Desenvolvedora", det.dev), info("Tempo de jogo", minutes >= 60 ? (minutes / 60).toFixed(1).replace(".", ",") + " h" : minutes ? minutes + " min" : "ainda não jogado"), info("Última vez", game.last ? ago(game.last).replace("Jogado ", "") : ""), info("Tamanho", bytes ? (bytes / 1073741824).toFixed(1).replace(".", ",") + " GB" : ""))),
+      info("Desenvolvedora", det.dev), info("Tempo de jogo", minutes >= 60 ? (minutes / 60).toFixed(1).replace(".", DSEP()) + " h" : minutes ? minutes + " min" : "ainda não jogado"), info("Última vez", game.last ? ago(game.last).replace(/^(Jogado|Played) /, "") : ""), info("Tamanho", bytes ? (bytes / 1073741824).toFixed(1).replace(".", DSEP()) + " GB" : ""))),
     menu && det.text ? h("div", { style: { fontSize: 15.5, lineHeight: 1.42, marginTop: 14, maxHeight: 132, overflow: "hidden" } }, det.text) : null,
     h("div", { style: { display: "flex", justifyContent: "space-between", fontSize: 19, marginTop: 16, paddingBottom: 6, borderBottom: "1px solid rgba(255,255,255,.45)" } }, h("span", null, "Conquistas"), h("span", null, !ach ? load360(24) : ach.length ? h("span", null, h(CountUp, { key: game.id, to: done.length }), " / " + ach.length) : "este jogo não tem")),
     ach && ach.length ? h("div", { style: { display: "grid", gridTemplateColumns: "repeat(6,1fr)", gap: 8, marginTop: 10 } }, done.concat(ach.filter((a) => !a.bAchieved)).slice(0, menu ? 6 : 18).map((a, n) => h("div", { key: n, style: { height: 62, borderRadius: 7, background: "rgba(0,0,0,.55)", border: "1px solid rgba(255,255,255,.35)", overflow: "hidden", opacity: a.bAchieved ? 1 : .45 } }, a.strImage ? h("img", { src: a.strImage, alt: "", style: { width: "100%", height: "100%", objectFit: "cover" } }) : null))) : null);
@@ -372,7 +448,7 @@ function openMyGames() {
     const d = mainDoc();
     if (d && d.head && !d.getElementById("x3b-guide-css")) { const e = d.createElement("style"); e.id = "x3b-guide-css"; e.textContent = CSS + GUIDE_CSS; d.head.appendChild(e); }
     sfxMenuIn();
-    myGamesModal = window.DFL.showModal(h(MyGames, { closeModal: closeMyGames }), window, { strTitle: "Meus jogos" });
+    myGamesModal = window.DFL.showModal(h(MyGames, { closeModal: closeMyGames }), window, { strTitle: L("Meus jogos") });
   });
 }
 function gameItems(games) {
@@ -1574,6 +1650,7 @@ function holdNotice(o) {
   }, 2000);
 }
 function showAchievement(o) {
+  if (isEn()) o = { ...o, title: L(o.title), name: L(o.name), sub: L(o.sub), title2: L(o.title2), sub2: L(o.sub2) };
   if (runningApps().length) {
     // conquista: no centro (como no dashboard); amigos, bateria e download: no canto, como os avisos do Steam
     const center = settingsNow.inGame !== false && useComposition && !o.person && !o.battery && !o.download;
@@ -1665,7 +1742,7 @@ function startFriendOnline() {
 }
 // ---------- conquista rara (Mica): menos de RARE_PCT% dos jogadores ----------
 const RARE_PCT = 10;
-const rareOpts = (name, pct, game) => ({ rare: true, title: "Conquista rara desbloqueada", sub: game || name, title2: name, sub2: (pct < 0.1 ? "menos de 0,1" : pct.toFixed(1).replace(".", ",")) + "% dos jogadores" });
+const rareOpts = (name, pct, game) => ({ rare: true, title: "Conquista rara desbloqueada", sub: game || name, title2: name, sub2: (pct < 0.1 ? "menos de 0,1" : pct.toFixed(1).replace(".", DSEP())) + "% dos jogadores" });
 // porcentagem mundial da conquista, quando o aviso do Steam nao a traz (espera no maximo 2,5 s)
 function achGlobalPct(app, a) {
   const ask = safe(() => window.SteamClient.Apps.GetMyAchievementsForApp(String(app)), null);
@@ -1701,7 +1778,7 @@ function startAch() {
       else achGlobalPct(app, a).then(finish, () => finish(0));
     }
   }), null);
-  safe(() => { window.__x3bOpenGuide = openGuide; window.__x3bOpenColors = openColors; window.__x3bOpenSaver = openSaver; window.__x3bCloseSaver = closeSaver; window.__x3bNotice = showAchievement; window.__x3bThemeIcon = themeIcon; window.__x3bPower = () => powerMenu(); window.__x3bSkinCss = skinCss; window.__x3bMyGames = openMyGames; window.__x3bCloseMyGames = closeMyGames; window.__x3bCfgBars = syncCfgBars; window.__x3bDiscDemo = () => { const g = lastGameOf(loadGames()); if (g) spinDisc(g, () => {}); }; window.__x3bOpenVisual = openVisual; window.__x3bLookCss = (o) => kbLookCss(effSettings({ ...settingsRaw, ...o })) + cfgLookCss(effSettings({ ...settingsRaw, ...o })); window.__x3bKbCss = (o) => { const e = effSettings({ ...settingsRaw, ...o }); return skinCss(e, "main") + kbLookCss(e); }; window.__x3bCfgShot = (o) => { const e = effSettings({ ...settingsRaw, ...o }); return { css: skinCss(e, "main") + kbLookCss(e) + cfgLookCss(e), bg: skinBgHtml(e, 4, null) }; }; }); // ganchos de apoio para testes
+  safe(() => { window.__x3bOpenGuide = openGuide; window.__x3bOpenColors = openColors; window.__x3bOpenSaver = openSaver; window.__x3bCloseSaver = closeSaver; window.__x3bNotice = showAchievement; window.__x3bThemeIcon = themeIcon; window.__x3bPower = () => powerMenu(); window.__x3bSkinCss = skinCss; window.__x3bMyGames = openMyGames; window.__x3bCloseMyGames = closeMyGames; window.__x3bCfgBars = syncCfgBars; window.__x3bDiscDemo = () => { const g = lastGameOf(loadGames()); if (g) spinDisc(g, () => {}); }; window.__x3bOpenVisual = openVisual; window.__x3bSet = setSetting; window.__x3bL = (t, lang) => { const o = LANG; LANG = lang || "en"; const r = L(t); LANG = o; return r; }; window.__x3bLookCss = (o) => kbLookCss(effSettings({ ...settingsRaw, ...o })) + cfgLookCss(effSettings({ ...settingsRaw, ...o })); window.__x3bKbCss = (o) => { const e = effSettings({ ...settingsRaw, ...o }); return skinCss(e, "main") + kbLookCss(e); }; window.__x3bCfgShot = (o) => { const e = effSettings({ ...settingsRaw, ...o }); return { css: skinCss(e, "main") + kbLookCss(e) + cfgLookCss(e), bg: skinBgHtml(e, 4, null) }; }; }); // ganchos de apoio para testes
   return () => safe(() => reg && reg.unregister && reg.unregister());
 }
 function guideItems(close) {
@@ -1888,7 +1965,7 @@ function achGames() {
   }, []);
 }
 const achSort = (l) => l.slice().sort((a, b) => (b.bAchieved ? 1 : 0) - (a.bAchieved ? 1 : 0) || (a.bAchieved ? b.rtUnlocked - a.rtUnlocked : (b.flAchieved || 0) - (a.flAchieved || 0)));
-const achDate = (t) => (t ? new Date(t * 1000).toLocaleDateString("pt-BR") : "");
+const achDate = (t) => (t ? new Date(t * 1000).toLocaleDateString(dateLocale()) : "");
 // ---------- Mica: a mesma estrutura de blades do dashboard, em vidro; arte do jogo ao fundo, destaque com anel de progresso, grade de capas / de conquistas e cartao de detalhes ----------
 const ACHM_CSS = "@keyframes x3am-in{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}" +
   "@keyframes x3am-hero{from{clip-path:ellipse(0% 150% at 100% 50%)}to{clip-path:ellipse(170% 150% at 100% 50%)}}";
@@ -1956,7 +2033,7 @@ function achViewMica(v) {
         h("div", { style: { fontSize: 14, marginTop: 8, lineHeight: 1.35, opacity: 0.78, maxHeight: 56, overflow: "hidden" } }, secret ? "Os detalhes aparecem quando ela for desbloqueada." : a.strDescription || ""),
         h("div", { style: { marginTop: 12 } }, chip(a.bAchieved ? "✓ " + achDate(a.rtUnlocked) : a.flMaxProgress > 0 ? Math.round(a.flCurrentProgress) + " / " + Math.round(a.flMaxProgress) : "Bloqueada", a.bAchieved)),
         a.flAchieved > 0 ? h("div", { style: { width: "100%", marginTop: "auto" } },
-          h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 13, marginBottom: 6, opacity: 0.9 } }, h("span", { style: { display: "flex", alignItems: "center", gap: 6, fontWeight: r ? 700 : 400 } }, r ? gem(15) : null, r ? "Rara" : "Jogadores que têm"), h("span", null, Number(a.flAchieved).toFixed(1).replace(".", ",") + "%")),
+          h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 13, marginBottom: 6, opacity: 0.9 } }, h("span", { style: { display: "flex", alignItems: "center", gap: 6, fontWeight: r ? 700 : 400 } }, r ? gem(15) : null, r ? "Rara" : "Jogadores que têm"), h("span", null, Number(a.flAchieved).toFixed(1).replace(".", DSEP()) + "%")),
           h("div", { style: { height: 7, borderRadius: 4, background: "rgba(255,255,255,.18)", overflow: "hidden" } }, h("div", { style: { width: Math.max(2, Math.min(100, a.flAchieved)) + "%", height: "100%", background: r ? "linear-gradient(90deg,#fff," + accent + ")" : accent } }))) : null);
     }
     below = [sec(sortLabel, x0 + 2, gw - 4), v.grid("c" + game.id + sortLabel, { position: "absolute", left: x0 - 10, top: gridTop - 10, width: gw + 20, height: gridH + 10, overflowY: "auto", overflowX: "hidden", display: "flex", flexWrap: "wrap", alignContent: "flex-start", gap, padding: 10, boxSizing: "border-box", scrollbarWidth: "none" }, tiles), detail];
@@ -2131,7 +2208,7 @@ function openGuide(tab, mode) {
     const d = mainDoc();
     if (d && d.head && !d.getElementById("x3b-guide-css")) { const e = d.createElement("style"); e.id = "x3b-guide-css"; e.textContent = CSS + GUIDE_CSS; d.head.appendChild(e); }
     sfxMenuIn();
-    guideModal = window.DFL.showModal(screen ? h(AchScreen, { closeModal: closeGuide }) : h(GuideModal, { closeModal: closeGuide, initialTab: want, mode, side }), window, { strTitle: screen ? "Conquistas" : "Guia" });
+    guideModal = window.DFL.showModal(screen ? h(AchScreen, { closeModal: closeGuide }) : h(GuideModal, { closeModal: closeGuide, initialTab: want, mode, side }), window, { strTitle: L(screen ? "Conquistas" : "Guia") });
     return true;
   } catch (e) {
     console.warn("[Xbox 360 Blades] erro ao abrir o Guia", e);
@@ -2968,7 +3045,7 @@ function mWelcome(prof) {
   setTimeout(() => safe(() => {
     if (!isLive() || achBusy || runningApps().length || curPath() !== "/library/home") return;
     const d = mainDoc(); if (!d || !d.body) return;
-    const node = achModern(d, { title: prof.name, name: "Bem-vindo de volta", image: prof.avatar });
+    const node = achModern(d, { title: prof.name, name: "Bem-vindo de volta", image: prof.avatar, welcome: true });
     setTimeout(() => safe(() => node.remove()), 5200);
     node.querySelectorAll("*").forEach((e) => { e.style.animationDuration = "5s"; });
   }), 1500);
@@ -3008,7 +3085,7 @@ function openPower() {
     const d = mainDoc();
     if (d && d.head && !d.getElementById("x3b-guide-css")) { const e = d.createElement("style"); e.id = "x3b-guide-css"; e.textContent = CSS + GUIDE_CSS; d.head.appendChild(e); }
     sfxMenuIn();
-    mPowerModal = window.DFL.showModal(h(PowerModal, { closeModal: closePower }), window, { strTitle: "Energia" });
+    mPowerModal = window.DFL.showModal(h(PowerModal, { closeModal: closePower }), window, { strTitle: L("Energia") });
   });
 }
 // icone de cada tema no seletor: Classico (a esfera do 360), Mica (a mesma esfera em vidro) e Moderno (o logo do topo da tela sobre o degrade)
@@ -3065,7 +3142,7 @@ function ColorModal({ closeModal }) {
 }
 function openColors() {
   if (mColorModal) return;
-  safe(() => { sfxMenuIn(); mColorModal = window.DFL.showModal(h(ColorModal, { closeModal: closeColors }), window, { strTitle: "Cor do tema" }); });
+  safe(() => { sfxMenuIn(); mColorModal = window.DFL.showModal(h(ColorModal, { closeModal: closeColors }), window, { strTitle: L("Cor do tema") }); });
 }
 // no Windows o menu de energia e sempre o do proprio Steam (la "desligar" e "sair do Steam" sao coisas diferentes)
 const powerMenu = () => (settingsNow.style === "modern" && !IS_WIN ? openPower() : nav("OpenPowerMenu"));
@@ -3161,20 +3238,20 @@ function mShelfCells(list, off, G, make) {
 // Loja: vitrine com jogos reais (capa, preco e desconto) vindos da loja Steam, por categoria, e os atalhos embaixo
 const M_STORE_TABS = [["specials", "Ofertas", "https://store.steampowered.com/specials"], ["top_sellers", "Mais vendidos", "https://store.steampowered.com/charts/topsellers/global/"],
   ["new_releases", "Novidades", "https://store.steampowered.com/explore/new/"], ["coming_soon", "Em breve", "https://store.steampowered.com/explore/upcoming/"]];
-let mStoreCache = { at: 0, data: null, busy: false };
+let mStoreCache = { at: 0, data: null, busy: false, lang: "" };
 function useStoreData(active) {
   const [data, setData] = R.useState(mStoreCache.data);
   R.useEffect(() => {
-    if (!active || (mStoreCache.data && mStoreCache.data.ok && Date.now() - mStoreCache.at < 1800000)) { setData(mStoreCache.data); return undefined; }
+    if (!active || (mStoreCache.data && mStoreCache.data.ok && mStoreCache.lang === LANG && Date.now() - mStoreCache.at < 1800000)) { setData(mStoreCache.data); return undefined; }
     let alive = true;
     const fn = callBackend("store_featured");
-    const done = (r) => { mStoreCache = { at: Date.now(), data: r && r.ok ? r : { ok: false }, busy: false }; if (alive) setData(mStoreCache.data); };
-    Promise.resolve(fn ? fn() : null).then(done, () => done(null));
+    const done = (r) => { mStoreCache = { at: Date.now(), data: r && r.ok ? r : { ok: false }, busy: false, lang: LANG }; if (alive) setData(mStoreCache.data); };
+    Promise.resolve(fn ? fn(isEn() ? "english" : "brazilian") : null).then(done, () => done(null));
     return () => { alive = false; };
   }, [active]);
   return data;
 }
-const mMoney = (cents, cur) => { const v = (cents / 100).toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, "."); return cur === "BRL" ? "R$ " + v : cur + " " + v; };
+const mMoney = (cents, cur) => { const v = (cents / 100).toFixed(2).replace(".", DSEP()).replace(/\B(?=(\d{3})+(?!\d))/g, TSEP()); return cur === "BRL" ? "R$ " + v : cur + " " + v; };
 function mStore(games, H, cat, data, off) {
   const by = new Map(bladeItems("market", games).map((i) => [i.key, i])), G = mShelfGeo(H), { h1, tabY, chipY } = G;
   const tab = M_STORE_TABS[cat] || M_STORE_TABS[0];
@@ -4025,7 +4102,7 @@ function VisualModal({ closeModal }) {
 }
 function openVisual() {
   if (mVisualModal) return;
-  safe(() => { sfxMenuIn(); mVisualModal = window.DFL.showModal(h(VisualModal, { closeModal: closeVisual }), window, { strTitle: "Teclado" }); });
+  safe(() => { sfxMenuIn(); mVisualModal = window.DFL.showModal(h(VisualModal, { closeModal: closeVisual }), window, { strTitle: L("Teclado") }); });
 }
 function modSkinCss(st, kind) {
   const p = mPal(st), acc = p.acc, fill = p.fill;
@@ -4154,14 +4231,14 @@ function modSkinCss(st, kind) {
 }
 
 // ---------- Moderno: avisos (capsula preta com anel na cor de destaque, como o "Welcome back" do video) ----------
-const MA_CSS = "#x3b-ach.mod{position:fixed;left:0;right:0;bottom:7%;display:flex;justify-content:center;pointer-events:none;z-index:2147483300;font-family:'Motiva Sans','Open Sans',Arial,sans-serif}" +
-  "#x3b-ach.mod .box{display:flex;align-items:center;height:57px;box-sizing:border-box;border-radius:29px;background:rgba(16,19,22,.94);border:1.5px solid var(--acc);box-shadow:0 0 8px color-mix(in srgb,var(--acc) 26%,transparent),0 8px 22px rgba(0,0,0,.42);overflow:hidden;color:#fff;animation:x3ma-box 7s cubic-bezier(.22,.8,.25,1) both}" +
-  "#x3b-ach.mod .dot{position:relative;width:44px;height:44px;margin:0 5px;flex:0 0 auto;border-radius:50%;background:rgba(0,0,0,.42);animation:x3ma-dot 7s both}#x3b-ach.mod .dot>*{position:absolute;inset:0;border-radius:50%}" +
-  "#x3b-ach.mod .dot svg{width:30px;height:30px;margin:7px}#x3b-ach.mod .dot img{width:100%;height:100%;object-fit:cover;animation:x3ma-img 7s both}" +
+const MA_CSS = "#x3b-ach.mod{--h:57px;--d:44px;--f1:16px;--f2:13px;--tw:330px;--pr:24px;position:fixed;left:0;right:0;bottom:7%;display:flex;justify-content:center;pointer-events:none;z-index:2147483300;font-family:'Motiva Sans','Open Sans',Arial,sans-serif}" +
+  "#x3b-ach.mod.big{--h:78px;--d:62px;--f1:22px;--f2:16.5px;--tw:450px;--pr:30px}#x3b-ach.mod .box{display:flex;align-items:center;height:var(--h);box-sizing:border-box;border-radius:calc(var(--h)/2 + 1px);background:rgba(16,19,22,.94);border:1.5px solid var(--acc);box-shadow:0 0 8px color-mix(in srgb,var(--acc) 26%,transparent),0 8px 22px rgba(0,0,0,.42);overflow:hidden;color:#fff;animation:x3ma-box 7s cubic-bezier(.22,.8,.25,1) both}" +
+  "#x3b-ach.mod .dot{position:relative;width:var(--d);height:var(--d);margin:0 calc(var(--h)*.09);flex:0 0 auto;border-radius:50%;background:rgba(0,0,0,.42);animation:x3ma-dot 7s both}#x3b-ach.mod .dot>*{position:absolute;inset:0;border-radius:50%}" +
+  "#x3b-ach.mod .dot svg{width:calc(var(--d)*.68);height:calc(var(--d)*.68);margin:calc(var(--d)*.16)}#x3b-ach.mod .dot img{width:100%;height:100%;object-fit:cover;animation:x3ma-img 7s both}" +
   "#x3b-ach.mod .tx{display:flex;flex-direction:column;justify-content:center;max-width:0;padding:0;white-space:nowrap;overflow:hidden;animation:x3ma-tx 7s cubic-bezier(.22,.8,.25,1) both}" +
-  "#x3b-ach.mod .tx b{font-size:16px;font-weight:600;line-height:1.25}#x3b-ach.mod .tx span{font-size:13px;opacity:.75;line-height:1.25;overflow:hidden;text-overflow:ellipsis}" +
+  "#x3b-ach.mod .tx b{font-size:var(--f1);font-weight:600;line-height:1.25}#x3b-ach.mod .tx span{font-size:var(--f2);opacity:.75;line-height:1.25;overflow:hidden;text-overflow:ellipsis}" +
   "@keyframes x3ma-box{0%{transform:translateY(40px) scale(.4);opacity:0}6%{transform:none;opacity:1}93%{transform:none;opacity:1}100%{transform:translateY(24px) scale(.5);opacity:0}}" +
-  "@keyframes x3ma-tx{0%,8%{max-width:0;padding-right:0}18%,84%{max-width:330px;padding-right:24px}93%,100%{max-width:0;padding-right:0}}" +
+  "@keyframes x3ma-tx{0%,8%{max-width:0;padding-right:0}18%,84%{max-width:var(--tw);padding-right:var(--pr)}93%,100%{max-width:0;padding-right:0}}" +
   "@keyframes x3ma-dot{0%,10%{transform:scale(1)}15%{transform:scale(1.14)}20%,100%{transform:scale(1)}}@keyframes x3ma-img{0%,30%{opacity:0;transform:scale(.6)}36%,100%{opacity:1;transform:none}}";
 function achModern(d, o) {
   const w = d.defaultView || window;
@@ -4171,7 +4248,8 @@ function achModern(d, o) {
   // com o Mica o vidro e translucido e desfoca o que esta atras (sobre um jogo fica um pouco mais denso, para ler bem)
   css.textContent = MA_CSS + (mMica(settingsNow) ? "#x3b-ach.mod .box{background:rgba(16,19,22," + (o.fit || o.center ? ".78" : ".52") + ");backdrop-filter:blur(18px) saturate(1.3)}" : "");
   const old = d.getElementById("x3b-ach"); if (old) old.remove();
-  const root = el("div", "mod"); root.id = "x3b-ach";
+  const big = !(o.person || o.battery || o.download || o.welcome); // conquistas um pouco maiores que os avisos de amigos, bateria e download
+  const root = el("div", big ? "mod big" : "mod"); root.id = "x3b-ach";
   root.style.setProperty("--acc", mAccent(settingsNow));
   const box = el("div", "box", root), dot = el("div", "dot", box);
   const path = o.download ? DOWNLOAD_PATH : o.battery ? BATTERY_PATH : STEAM_PATH;
@@ -4185,9 +4263,9 @@ function achModern(d, o) {
   root.__ms = ACH_MS;
   if (o.fit) {
     // dentro do aviso do Steam (janela pequena): encolhe para caber, considerando o texto ja aberto
-    const need = 57 + Math.min(330, tx.scrollWidth) + 25;
-    const k = Math.min(1, (w.innerWidth - 12) / need, (w.innerHeight - 10) / 57);
-    root.style.bottom = Math.round((w.innerHeight - 57) / 2) + "px"; root.style.transform = "scale(" + k.toFixed(3) + ")";
+    const BH = big ? 78 : 57, need = BH + Math.min(big ? 450 : 330, tx.scrollWidth) + 25;
+    const k = Math.min(1, (w.innerWidth - 12) / need, (w.innerHeight - 10) / BH);
+    root.style.bottom = Math.round((w.innerHeight - BH) / 2) + "px"; root.style.transform = "scale(" + k.toFixed(3) + ")";
   }
   return root;
 }
@@ -4356,7 +4434,7 @@ function achViewModern(v) {
     if (!list || !list.length) body = v.grid("c" + game.id, gridStyle, [wrap(0, areaW, ch, !!list, "", h("div", { style: { height: "100%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 17 } }, list ? "Não foi possível ler as conquistas" : "Carregando conquistas…"))]);
     else body = v.grid("c" + game.id + sortLabel, gridStyle, list.map((a, n) => {
       const got = !!a.bAchieved, secret = a.bHidden && !got, r = rare(a), prog = !got && a.flMaxProgress > 0 ? Math.min(100, a.flCurrentProgress / a.flMaxProgress * 100) : null;
-      const pctTxt = a.flAchieved > 0 ? Number(a.flAchieved).toFixed(1).replace(".", ",") + "%" : "";
+      const pctTxt = a.flAchieved > 0 ? Number(a.flAchieved).toFixed(1).replace(".", DSEP()) + "%" : "";
       return wrap(n, cw, ch, n === sel, got && r ? " rare" : "", [
         h("div", { key: "i", style: { position: "absolute", left: 12, top: 13, width: 70, height: 70, borderRadius: "50%", boxSizing: "border-box", border: "3px solid " + (got ? acc : "rgba(140,144,160,.45)"), boxShadow: got ? "0 0 14px color-mix(in srgb," + acc + " 55%,transparent)" : "none", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(0,0,0,.35)", color: "#fff" } },
           secret || !a.strImage ? h("span", { style: { fontSize: 30, opacity: .6 } }, "?") : h("img", { src: a.strImage, alt: "", loading: "lazy", decoding: "async", style: { width: "100%", height: "100%", objectFit: "cover", filter: got ? "none" : "grayscale(1) brightness(.55)" } })),
@@ -4543,6 +4621,26 @@ const callBackend = (name) => safe(() => api.callable(name), null);
 const syncMenuSkin = callBackend("apply_menu_skin");
 const syncWebSkin = callBackend("apply_web_skin");
 const listVideosApi = callBackend("list_videos");
+// copia das configuracoes em arquivo: grava a cada mudanca e restaura se o Steam perdeu o localStorage
+settingsBackup = callBackend("save_settings");
+safe(() => {
+  const load = callBackend("load_settings");
+  if (!load) return;
+  Promise.resolve(load()).then((txt) => {
+    const file = txt ? safe(() => JSON.parse(txt), null) : null;
+    if (SETTINGS_WAS_EMPTY && file && file.cv) {
+      const overrides = { footer: false, friendsSide: true, modernTopBar: true, gameInfo: true, batteryNotice: true, friendPlay: true, replaceSteam: true, achScreen: true, hud: true,
+        pageSound: true, friendAnim: "all", downloadNotice: true, achAnim: true, modernAnim: true, discAnim: true, dashHints: true };
+      settingsRaw = { ...SETTINGS_DEFAULTS, ...file, ...overrides };
+      safe(() => localStorage.setItem(SETTINGS_KEY, JSON.stringify(settingsRaw)));
+      computeLang();
+      settingsNow = effSettings(settingsRaw);
+      sListeners.forEach((l) => l());
+      console.log("[Blades Dashboard] configuracoes restauradas da copia");
+    } else if (!SETTINGS_WAS_EMPTY && !file) backupSettings(); // primeira vez: cria a copia
+    else if (!SETTINGS_WAS_EMPTY && txt !== JSON.stringify(settingsRaw)) backupSettings(); // mantem a copia em dia
+  }).catch(() => {});
+});
 function useVideos() {
   const [v, setV] = R.useState([]);
   R.useEffect(() => { let alive = true; if (listVideosApi) Promise.resolve(safe(() => listVideosApi(), [])).then((r) => { if (alive && Array.isArray(r)) setV(r); }).catch(() => {}); return () => { alive = false; }; }, []);
@@ -5253,7 +5351,7 @@ function SaverModal({ closeModal }) {
         h("div", { className: "x3b-saver-clock", style: { position: "absolute", left: "50%", top: "50%", textAlign: "center", color: "#f4f6f8", textShadow: st.style === "modern" ? "none" : "0 0 40px " + (pal.accent || "#fff") + ",0 4px 18px rgba(0,0,0,.6)", fontFamily: st.style === "modern" ? '"Motiva Sans","Open Sans",sans-serif' : undefined } },
           st.style === "modern" ? h("svg", { width: 40, height: 40, viewBox: "0 0 24 24", "aria-hidden": "true", style: { marginBottom: 18, color: mAccent(st) } }, h("defs", null, h("linearGradient", { id: "x3b-saver-grad", x1: 0, y1: 0, x2: 1, y2: 1 }, h("stop", { offset: "15%", stopColor: mAccent(st) }), h("stop", { offset: "85%", stopColor: mAcc2(st) }))), h("path", { fill: "url(#x3b-saver-grad)", d: STEAM_PATH })) : null,
           h("div", { style: { fontSize: 150, fontWeight: 300, letterSpacing: ".04em", lineHeight: 1 } }, hh + ":" + mm),
-          h("div", { style: { fontSize: 26, opacity: .78, marginTop: 8 } }, dias[now.getDay()] + ", " + now.getDate() + " de " + meses[now.getMonth()]),
+          h("div", { style: { fontSize: 26, opacity: .78, marginTop: 8 } }, isEn() ? EN_DAYS[now.getDay()] + ", " + EN_MONTHS[now.getMonth()] + " " + now.getDate() : dias[now.getDay()] + ", " + now.getDate() + " de " + meses[now.getMonth()]),
           h("div", { style: { fontSize: 17, opacity: .5, marginTop: 30, letterSpacing: ".12em", textTransform: "uppercase" } }, "Aperte qualquer botão")))));
 }
 const SAVER_CSS = "@keyframes x3b-saver-move{0%{transform:translate(-62%,-62%)}25%{transform:translate(-38%,-58%)}50%{transform:translate(-40%,-40%)}75%{transform:translate(-64%,-44%)}100%{transform:translate(-62%,-62%)}}.x3b-saver-clock{animation:x3b-saver-move 120s ease-in-out infinite}\n" +
@@ -5706,7 +5804,7 @@ function QamPanel() {
   const on = useEnabled();
   const st = useSettings();
   const D = window.DFL || {};
-  const opt = (arr) => arr.map(([data, label]) => ({ data, label }));
+  const opt = (arr) => arr.map(([data, label]) => ({ data, label: typeof label === "string" ? L(label) : label }));
   if (D.PanelSection && D.PanelSectionRow && D.ToggleField && D.DropdownItem) {
     const pick = (key) => (o) => { const v = o && o.data !== undefined ? o.data : o; if (key === "themeColor") { if (MICA_COLORS[v]) { pickMicaColor(v); return; } if (!micaPal(st) && (!st.bladeColor || st.bladeColor === "auto")) setSetting("bladeColor", themeKey(st, "blue")); } setSetting(key, v); };
     const mode = bgMode(st);
@@ -5715,6 +5813,7 @@ function QamPanel() {
     const byBlade = !!st.perBlade;
     const row = (el) => h(D.PanelSectionRow, null, el);
     return h(D.PanelSection, { title: NAME },
+      row(h(D.DropdownItem, { label: "Idioma / Language", rgOptions: opt([["auto", "Automático (idioma do Steam)"], ["pt", "Português (Brasil)"], ["en", "English"]]), selectedOption: st.lang || "auto", onChange: (o) => setSetting("lang", o && o.data !== undefined ? o.data : o) })),
       row(h(D.ToggleField, { label: "Dashboard na tela inicial", checked: on, onChange: (v) => setEnabled(v) })),
       row(h(D.ToggleField, { label: "Aplicar estilo nas telas do Steam", description: "Biblioteca, loja e menus", checked: st.skin !== false, onChange: (v) => setSetting("skin", v) })),
       row(h(D.ToggleField, { label: "Animações de entrada", description: "Blades e itens deslizam ao abrir o dashboard", checked: st.intro !== false, onChange: (v) => setSetting("intro", v) })),
