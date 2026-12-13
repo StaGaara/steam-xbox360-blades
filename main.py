@@ -5,6 +5,7 @@ paginas separadas e que o frontend do plugin nao alcanca. Usa a porta de depurac
 (a mesma que o CSS Loader usa).
 """
 import asyncio
+import base64
 import hashlib
 import json
 import os
@@ -158,7 +159,108 @@ def _store_items(block):
     return out[:10]
 
 
+# video de abertura: a pessoa deixa um .webm em Downloads ou Videos e escolhe no plugin. Ele vira o
+# deck_startup.webm do Steam; o que havia antes (arquivo ou atalho) e guardado e volta na opcao "como estava".
+MOVIE_DIR = os.path.join(_HOME, ".local", "share", "Steam", "config", "uioverrides", "movies")
+MOVIE = os.path.join(MOVIE_DIR, "deck_startup.webm")
+MOVIE_BACKUP = MOVIE + ".antes-do-blades"
+BOOT_STATE = os.path.join(_SETTINGS_DIR, "boot.json")
+BLANK_MOVIE = "GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZwEAAAAAAAJnEU2bdLpNu4tTq4QVSalmU6yBoU27i1OrhBZUrmtTrIHYTbuMU6uEElTDZ1OsggEnTbuMU6uEHFO7a1OsggJR7AEAAAAAAABZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVSalmsirXsYMPQkBNgI1MYXZmNjIuMTIuMTAyV0GNTGF2ZjYyLjEyLjEwMkSJiEBZAAAAAAAAFlSua8quAQAAAAAAAEHXgQFzxYjkMMuGLrTle5yBACK1nIN1bmSIgQCGhVZfVlA5g4EBI+ODhAX14QDgkrCCBQC6ggMgmoECVbCEVbmBARJUw2dAgHNzoGPAgGfImkWjh0VOQ09ERVJEh41MYXZmNjIuMTIuMTAyc3PaY8CLY8WI5DDLhi605XtnyKVFo4dFTkNPREVSRIeYTGF2YzYyLjI4LjEwMiBsaWJ2cHgtdnA5Z8ihRaOIRFVSQVRJT05Eh5MwMDowMDowMC4xMDAwMDAwMDAAH0O2dUCe54EAo0CYgQAAgIJJg0IAT/Ax9gA4JBwYShgAKGH2OvpALmj/SoAAAAAbZxqa+OCw1ksFVJYKpSvVSleplK5TJbNZyBQAAAAAG2camvjgsNZLBVSWCqUr1UpXqZSuUyWzWcgUAAAAABtnGpr44LDWSwVUlgqlK9VKV6mUrlMls1nIFABnGpr44LDWSwVUlgqlK9VKV6mUrlMls1nIFAAcU7trkbuPs4EAt4r3gQHxggGt8IED"
+
+
+# o video que vem com o plugin: ligado por padrao ("blades") ate a pessoa escolher outra opcao
+BUNDLED_MOVIE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "dist", "assets", "abertura.webm")
+
+
+def _boot_default():
+    # primeira vez: aplica o video do Blades (com o Animation Changer instalado, quem manda no video e ele)
+    if not os.path.exists(BOOT_STATE) and os.path.exists(BUNDLED_MOVIE) and not _has_animation_changer():
+        _boot_apply("blades")
+
+
+def _boot_files():
+    found = {}
+    for folder in ("Downloads", "Videos", "Vídeos"):
+        base = os.path.join(_HOME, folder)
+        try:
+            for name in sorted(os.listdir(base)):
+                path = os.path.join(base, name)
+                if name.lower().endswith(".webm") and os.path.isfile(path):
+                    found.setdefault(name, path)
+        except OSError:
+            pass
+    return found
+
+
+def _boot_current():
+    try:
+        with open(BOOT_STATE, encoding="utf-8") as f:
+            return str(json.load(f).get("current", ""))
+    except (OSError, ValueError, AttributeError):
+        return ""
+
+
+def _has_animation_changer():
+    base = os.path.join(_HOME, "homebrew", "plugins")
+    try:
+        names = os.listdir(base)
+    except OSError:
+        return False
+    for name in names:
+        try:
+            with open(os.path.join(base, name, "plugin.json"), encoding="utf-8") as f:
+                if json.load(f).get("name") == "Animation Changer":
+                    return True
+        except (OSError, ValueError, AttributeError):
+            pass
+    return False
+
+
+def _boot_info():
+    return json.dumps({"current": _boot_current(), "files": list(_boot_files()), "ac": _has_animation_changer()})
+
+
+def _boot_apply(choice):
+    active = _boot_current() != ""
+    if choice == "":
+        if active:
+            if os.path.lexists(MOVIE):
+                os.remove(MOVIE)
+            if os.path.lexists(MOVIE_BACKUP):
+                os.replace(MOVIE_BACKUP, MOVIE)
+        os.makedirs(os.path.dirname(BOOT_STATE), exist_ok=True)
+        with open(BOOT_STATE, "w", encoding="utf-8") as f:
+            json.dump({"current": ""}, f)
+        return
+    if choice == "none":
+        data = base64.b64decode(BLANK_MOVIE)
+    else:
+        with open(BUNDLED_MOVIE if choice == "blades" else _boot_files()[choice], "rb") as f:
+            data = f.read()
+    os.makedirs(MOVIE_DIR, exist_ok=True)
+    os.makedirs(os.path.dirname(BOOT_STATE), exist_ok=True)
+    tmp = MOVIE + ".tmp"
+    with open(tmp, "wb") as f:
+        f.write(data)
+    if not active and os.path.lexists(MOVIE):
+        os.replace(MOVIE, MOVIE_BACKUP)
+    # os.replace troca o proprio atalho, sem escrever no arquivo para onde ele aponta
+    os.replace(tmp, MOVIE)
+    with open(BOOT_STATE, "w", encoding="utf-8") as f:
+        json.dump({"current": choice}, f)
+
+
 class Plugin:
+    async def boot_info(self) -> str:
+        return _boot_info()
+
+    async def boot_set(self, choice: str) -> str:
+        try:
+            _boot_apply(str(choice))
+        except (OSError, KeyError) as e:
+            decky.logger.error("video de abertura: %s", e)
+        return _boot_info()
+
     async def store_featured(self, lang: str = "brazilian") -> dict:
         """Ofertas, mais vendidos, lancamentos e em breve (com capa e preco), guardados por 30 minutos."""
         lang = "english" if lang == "english" else "brazilian"
@@ -180,6 +282,10 @@ class Plugin:
 
     async def _main(self):
         _applied.clear()
+        try:
+            _boot_default()
+        except (OSError, KeyError) as e:
+            decky.logger.error("video de abertura: %s", e)
         self._runner = None
         try:
             os.makedirs(VIDEO_DIR, exist_ok=True)
@@ -254,6 +360,13 @@ class Plugin:
         # plugin removido: apaga todos os resquicios do tema e das configuracoes em todas as janelas do Steam
         try:
             await asyncio.wait_for(self.cleanup_all(True), 4)
+        except Exception:
+            pass
+        try:
+            if _boot_current():
+                _boot_apply("")  # devolve o video que a pessoa tinha
+            if os.path.exists(BOOT_STATE):
+                os.remove(BOOT_STATE)
         except Exception:
             pass
 

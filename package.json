@@ -1,6 +1,6 @@
 {
   "name": "xbox360-blades",
-  "version": "2.27.2",
+  "version": "2.31.0",
   "description": "Xbox 360 Blades dashboard for Steam Big Picture.",
   "repository": "https://github.com/StaGaara/steam-xbox360-blades",
   "type": "module",

@@ -1,11 +1,11 @@
 # Xbox 360 Blades — Steam / Decky Loader
 
-![Version](https://img.shields.io/badge/version-2.27.2-107C10?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-2.31.0-107C10?style=for-the-badge)
 ![Platform](https://img.shields.io/badge/Decky%20Loader-SteamOS%20%7C%20Windows%20(exp.)-1b2838?style=for-the-badge)
 ![License](https://img.shields.io/badge/license-GPL--3.0-blue?style=for-the-badge)
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-Apoiar%20%2F%20Support-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/stagaaractba)
 
-[🇧🇷 Português](#-português) • [🇺🇸 English](#-english) • [📸 Imagens / Showcase](#-imagens--visual-showcase) • [📥 Download (v2.27.2)](https://github.com/StaGaara/steam-xbox360-blades/releases/latest)
+[🇧🇷 Português](#-português) • [🇺🇸 English](#-english) • [📸 Imagens / Showcase](#-imagens--visual-showcase) • [📥 Download (v2.31.0)](https://github.com/StaGaara/steam-xbox360-blades/releases/latest)
 
 ---
 
@@ -26,6 +26,8 @@ Sempre gostei do dashboard Blades e quis ter essa sensação no meu portátil. E
 - 17 visuais e cores de teclado, entre eles mecânicos, Neon, Retrô e Synthwave
 - Avisos de conquista, com destaque para as raras no Mica
 - Proteção de tela, menu de energia e telas do Steam no estilo de cada tema
+- **Vídeo de abertura:** já traz vídeo de abertura próprio ligado por padrão (`abertura.webm`), com opção de escolher qualquer `.webm` em `Downloads` ou `Vídeos` (e compatibilidade com Animation Changer)
+- **Relógio, sons e tamanho do texto:** relógio de 24h ou 12h (AM/PM), opção para desligar os sons do tema e ajuste do tamanho do texto (Pequeno, Normal, Grande, Muito grande)
 - **Idioma (PT-BR e Inglês):** segue automaticamente o idioma do Steam ou pode ser escolhido manualmente em *Idioma / Language* nos ajustes do plugin
 - **Configurações seguras:** cópia automática em `~/homebrew/settings/Xbox 360 Blades/settings.json`, restaurada caso o Steam perca os dados locais
 
@@ -70,6 +72,8 @@ I've always loved the Blades dashboard and wanted that feeling on my handheld. T
 - 17 keyboard looks and colors, including mechanical, Neon, Retro and Synthwave
 - Achievement pop-ups, with a special one for rare achievements in Mica
 - Screensaver, power menu and Steam screens styled for each theme
+- **Boot video:** includes a custom startup video enabled by default (`abertura.webm`), plus support for picking any `.webm` from `Downloads` or `Videos` (compatible with Animation Changer)
+- **Clock, sounds & text size:** 24h or 12h (AM/PM) clock, toggle for theme UI sounds, and text size scaling (Small, Normal, Large, Extra Large)
 - **Language (English & PT-BR):** follows Steam's language automatically or can be selected manually under *Idioma / Language* in the plugin settings
 - **Safe settings backup:** automatically backed up to `~/homebrew/settings/Xbox 360 Blades/settings.json` and restored if Steam loses browser storage
 
@@ -200,3 +204,11 @@ Fazem parte dos temas e ficam sempre ligados: barra de cima escondida, informaç
 **Idioma:** o plugin fala português (Brasil) e inglês. No modo Automático ele segue o idioma do Steam; para escolher à mão, use Idioma / Language nos ajustes do plugin no Decky. As frases do próprio Steam (configurações, página do jogo, rodapés) seguem o idioma do Steam.
 
 **Configurações seguras:** as suas escolhas ficam também numa cópia em `~/homebrew/settings/Xbox 360 Blades/settings.json`; se o Steam perder os dados do navegador, o plugin restaura a cópia sozinho.
+
+**Relógio, sons e texto:** escolha relógio de 24 ou 12 horas (AM/PM), desligue os sons do tema e ajuste o tamanho do texto (Pequeno, Normal, Grande, Muito grande), no painel do Decky ou nas opções do Guia.
+
+**Vídeo de abertura:** deixe um arquivo `.webm` em `Downloads` ou `Vídeos` e escolha em "Vídeo de abertura" (painel do Decky ou opções do Guia). "Não alterar" devolve o que havia antes; "Sem vídeo" mostra só um quadro preto. O vídeo aparece na próxima inicialização; se não aparecer, selecione-o em Configurações > Personalização > Vídeo de abertura do Steam. O plugin não mexe na inicialização do sistema.
+
+Se o Animation Changer estiver instalado, o plugin avisa: escolha o vídeo por ele, porque os dois usam o mesmo arquivo.
+
+O plugin traz um vídeo de abertura (`dist/assets/abertura.webm`), **ligado por padrão**: "Não alterar" devolve o vídeo que você tinha, "Sem vídeo" tira. Com o Animation Changer instalado, o plugin não troca nada sozinho. Ao desinstalar, o vídeo anterior volta.

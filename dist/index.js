@@ -6,6 +6,31 @@ const NAME = "Xbox 360 Blades";
 const LOAD_ID = Math.random().toString(36).slice(2);
 try { window.__x3bLoad = LOAD_ID; } catch (e) { /* sem window */ }
 const isLive = () => { try { return window.__x3bLoad === LOAD_ID; } catch (e) { return true; } };
+// Primeira carga de cada sessao do Steam: a dashboard fica invisivel desde ja, ate o video de abertura terminar
+// (o Steam monta a interface antes de o video entrar). Os tempos vao para o registro, com a marca [X3B-BOOT].
+try {
+  if (!window.sessionStorage.getItem("x3b-boot")) {
+    window.sessionStorage.setItem("x3b-boot", "1");
+    const t0 = Date.now(); let tSP = 0, seen = false, gone = 0, last = "";
+    const log = (m) => console.log("[X3B-BOOT] " + (Date.now() - t0) + "ms " + m);
+    const iv = setInterval(() => {
+      let d = null; try { d = window.DFL.findSP().document; } catch (e) { d = null; }
+      let why = Date.now() - t0 > 30000 ? "limite de 30 s" : "";
+      if (d && d.head) {
+        if (!tSP) tSP = Date.now();
+        if (!d.getElementById("x3b-boot-css")) { const c = d.createElement("style"); c.id = "x3b-boot-css"; c.textContent = ":is(.x3b-root,#x3b-frame,#x3b-skin-bg){opacity:0 !important}"; d.head.appendChild(c); }
+        const all = Array.from(d.querySelectorAll("video")).filter((v) => !v.closest(".x3b-root"));
+        const movie = all.some((v) => /deck_startup|startupmovie|uioverrides\/movies/i.test(v.getAttribute("src") || ""));
+        const state = "videos=" + JSON.stringify(all.map((v) => v.getAttribute("src"))) + " dashboard=" + !!d.querySelector(".x3b-root");
+        if (state !== last) { last = state; log(state); }
+        if (movie) { seen = true; gone = 0; } else if (seen && ++gone >= 3) why = "o video terminou";
+        if (!seen && Date.now() - tSP > 10000) why = "nenhum video em 10 s";
+      }
+      if (why) { clearInterval(iv); try { const c = d && d.getElementById("x3b-boot-css"); if (c) c.remove(); } catch (e) { /* sem janela */ } log("libera: " + why); }
+    }, 250);
+    log("carregado");
+  }
+} catch (e) { /* sem sessionStorage */ }
 const internals = window.__DECKY_SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED_deckyLoaderAPIInit;
 if (!internals) throw new Error("[Xbox 360 Blades] Decky API indisponivel");
 let api;
@@ -75,7 +100,7 @@ const backupSettings = () => { clearTimeout(settingsBackupTimer); settingsBackup
 // Steam no Windows (Decky nao oficial): o que depende do SteamOS e ajustado
 const IS_WIN = (() => { try { return /Windows/i.test(navigator.userAgent); } catch (e) { return false; } })();
 let ecoPaused = false; // economia de energia: animacoes continuas e videos parados (ver startEco)
-const SETTINGS_DEFAULTS = { style: "classic", palette: "aurora", classicColor: "auto", skin: true, frame: true, footer: false, bg: "auto", motto: "", avatarFrame: "round", intro: true, perBlade: false, frameMode: "auto", lang: "auto",
+const SETTINGS_DEFAULTS = { style: "classic", palette: "aurora", classicColor: "auto", skin: true, frame: true, footer: false, bg: "auto", motto: "", avatarFrame: "round", intro: true, perBlade: false, frameMode: "auto", lang: "auto", clock12: false, sounds: true, textScale: 100,
   };
 let settingsNow = { ...SETTINGS_DEFAULTS,
   ...safe(() => JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}"), {}) };
@@ -116,9 +141,9 @@ const EN_RULES = [
   [/^(\d+) min jogados$/, "$1 min played"], [/^(\d+) h jogadas$/, "$1 h played"], [/^(.+) está jogando$/, "$1 is playing"], [/^(.+) está online$/, "$1 is online"], [/^(\d+) minutos$/, "$1 minutes"],
   [/^(\d+) amigos? online$/, "$1 friends online"], [/^(\d+) em jogo$/, "$1 playing"], [/^(\d+) \/ (\d+) amigos online$/, "$1 / $2 friends online"], [/^(\d+) horas?$/, "$1 hours"],
 ];
-Object.assign(EN, { "Automático (idioma do Steam)": "Automatic (Steam language)", "Português (Brasil)": "Português (Brasil)", "English": "English", "Idioma / Language": "Language / Idioma" });
+Object.assign(EN, { "Vídeo de abertura": "Startup video", "Não alterar": "Don't change", "Vídeo do Blades": "Blades video", "Vídeo ao ligar. Para usar outro, deixe um .webm em Downloads ou Vídeos": "Video at startup. To use another one, put a .webm in Downloads or Videos", "Animation Changer instalado: escolha o vídeo por ele e deixe aqui em Não alterar, pois os dois usam o mesmo arquivo": "Animation Changer is installed: pick the video there and leave this on Don't change, since both use the same file", "Sem vídeo": "No video", "Deixe um vídeo .webm em Downloads ou Vídeos e escolha aqui": "Put a .webm video in Downloads or Videos and pick it here", "Relógio": "Clock", "12 horas": "12-hour", "24 horas": "24-hour", "12 horas (AM/PM)": "12-hour (AM/PM)", "Sons do tema": "Theme sounds", "Efeitos sonoros ao navegar nas blades e menus": "Sound effects when browsing blades and menus", "Ligados": "On", "Desligados": "Off", "Tamanho do texto": "Text size", "Pequeno": "Small", "Normal": "Normal", "Grande": "Large", "Muito grande": "Extra large", "Automático (idioma do Steam)": "Automatic (Steam language)", "Português (Brasil)": "Português (Brasil)", "English": "English", "Idioma / Language": "Language / Idioma" });
 Object.assign(EN, { "está online": "is online", "está jogando": "is playing", "conquistas": "achievements", "Jogos instalados localmente": "Games installed locally", "Sem categoria": "Uncategorized", "Jogos instalados": "Installed games", "Biblioteca Steam": "Steam Library", "Meus jogos": "My games" });
-EN_RULES.unshift([/^(\d+) de (\d+) conquistas$/, "$1 of $2 achievements"], [/^Conquistas (\d+)%$/, "Achievements $1%"], [/^([\d.,]+) conquistas$/, "$1 achievements"], [/^Recentes  (\d+)–(\d+) de (\d+)$/, "Recent  $1–$2 of $3"], [/^Em uso: (.+)$/, "In use: $1"]);
+EN_RULES.unshift([/^(\d+) de (\d+)$/, "$1 of $2"], [/^(.+?)  (\d+)–(\d+) de (\d+)$/, "$1  $2–$3 of $4"], [/^(\d+) de (\d+) conquistas$/, "$1 of $2 achievements"], [/^Conquistas (\d+)%$/, "Achievements $1%"], [/^([\d.,]+) conquistas$/, "$1 achievements"], [/^Recentes  (\d+)–(\d+) de (\d+)$/, "Recent  $1–$2 of $3"], [/^Em uso: (.+)$/, "In use: $1"]);
 const EN_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const EN_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 function L(s) {
@@ -143,11 +168,16 @@ function L(s) {
   L_CACHE.set(s, r);
   return r;
 }
-const T_PROPS = ["label", "description", "title", "alt", "placeholder", "aria-label", "valueText", "sub", "strTitle", "text"];
+const T_PROPS = ["label", "label2", "description", "title", "alt", "placeholder", "aria-label", "valueText", "sub", "strTitle", "text"];
 const tk = (k) => (typeof k === "string" ? L(k) : Array.isArray(k) ? k.map(tk) : k);
 const tp = (p) => { if (!p || typeof p !== "object") return p; let o = null; for (const k of T_PROPS) { const v = p[k]; if (typeof v === "string") { const t = L(v); if (t !== v) { if (!o) o = { ...p }; o[k] = t; } } } return o || p; };
+const TEXT_OPTS = [[90, "Pequeno"], [100, "Normal"], [115, "Grande"], [130, "Muito grande"]];
+const clockText = (d) => { const H = d.getHours(), M = String(d.getMinutes()).padStart(2, "0"); return settingsNow.clock12 === true ? ((H % 12) || 12) + ":" + M + " " + (H < 12 ? "AM" : "PM") : String(H).padStart(2, "0") + ":" + M; };
+const textK = () => { const v = Number(settingsNow.textScale); return v >= 80 && v <= 160 ? v / 100 : 1; };
+const scaleCss = (c) => { const k = textK(); return k === 1 ? c : c.replace(/font-size:\s*([\d.]+)px/g, (m, n) => "font-size:" + (Math.round(n * k * 10) / 10) + "px"); };
+const scaleStyle = (p) => { const k = textK(); if (k === 1 || !p || !p.style || typeof p.style.fontSize !== "number") return p; return { ...p, style: { ...p.style, fontSize: Math.round(p.style.fontSize * k * 10) / 10 } }; };
 const h0 = R.createElement;
-const h = (t, p, ...k) => (LANG === "en" ? h0(t, tp(p), ...k.map(tk)) : h0(t, p, ...k));
+const h = (t, p, ...k) => (LANG === "en" ? h0(t, scaleStyle(tp(p)), ...k.map(tk)) : h0(t, scaleStyle(p), ...k));
 const isEn = () => LANG === "en";
 const DSEP = () => (LANG === "en" ? "." : ",");
 const TSEP = () => (LANG === "en" ? "," : ".");
@@ -313,6 +343,7 @@ function friendItems() {
 
 // ---------- sons (arquivos da skin) ----------
 function sfx(name, vol) {
+  if (settingsNow.sounds === false) return;
   safe(() => {
     const a = new Audio(ASSET + name);
     a.volume = vol;
@@ -446,7 +477,7 @@ function openMyGames() {
   if (myGamesModal) return;
   safe(() => {
     const d = mainDoc();
-    if (d && d.head && !d.getElementById("x3b-guide-css")) { const e = d.createElement("style"); e.id = "x3b-guide-css"; e.textContent = CSS + GUIDE_CSS; d.head.appendChild(e); }
+    if (d && d.head && !d.getElementById("x3b-guide-css")) { const e = d.createElement("style"); e.id = "x3b-guide-css"; e.textContent = scaleCss(CSS + GUIDE_CSS); e.dataset.ts = String(textK()); d.head.appendChild(e); }
     sfxMenuIn();
     myGamesModal = window.DFL.showModal(h(MyGames, { closeModal: closeMyGames }), window, { strTitle: L("Meus jogos") });
   });
@@ -517,6 +548,9 @@ function bladeItems(id, games) {
 
 // ---------- visual ----------
 const CSS = `
+/* video de abertura do Steam na tela: a dashboard so aparece depois que ele termina (volta sozinha em 25 s se o video travar) */
+html:has(video[src*="deck_startup"]) :is(.x3b-root,#x3b-frame,#x3b-skin-bg){animation:x3b-boot-hide 25s linear !important}
+@keyframes x3b-boot-hide{0%,100%{opacity:0}}
 @font-face{font-family:"X3B MC360";src:url(data:font/ttf;base64,${FONT_B64}) format("truetype")}
 .x3b-root{position:fixed;inset:0;z-index:1;overflow:hidden;outline:none;user-select:none}
 .x3b-fit{position:absolute;inset:0;overflow:hidden;background:#c8c7ce}
@@ -1034,7 +1068,7 @@ function StatusPill({ clock, style }) {
     s.vol !== null ? h("span", { className: "x3m-ic" }, vol, h("span", null, Math.round(s.vol * 100) + "%")) : null,
     s.bat ? h("span", { className: "x3m-ic" }, bat, h("span", null, (s.bat.charging ? "⚡" : "") + Math.round(s.bat.level * 100) + "%")) : null,
     h("span", { className: "x3m-sep" }),
-    h("span", null, pad2(clock.getHours()) + ":" + pad2(clock.getMinutes())));
+    h("span", null, clockText(clock)));
 }
 
 // textura da skin usada como "molde" de vidro: a prata vira luz translucida sobre o fundo escuro
@@ -1162,7 +1196,7 @@ function GuideBox({ menu, st, accent, bi, prof, H }) {
   const ROW = 48, W2 = 660, H2 = Math.max(240, Math.min(menu.items.length, 7) * ROW), x0 = (W - W2) / 2, y0 = Math.round((H || 720) * 0.35);
   const tabsMode = !!menu.tabs;
   const prev = tabsMode ? menu.tabs[menu.tab - 1] : BLADES[bi - 1], next = tabsMode ? menu.tabs[menu.tab + 1] : BLADES[bi + 1], next2 = tabsMode ? menu.tabs[menu.tab + 2] : BLADES[bi + 2];
-  const t = new Date(), clock = String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0");
+  const t = new Date(), clock = clockText(t);
   const ink = mica ? "#f4f6f9" : "#23282b", paper = mica ? "linear-gradient(180deg,rgba(255,255,255,.2) 0,rgba(255,255,255,.05) 30%,rgba(255,255,255,.02) 100%),radial-gradient(90% 60% at 0% 0%,color-mix(in srgb," + accent + " 30%,transparent),transparent 70%),rgba(14,16,30,.6)" : "#e4e9e9", side = mica ? "linear-gradient(180deg,color-mix(in srgb," + accent + " 26%,rgba(255,255,255,.14)),color-mix(in srgb," + accent + " 14%,rgba(255,255,255,.05)))" : "#b4bcc3", sideDark = mica ? "linear-gradient(180deg,color-mix(in srgb," + accent + " 66%,rgba(10,12,24,.55)),color-mix(in srgb," + accent + " 42%,rgba(10,12,24,.7)))" : "#4a545c";
   const font = mica ? '"Segoe UI","Noto Sans",sans-serif' : '"X3B MC360",Tahoma,sans-serif';
   const vTab = (label, bg, color, w, left) => h("div", { style: { position: "absolute", left, top: 0, width: w, height: "100%", background: bg, display: "flex", alignItems: "center", justifyContent: "center" } },
@@ -1246,7 +1280,7 @@ function DashStatus({ style }) {
   R.useEffect(() => { const iv = setInterval(() => setNow(new Date()), 15000); return () => clearInterval(iv); }, []);
   return h("div", { className: "x3b-abs", style: { display: "flex", alignItems: "center", gap: 12, fontSize: 20, color: "#f7ede1", textShadow: "0 1px 2px rgba(0,0,0,.6)", ...style } },
     s.bat ? h("span", { dangerouslySetInnerHTML: { __html: bat360(s.bat.level, s.bat.charging) } }) : null,
-    h("span", null, String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0")));
+    h("span", null, clockText(now)));
 }
 // blade Comunidade: grade dos amigos online (quem esta jogando primeiro)
 function friendGrid() {
@@ -1877,6 +1911,10 @@ function GuideModal({ closeModal, initialTab, mode, side }) {
     { label: "Textura das blades", icon: "texture", valueText: (BLADE_PATTERNS.find((o) => o[0] === (st.bladePattern || "none")) || BLADE_PATTERNS[0])[1], run: () => { const i = BLADE_PATTERNS.findIndex((o) => o[0] === (st.bladePattern || "none")); setSetting("bladePattern", BLADE_PATTERNS[(i + 1) % BLADE_PATTERNS.length][0]); sfxMove(); } },
     { label: "Cartão do perfil (Clássico)", icon: "card", valueText: st.cardTier === "gold" ? "Gold" : "Silver", run: () => { setSetting("cardTier", st.cardTier === "gold" ? "silver" : "gold"); sfxMove(); } },
     { label: "Barra Continuar jogo", icon: "disc", valueText: st.contBar === false ? "Desligada" : "Ligada", run: () => { setSetting("contBar", st.contBar === false); sfxMove(); } },
+    { label: "Relógio", icon: "sun", valueText: st.clock12 === true ? "12 horas" : "24 horas", run: () => { setSetting("clock12", st.clock12 !== true); sfxMove(); } },
+    { label: "Vídeo de abertura", icon: "video", valueText: (bootOpts().find((o) => o[0] === boot.current) || [0, boot.current])[1], run: () => { const o = bootOpts(); setBoot(o[(o.findIndex((x) => x[0] === boot.current) + 1) % o.length][0]); refreshBoot(); sfxMove(); if (boot.ac) showNotice(BOOT_AC); } },
+    { label: "Sons do tema", icon: "bell", valueText: st.sounds === false ? "Desligados" : "Ligados", run: () => { const on = st.sounds === false; setSetting("sounds", on); if (on) sfxMove(); } },
+    { label: "Tamanho do texto", icon: "expand", valueText: (TEXT_OPTS.find((o) => o[0] === (Number(st.textScale) || 100)) || TEXT_OPTS[1])[1], run: () => { const i = TEXT_OPTS.findIndex((o) => o[0] === (Number(st.textScale) || 100)); setSetting("textScale", TEXT_OPTS[(i + 1) % TEXT_OPTS.length][0]); sfxMove(); } },
     { label: "Teclado", icon: "keys", valueText: "›", run: () => { sfxOk(); closeGuide(); setTimeout(openVisual, 200); } },
     { label: "Toque duplo abre o menu rápido", icon: "tap", valueText: st.dblQuick === false ? "Desligado" : "Ligado", run: () => { setSetting("dblQuick", st.dblQuick === false); sfxMove(); } },
     { label: "Avisos durante o jogo", icon: "bell", valueText: st.inGame === false ? "Desligado" : "Ligado", run: () => { setSetting("inGame", st.inGame === false); sfxMove(); } },
@@ -2189,7 +2227,7 @@ function AchScreen({ closeModal }) {
           : achViewClassic({ H, games: gamesNow, game, list: listNow, sel: game ? sel : gsel, detail, sortLabel: sortNow[1], gamertag, fontUrl: ASSET + "x360-convection.ttf",
             // as mesmas blades do dashboard: cor e textura escolhidas pelo usuario
             bladeUrl: (n) => tex(n), darkBlade: /-(carbon|onyx|preto)$/.test(bladeSuffix()),
-            clock: String(new Date().getHours()).padStart(2, "0") + ":" + String(new Date().getMinutes()).padStart(2, "0"), row, grid: (key, style, kids) => h(F, { key, "flow-children": "grid", noFocusRing: true, style }, kids) }))));
+            clock: clockText(new Date()), row, grid: (key, style, kids) => h(F, { key, "flow-children": "grid", noFocusRing: true, style }, kids) }))));
 }
 // no tema Moderno o Guia abre do lado do botao: botao Steam (esquerda), botao "..." (direita)
 let guideSide = "left";
@@ -2206,7 +2244,7 @@ function openGuide(tab, mode) {
     // fecha o que estiver aberto ANTES de pôr o estilo de tela cheia (closeGuide o remove)
     if (screen) closeGuide();
     const d = mainDoc();
-    if (d && d.head && !d.getElementById("x3b-guide-css")) { const e = d.createElement("style"); e.id = "x3b-guide-css"; e.textContent = CSS + GUIDE_CSS; d.head.appendChild(e); }
+    if (d && d.head && !d.getElementById("x3b-guide-css")) { const e = d.createElement("style"); e.id = "x3b-guide-css"; e.textContent = scaleCss(CSS + GUIDE_CSS); e.dataset.ts = String(textK()); d.head.appendChild(e); }
     sfxMenuIn();
     guideModal = window.DFL.showModal(screen ? h(AchScreen, { closeModal: closeGuide }) : h(GuideModal, { closeModal: closeGuide, initialTab: want, mode, side }), window, { strTitle: L(screen ? "Conquistas" : "Guia") });
     return true;
@@ -2448,11 +2486,14 @@ function syncQamStrip(open) {
     const blur = st.style === "mica" ? ";backdrop-filter:blur(20px) saturate(1.25);-webkit-backdrop-filter:blur(20px) saturate(1.25)" : "";
     const mp = mPal(st);
     // atras do menu: o dashboard desfocado (para nada vazar pelo vidro); abaixo da janela: o mesmo fundo, coluna e borda do menu
-    const rest = "inset(726px 0 0 0)";
-    const under = !mMica(st) ? '<div style="position:absolute;left:0;top:0;width:100%;height:766px;clip-path:' + rest + ';background:' + mp.page + '"></div>'
-      : '<div style="position:absolute;left:0;top:0;width:100%;height:766px;backdrop-filter:blur(26px) saturate(1.15);-webkit-backdrop-filter:blur(26px) saturate(1.15)"></div><div style="position:absolute;left:0;top:0;width:100%;height:766px;clip-path:' + rest + ';background:' + mQend(mp.dark, mp.acc, 0.97) + '"></div>';
-    const column = '<div style="position:absolute;left:0;top:0;width:72px;height:766px;clip-path:' + rest + ';background:' + modQamEdge(mp).replace(/"/g, "&quot;") + ',' + (mMica(st) ? (mp.dark ? "rgba(255,255,255,.05)" : "rgba(255,255,255,.5)") : mp.panel) + '"></div>';
-    const html = st.style === "modern" ? '<div style="position:absolute;inset:0;clip-path:' + modQamClip(766) + '">' + under + column + "</div>" : '<div style="position:absolute;inset:0;background:' + qamPanelBg(st, "full").replace(/"/g, "'") + ';clip-path:' + qamClip(T, T) + blur + '"></div>' +
+    // altura real da faixa abaixo da barra de cima: a janela do menu acaba 40 px antes do fim da tela (no Big Picture
+    // no Desktop a tela e mais baixa que os 800 do modo Jogo)
+    const tall = st.style === "modern" && st.modernTopBar !== false ? Math.min(766, safe(() => doc.defaultView.innerHeight, 805) - 39) : 766;
+    const rest = "inset(" + (tall - 40) + "px 0 0 0)";
+    const under = !mMica(st) ? '<div style="position:absolute;left:0;top:0;width:100%;height:' + tall + 'px;clip-path:' + rest + ';background:' + mp.page + '"></div>'
+      : '<div style="position:absolute;left:0;top:0;width:100%;height:' + tall + 'px;backdrop-filter:blur(26px) saturate(1.15);-webkit-backdrop-filter:blur(26px) saturate(1.15)"></div><div style="position:absolute;left:0;top:0;width:100%;height:' + tall + 'px;clip-path:' + rest + ';background:' + mQend(mp.dark, mp.acc, 0.97) + '"></div>';
+    const column = '<div style="position:absolute;left:0;top:0;width:72px;height:' + tall + 'px;clip-path:' + rest + ';background:' + modQamEdge(mp).replace(/"/g, "&quot;") + ',' + (mMica(st) ? (mp.dark ? "rgba(255,255,255,.05)" : "rgba(255,255,255,.5)") : mp.panel) + '"></div>';
+    const html = st.style === "modern" ? '<div style="position:absolute;inset:0;clip-path:' + modQamClip(726 * tall / (tall - 40)) + '">' + under + column + "</div>" : '<div style="position:absolute;inset:0;background:' + qamPanelBg(st, "full").replace(/"/g, "'") + ';clip-path:' + qamClip(T, T) + blur + '"></div>' +
       '<div style="position:absolute;left:0;top:0;width:72px;height:' + T + 'px;background:url(' + tex("blades-size1-right-nf") + ') 0 0/100% ' + T + 'px no-repeat"></div>';
     // sem a barra de cima sobra uma faixa acima do menu: completa com o mesmo fundo e a borda da blade
     let out = html, top = "calc(100vh - 766px)";
@@ -3070,7 +3111,7 @@ function PowerModal({ closeModal }) {
   const vw = safe(() => mainDoc().defaultView.innerWidth, 1280), vh = safe(() => mainDoc().defaultView.innerHeight, 720);
   const k = vw / 1280, H = vh / k;
   const run = (fn) => () => { sfxOk(); closeModal(); setTimeout(() => safe(fn), 200); };
-  const opts = [["Suspender", "moon", run(() => window.SteamClient.System.SuspendPC())], ["Desligar", "power", run(() => window.SteamClient.User.StartShutdown(false))], ["Reiniciar", "restart", run(() => window.SteamClient.User.StartRestart(false))], ["Mais opções", "menu", run(() => nav("OpenPowerMenu"))]];
+  const opts = [["Suspender", "moon", run(() => window.SteamClient.System.SuspendPC())], ["Desligar", "power", run(() => window.SteamClient.System.ShutdownPC())], ["Reiniciar", "restart", run(() => window.SteamClient.System.RestartPC())], ["Mais opções", "menu", run(() => nav("OpenPowerMenu"))]];
   return h(window.DFL.ModalRoot, { closeModal, onCancel: () => { sfxBack(); closeModal(); return true; } },
     h("div", { className: "x3b-gr x3md-power" + (mMica(st) ? " mica" : "") + (mAnim(st) ? " anim" : ""), style: { position: "absolute", left: 0, top: 0, width: 1280, height: H, transform: "scale(" + k + ")", transformOrigin: "0 0", "--acc": mAccent(st), ...mVars(st) } },
       h("style", null, MOD_CSS + M_MODAL_CSS),
@@ -3083,7 +3124,7 @@ function openPower() {
   if (mPowerModal) return;
   safe(() => {
     const d = mainDoc();
-    if (d && d.head && !d.getElementById("x3b-guide-css")) { const e = d.createElement("style"); e.id = "x3b-guide-css"; e.textContent = CSS + GUIDE_CSS; d.head.appendChild(e); }
+    if (d && d.head && !d.getElementById("x3b-guide-css")) { const e = d.createElement("style"); e.id = "x3b-guide-css"; e.textContent = scaleCss(CSS + GUIDE_CSS); e.dataset.ts = String(textK()); d.head.appendChild(e); }
     sfxMenuIn();
     mPowerModal = window.DFL.showModal(h(PowerModal, { closeModal: closePower }), window, { strTitle: L("Energia") });
   });
@@ -3216,7 +3257,7 @@ function ModernHeader({ x0, prof, st }) {
           h("span", null, prof.ach && prof.ach.total ? fmtNum(prof.ach.unlocked) : "0")))),
     // logo do centro: sempre branco e maior; a sombra e o brilho na cor de destaque o mantem visivel nas telas claras
     h("svg", { width: 46, height: 46, viewBox: "0 0 24 24", "aria-label": "Steam", style: { position: "absolute", left: M_CW / 2 - 23, top: 2, filter: "drop-shadow(0 0 7px " + mAccent(settingsNow) + ") drop-shadow(0 2px 4px rgba(0,0,0,.55))" } }, h("path", { fill: "#fff", d: STEAM_PATH })),
-    h("div", { style: { display: "flex", alignItems: "center", gap: 20, fontSize: 18 } }, wifi, bat, h("span", null, pad2(clock.getHours()) + ":" + pad2(clock.getMinutes()))));
+    h("div", { style: { display: "flex", alignItems: "center", gap: 20, fontSize: 18 } }, wifi, bat, h("span", null, clockText(clock))));
 }
 const mCover = (game, key) => ({ type: "cover", key: key || "g" + game.id, game, label: game.name, sub: ago(game.last), run: () => openGame(game) });
 const mCard = (it, extra) => ({ type: "card", key: it.key, label: it.label, sub: it.sub, avatar: it.avatar, run: it.key === "power" ? () => powerMenu() : it.run, ...(extra || {}) });
@@ -3667,7 +3708,7 @@ const MG_CSS = `
 function ModernGuide({ menu, st, prof, H, achMode, right }) {
   const p = mPal(st), F = menu.FocusableComp;
   const [q, setQ] = R.useState(-1);
-  const t = new Date(), clock = String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0");
+  const t = new Date(), clock = clockText(t);
   const listH = Math.max(1, Math.floor((H - 146 - 150) / 70)) * 70;
   const quick = menu.quick || [];
   const mica = mMica(st);
@@ -3744,6 +3785,8 @@ const mqCut = (t) => Math.max(0, Math.round(-mEdge(t * 100, 100) * 0.6 * 10) / 1
 function modQamClip(panel) {
   const T = 766, pts = [];
   for (let i = 0; i <= 24; i++) { const y = i / 24; if (y * T > panel + 40) break; pts.push(mqCut(y) + "px " + Math.round(y * T / panel * 1000) / 10 + "%"); }
+  const end = pts[pts.length - 1].split(" ");
+  if (parseFloat(end[1]) < 100) pts.push(end[0] + " 100%"); // a curva vai ate a base, sem cortar o canto
   return "polygon(" + pts.join(",") + ",100% 100%,100% 0%)";
 }
 function modQamEdge(p) {
@@ -3773,18 +3816,18 @@ function modQamCss(st) {
     tab + "._2QHMua1-KysYKpszTPAW_O{background:" + p.fillBg + " !important;color:#fff !important}\n" +
     tab + ".gpfocus{" + glow + "}\n" + tab + "::before{content:none !important}\n" +
     // conteudo: titulos finos, linhas em cartoes
-    C + "{border:0 !important;box-shadow:none !important}\n" + C + " *{color:" + p.ink + " !important;text-shadow:none !important}\n" +
+    C + "{border:0 !important;box-shadow:none !important;zoom:.86}\n" + tab + " svg{width:20px !important;height:20px !important}\n" + C + " *{color:" + p.ink + " !important;text-shadow:none !important}\n" +
     C + " ._34nl5vUoFCDYYnmHNL7axB{background:transparent !important;box-shadow:none !important;border:0 !important}\n" +
     C + " ._34nl5vUoFCDYYnmHNL7axB *{font-weight:300 !important;letter-spacing:0 !important}\n" +
     C + " ._1coklnw2_jdRKBFC5RMpfh{font-weight:600 !important;font-size:13px !important;text-transform:none !important;letter-spacing:0 !important;color:" + p.sub + " !important}\n" +
-    C + " ._1QO7bWVxsVONFdHDAJGCtF:not(.tab_Friends){width:276px !important;max-width:276px !important;overflow-x:hidden !important}\n" + C + " ._1QO7bWVxsVONFdHDAJGCtF:not(.tab_Friends)>.Panel{width:100% !important;max-width:100% !important}\n" +
+    C + " ._1QO7bWVxsVONFdHDAJGCtF:not(.tab_Friends){width:321px !important;max-width:321px !important;overflow-x:hidden !important}\n" + C + " ._1QO7bWVxsVONFdHDAJGCtF:not(.tab_Friends)>.Panel{width:100% !important;max-width:100% !important}\n" +
     row + "{margin:0 !important;padding-left:8px !important;padding-right:8px !important;min-width:0 !important;max-width:100% !important;box-sizing:border-box !important;width:auto !important;background:" + card + " !important;border:0 !important;border-radius:9px !important;box-shadow:" + shadow + " !important}\n" +
     row + ".gpfocus," + row + ".gpfocuswithin{" + glow + "}\n" +
     row + "::before," + row + "::after,body:not(:has(#MainNavMenuContainer)) ._3LM_ZckJp5yJYrL1OI_WqW::after,body:not(:has(#MainNavMenuContainer)) ._3LM_ZckJp5yJYrL1OI_WqW::before{display:none !important}\n" +
     "body:not(:has(#MainNavMenuContainer)) ._3LM_ZckJp5yJYrL1OI_WqW{margin-bottom:6px !important}\n" +
     // os campos do Steam tinham largura minima maior que o menu: deslizantes e seletores passavam da borda
     row + " ._1aw7cA3mAZfWt8idAlVJWi{min-width:0 !important}\n" +
-    C + " ._34nl5vUoFCDYYnmHNL7axB{width:276px !important;box-sizing:border-box !important;padding-right:10px !important}\n" +
+    C + " ._34nl5vUoFCDYYnmHNL7axB{width:321px !important;box-sizing:border-box !important;padding-right:10px !important}\n" +
     C + " .DialogButton{background:" + card + " !important;border:0 !important;border-radius:9px !important;box-shadow:" + shadow + " !important}\n" +
     // botao dentro de um cartao fica em cinza; na lista do Decky o proprio botao e o cartao
     row + " .DialogButton{background:" + (p.dark ? "#363c55" : "#edeef1") + " !important;box-shadow:none !important}\n" +
@@ -4040,7 +4083,7 @@ function syncCfgBars() {
     if (!cfgBatReg) cfgBatReg = safe(() => window.SteamClient.System.RegisterForBatteryStateChanges((b) => { cfgBat = b && b.bHasBattery ? b : null; }), null);
     let el = panel.querySelector(":scope>.x3b-cfgbars");
     if (!el) { el = d.createElement("div"); el.className = "x3b-cfgbars"; panel.appendChild(el); }
-    const now = new Date(), time = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+    const now = new Date(), time = clockText(now);
     const pct = cfgBat ? Math.round(cfgBat.flLevel * 100) : null, avatar = safe(() => readProfile().avatar, null);
     const ico = (path) => '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="' + path + '"/></svg>';
     const html = '<div class="top">' + ico("M10.5 17a6.5 6.5 0 100-13 6.5 6.5 0 000 13zM15.5 15.5L21 21") + ico("M3 9a14 14 0 0 1 18 0M6.5 13a9 9 0 0 1 11 0M10 17a3.500 3.500 0 0 1 4 0") +
@@ -4246,7 +4289,7 @@ function achModern(d, o) {
   let css = d.getElementById("x3b-ach-css");
   if (!css) { css = el("style"); css.id = "x3b-ach-css"; d.head.appendChild(css); }
   // com o Mica o vidro e translucido e desfoca o que esta atras (sobre um jogo fica um pouco mais denso, para ler bem)
-  css.textContent = MA_CSS + (mMica(settingsNow) ? "#x3b-ach.mod .box{background:rgba(16,19,22," + (o.fit || o.center ? ".78" : ".52") + ");backdrop-filter:blur(18px) saturate(1.3)}" : "");
+  css.textContent = scaleCss(MA_CSS) + (mMica(settingsNow) ? "#x3b-ach.mod .box{background:rgba(16,19,22," + (o.fit || o.center ? ".78" : ".52") + ");backdrop-filter:blur(18px) saturate(1.3)}" : "");
   const old = d.getElementById("x3b-ach"); if (old) old.remove();
   const big = !(o.person || o.battery || o.download || o.welcome); // conquistas um pouco maiores que os avisos de amigos, bateria e download
   const root = el("div", big ? "mod big" : "mod"); root.id = "x3b-ach";
@@ -4621,6 +4664,14 @@ const callBackend = (name) => safe(() => api.callable(name), null);
 const syncMenuSkin = callBackend("apply_menu_skin");
 const syncWebSkin = callBackend("apply_web_skin");
 const listVideosApi = callBackend("list_videos");
+const bootInfoApi = callBackend("boot_info"), bootSetApi = callBackend("boot_set");
+let boot = { current: "", files: [] }, bootRaw = ""; // video de abertura: "" = como estava, "none" = sem video, ou o nome do arquivo
+const gotBoot = (v) => { if (typeof v !== "string" || v === bootRaw) return; const o = safe(() => JSON.parse(v), null); if (!o) return; bootRaw = v; boot = o; settingsNow = { ...settingsNow }; sListeners.forEach((l) => l()); };
+const refreshBoot = () => safe(() => bootInfoApi().then(gotBoot));
+const setBoot = (v) => safe(() => bootSetApi(v).then(gotBoot));
+const BOOT_AC = "Animation Changer instalado: escolha o vídeo por ele e deixe aqui em Não alterar, pois os dois usam o mesmo arquivo";
+const bootOpts = () => [["blades", "Vídeo do Blades"], ["", "Não alterar"], ["none", "Sem vídeo"], ...boot.files.map((f) => [f, f])];
+refreshBoot();
 // copia das configuracoes em arquivo: grava a cada mudanca e restaura se o Steam perdeu o localStorage
 settingsBackup = callBackend("save_settings");
 safe(() => {
@@ -5341,7 +5392,7 @@ function SaverModal({ closeModal }) {
   const st = settingsNow, pal = skinPal(st);
   const GB = safe(() => window.DFL.GamepadButton, {});
   const out = (e) => { safe(() => { e.preventDefault(); e.stopPropagation(); }); closeModal(); };
-  const hh = String(now.getHours()).padStart(2, "0"), mm = String(now.getMinutes()).padStart(2, "0");
+  const ct = clockText(now).split(":"), hh = ct[0], mm = ct[1];
   const dias = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
   const meses = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
   return h(window.DFL.ModalRoot, { closeModal, onCancel: () => { closeModal(); return true; } },
@@ -5367,8 +5418,8 @@ function openSaver() {
   safe(() => {
     const d = mainDoc();
     if (d && d.head) {
-      if (!d.getElementById("x3b-guide-css")) { const e = d.createElement("style"); e.id = "x3b-guide-css"; e.textContent = CSS + GUIDE_CSS + FX_CSS; d.head.appendChild(e); }
-      if (!d.getElementById("x3b-saver-css")) { const e2 = d.createElement("style"); e2.id = "x3b-saver-css"; e2.textContent = SAVER_CSS; d.head.appendChild(e2); }
+      if (!d.getElementById("x3b-guide-css")) { const e = d.createElement("style"); e.id = "x3b-guide-css"; e.textContent = scaleCss(CSS + GUIDE_CSS + FX_CSS); e.dataset.ts = String(textK()); d.head.appendChild(e); }
+      if (!d.getElementById("x3b-saver-css")) { const e2 = d.createElement("style"); e2.id = "x3b-saver-css"; e2.textContent = scaleCss(SAVER_CSS); d.head.appendChild(e2); }
     }
     saverModal = window.DFL.showModal(h(SaverModal, { closeModal: closeSaver }), window, { strTitle: "Protetor de tela" });
   });
@@ -5497,7 +5548,7 @@ function showNotice(msg) {
     if (st.style === "modern") modPill(e, st);
     e.textContent = "";
     const ic = d.createElement("i"); ic.textContent = "!"; ic.style.background = st.style === "modern" ? mAccent(st) : acc; e.appendChild(ic);
-    const tx = d.createElement("span"); tx.textContent = msg; e.appendChild(tx);
+    const tx = d.createElement("span"); tx.textContent = L(msg); e.appendChild(tx);
     void e.offsetWidth; e.classList.add("on");
     clearTimeout(noticeTimer);
     noticeTimer = setTimeout(() => safe(() => e.classList.remove("on")), 3600);
@@ -5814,6 +5865,10 @@ function QamPanel() {
     const row = (el) => h(D.PanelSectionRow, null, el);
     return h(D.PanelSection, { title: NAME },
       row(h(D.DropdownItem, { label: "Idioma / Language", rgOptions: opt([["auto", "Automático (idioma do Steam)"], ["pt", "Português (Brasil)"], ["en", "English"]]), selectedOption: st.lang || "auto", onChange: (o) => setSetting("lang", o && o.data !== undefined ? o.data : o) })),
+      row(h(D.DropdownItem, { label: "Relógio", rgOptions: opt([["24", "24 horas"], ["12", "12 horas (AM/PM)"]]), selectedOption: st.clock12 === true ? "12" : "24", onChange: (o) => setSetting("clock12", (o && o.data !== undefined ? o.data : o) === "12") })),
+      (refreshBoot(), row(h(D.DropdownItem, { label: "Vídeo de abertura", description: boot.ac ? BOOT_AC : "Vídeo ao ligar. Para usar outro, deixe um .webm em Downloads ou Vídeos", rgOptions: opt(bootOpts()), selectedOption: boot.current, onChange: (o) => setBoot(o && o.data !== undefined ? o.data : o) }))),
+      row(h(D.ToggleField, { label: "Sons do tema", description: "Efeitos sonoros ao navegar nas blades e menus", checked: st.sounds !== false, onChange: (v) => setSetting("sounds", v) })),
+      row(h(D.DropdownItem, { label: "Tamanho do texto", rgOptions: opt(TEXT_OPTS.map((o) => [String(o[0]), o[1]])), selectedOption: String(Number(st.textScale) || 100), onChange: (o) => setSetting("textScale", Number(o && o.data !== undefined ? o.data : o) || 100) })),
       row(h(D.ToggleField, { label: "Dashboard na tela inicial", checked: on, onChange: (v) => setEnabled(v) })),
       row(h(D.ToggleField, { label: "Aplicar estilo nas telas do Steam", description: "Biblioteca, loja e menus", checked: st.skin !== false, onChange: (v) => setSetting("skin", v) })),
       row(h(D.ToggleField, { label: "Animações de entrada", description: "Blades e itens deslizam ao abrir o dashboard", checked: st.intro !== false, onChange: (v) => setSetting("intro", v) })),
