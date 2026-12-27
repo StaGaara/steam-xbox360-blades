@@ -139,9 +139,14 @@ const PAL_TEX = { aurora: "orange", oceano: "blue", floresta: "green", violeta: 
 // configuracoes (estilo, paleta, cor do classico)
 const SETTINGS_KEY = "x360blades.settings";
 // as escolhas ficam no localStorage do Steam e tambem numa copia em arquivo (backend); se o localStorage vier vazio (perdido), a copia volta
-const SETTINGS_WAS_EMPTY = safe(() => { const r = localStorage.getItem(SETTINGS_KEY); return !r || !JSON.parse(r).cv; }, true);
+const SETTINGS_WAS_EMPTY = safe(() => { const r = localStorage.getItem(SETTINGS_KEY); if (!r) return true; const o = JSON.parse(r); return !o.cv || !!o.fresh; }, true);
+// Ao atualizar, o Decky apaga o localStorage e pode carregar o plugin duas vezes seguidas. Enquanto a copia em arquivo nao for lida, os
+// ajustes sao "novos" (fresh): ficam marcados e nunca vao para a copia; antes, a segunda carga achava que eram os do usuario e apagava os dele
+let settingsFresh = SETTINGS_WAS_EMPTY;
+const freshPicks = {};
+const saveSettings = () => safe(() => localStorage.setItem(SETTINGS_KEY, JSON.stringify(settingsFresh ? { ...settingsRaw, fresh: 1 } : settingsRaw)));
 let settingsBackup = null, settingsBackupTimer = 0;
-const backupSettings = () => { clearTimeout(settingsBackupTimer); settingsBackupTimer = setTimeout(() => { safe(() => settingsBackup && settingsBackup(JSON.stringify(settingsRaw))); }, 350); };
+const backupSettings = () => { if (settingsFresh) return; clearTimeout(settingsBackupTimer); settingsBackupTimer = setTimeout(() => { safe(() => settingsBackup && settingsBackup(JSON.stringify(settingsRaw))); }, 350); };
 // Steam no Windows (Decky nao oficial): o que depende do SteamOS e ajustado
 const IS_WIN = (() => { try { return /Windows/i.test(navigator.userAgent); } catch (e) { return false; } })();
 let ecoPaused = false; // economia de energia: animacoes continuas e videos parados (ver startEco)
@@ -153,8 +158,8 @@ let settingsNow = { ...SETTINGS_DEFAULTS,
 if (!settingsNow.cv) {
   const old = settingsNow.classicColor && settingsNow.classicColor !== "auto" ? settingsNow.classicColor : (PAL_TEX[settingsNow.palette] || "blue");
   settingsNow = { ...settingsNow, themeColor: old, perBlade: false, cv: 2 };
-  safe(() => localStorage.setItem(SETTINGS_KEY, JSON.stringify(settingsNow)));
 }
+delete settingsNow.fresh;
 // a barra inferior do Steam (Menu / Selecionar / Voltar) fica sempre oculta: a opcao foi removida a pedido do usuario
 settingsNow = { ...settingsNow, footer: false, friendsSide: true }; // amigos tambem sempre na barra lateral (opcao removida)
 // fazem parte do tema, sempre ligados (opcoes removidas a pedido do usuario)
@@ -243,6 +248,8 @@ Object.assign(ES, { "Arte no topo da biblioteca (Moderno)": "Arte superior de la
 ES_RULES.unshift([/^Há (\d+) dias$/, "Hace $1 días"], [/^Há (\d+) meses$/, "Hace $1 meses"], [/^Há (\d+) anos$/, "Hace $1 años"]);
 Object.assign(EN, {"conecte o carregador":"plug in the charger","Progresso":"Progress","raras":"rare","Iniciando…":"Starting…","Estilo Xbox 360 (Clássico)": "Xbox 360 style (Classic)", "pronto para jogar": "ready to play", "menos de 0,1": "less than 0.1", "Silver (cinza-prata) ou Gold (dourado), como no 360 com e sem Xbox LIVE Gold": "Silver (silver gray) or Gold, like the 360 with and without Xbox LIVE Gold", "Aperte o botão Steam ou o \"...\" duas vezes rápido para abrir o menu rápido original do Steam em vez do Guia": "Press the Steam or \"...\" button twice quickly to open Steam's original Quick Access menu instead of the Guide"});
 EN_RULES.unshift([/^(\d+) raras?$/, "$1 rare"], [/^(\d+) completos$/, "$1 complete"], [/^(\d+) downloads concluídos$/, "$1 downloads complete"]);
+// tela Animacoes (o que ja existia nos dicionarios fica como estava)
+{ const add = (o, n) => Object.keys(n).forEach((k) => { if (!(k in o)) o[k] = n[k]; }); add(EN, {"Dados na biblioteca": "Library details", "Clássico: estojo com o disco. Mica: blade de vidro. Moderno: arte no topo": "Classic: game case with the disc. Mica: glass blade. Modern: art at the top", "Animações": "Animations", "Volume, brilho e bateria de cada tema, com prévia": "Volume, brightness and battery for each theme, with a preview", "Volume e brilho": "Volume and brightness", "Usar": "Use", "Cheia": "Full", "Metade": "Half", "Fraca": "Low", "Carregando": "Charging", "Mudo": "Muted", "mudo": "muted", "Anel de luz": "Ring of light", "O botão de ligar do console: cada quarto do anel vale 25%": "The console power button: each quarter of the ring is 25%", "Blade de volume": "Volume blade", "Uma blade a mais desliza da lateral e enche de luz": "An extra blade slides in from the side and fills with light", "Bandeja de disco": "Disc tray", "O disco gira e as trilhas acendem do centro para fora": "The disc spins and its tracks light up from the center out", "Luz no vidro": "Light in the glass", "Uma barra de vidro com a luz do tema por trás": "A glass bar with the theme light behind it", "Cinco blades": "Five blades", "Cada blade vale 20% e acende na sua vez": "Each blade is 20% and lights up in turn", "Contorno aceso": "Glowing outline", "O brilho do item escolhido vira o medidor": "The glow of the selected item becomes the gauge", "Feixe no topo": "Beam at the top", "A luz abre do centro para os lados, colada no topo da tela": "Light spreads from the center to the sides, along the top of the screen", "Aba acesa": "Glowing tab", "O contorno da aba, no canto de cima, mostra o volume": "The outline of the tab in the top corner shows the volume", "Blade neon": "Neon blade", "Uma blade entra pela direita e a luz sobe pela borda": "A blade slides in from the right and light climbs its edge", "Equalizador de blades": "Blade equalizer", "Quinze lâminas curvas acendem e dançam quando você mexe": "Fifteen curved blades light up and dance as you change it", "Card neon": "Neon card", "Um card com a arte do jogo: o neon dá a volta na borda": "A card with the game art: neon runs around its border", "Bateria prateada": "Silver battery", "O corpo prateado e as quatro barras do 360": "The silver body and four bars of the 360", "Lâminas de vidro": "Glass blades", "Quatro blades de vidro que acendem uma a uma": "Four glass blades that light up one by one", "Cápsula de vidro": "Glass capsule", "Um tubo de vidro com a cor do tema dentro": "A glass tube with the theme color inside", "Anel aceso": "Glowing ring", "O anel de luz se fecha conforme a carga": "The ring of light closes as it charges", "Curva da blade": "Blade curve", "O contorno tem a curva das blades e enche com a cor do tema": "The outline has the curve of the blades and fills with the theme color", "Número dentro": "Number inside", "A porcentagem fica dentro da bateria": "The percentage sits inside the battery", "Feixe de luz": "Light beam", "Um feixe de luz embaixo da porcentagem": "A beam of light under the percentage"}); add(ES, {"Dados na biblioteca": "Datos en biblioteca", "Clássico: estojo com o disco. Mica: blade de vidro. Moderno: arte no topo": "Clásico: caja del juego con el disco. Mica: blade de vidrio. Moderno: arte superior", "Animações": "Animaciones", "Volume, brilho e bateria de cada tema, com prévia": "Volumen, brillo y batería de cada tema, con vista previa", "Volume e brilho": "Volumen y brillo", "Usar": "Usar", "Cheia": "Llena", "Metade": "Mitad", "Fraca": "Baja", "Carregando": "Cargando", "Mudo": "Silencio", "mudo": "silencio", "Anel de luz": "Anillo de luz", "O botão de ligar do console: cada quarto do anel vale 25%": "El botón de encendido de la consola: cada cuarto del anillo es un 25%", "Blade de volume": "Blade de volumen", "Uma blade a mais desliza da lateral e enche de luz": "Una blade más se desliza desde el lado y se llena de luz", "Bandeja de disco": "Bandeja de disco", "O disco gira e as trilhas acendem do centro para fora": "El disco gira y las pistas se encienden del centro hacia afuera", "Luz no vidro": "Luz en el vidrio", "Uma barra de vidro com a luz do tema por trás": "Una barra de vidrio con la luz del tema detrás", "Cinco blades": "Cinco blades", "Cada blade vale 20% e acende na sua vez": "Cada blade es un 20% y se enciende por turno", "Contorno aceso": "Contorno encendido", "O brilho do item escolhido vira o medidor": "El brillo del elemento elegido se vuelve el medidor", "Feixe no topo": "Haz superior", "A luz abre do centro para os lados, colada no topo da tela": "La luz se abre del centro a los lados, pegada al borde superior", "Aba acesa": "Pestaña encendida", "O contorno da aba, no canto de cima, mostra o volume": "El contorno de la pestaña, en la esquina superior, muestra el volumen", "Blade neon": "Blade neón", "Uma blade entra pela direita e a luz sobe pela borda": "Una blade entra por la derecha y la luz sube por el borde", "Equalizador de blades": "Ecualizador de blades", "Quinze lâminas curvas acendem e dançam quando você mexe": "Quince láminas curvas se encienden y bailan cuando lo cambias", "Card neon": "Tarjeta neón", "Um card com a arte do jogo: o neon dá a volta na borda": "Una tarjeta con el arte del juego: el neón recorre el borde", "Bateria prateada": "Batería plateada", "O corpo prateado e as quatro barras do 360": "El cuerpo plateado y las cuatro barras del 360", "Lâminas de vidro": "Láminas de vidrio", "Quatro blades de vidro que acendem uma a uma": "Cuatro blades de vidrio que se encienden una a una", "Cápsula de vidro": "Cápsula de vidrio", "Um tubo de vidro com a cor do tema dentro": "Un tubo de vidrio con el color del tema dentro", "Anel aceso": "Anillo encendido", "O anel de luz se fecha conforme a carga": "El anillo de luz se cierra según la carga", "Curva da blade": "Curva de la blade", "O contorno tem a curva das blades e enche com a cor do tema": "El contorno tiene la curva de las blades y se llena con el color del tema", "Número dentro": "Número dentro", "A porcentagem fica dentro da bateria": "El porcentaje va dentro de la batería", "Feixe de luz": "Haz de luz", "Um feixe de luz embaixo da porcentagem": "Un haz de luz bajo el porcentaje"}); }
 const EN_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const EN_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 function L(s) {
@@ -305,11 +312,12 @@ langListener = () => sListeners.forEach((l) => l());
 function setSetting(key, value) {
   const micaOn = settingsRaw.style === "mica" && !!MICA_BASE[settingsRaw.micaColor];
   settingsRaw = { ...settingsRaw, [key]: value };
+  if (settingsFresh) freshPicks[key] = value;
   // escolher no Mica uma cor comum (ou ligar "uma cor por blade") encerra o degrade
   if (micaOn && (key === "themeColor" || key === "bladeColor")) settingsRaw = { ...settingsRaw, micaColor: "", perBlade: false };
   if (key === "modernAccent" && settingsRaw.modernPerBlade) settingsRaw = { ...settingsRaw, modernPerBlade: false };
   if (micaOn && key === "perBlade") settingsRaw = { ...settingsRaw, micaColor: "" };
-  safe(() => localStorage.setItem(SETTINGS_KEY, JSON.stringify(settingsRaw)));
+  saveSettings();
   backupSettings();
   if (key === "lang") computeLang();
   settingsNow = effSettings(settingsRaw);
@@ -1080,7 +1088,7 @@ function envTexColor(st) {
 // telas nativas: no modo "menu" (padrao, como o Xbox 360: abrir uma lista tira as blades e fica so o fundo colorido da secao) cada rota usa a cor da sua secao
 function effMode(st, path) {
   // menus de configuracao (Steam e Decky) nunca recebem blades nas bordas: a lista lateral e o conteudo ja tem a sua propria fita
-  if (/^\/(settings|decky)/.test(path || "")) return "menu";
+  if (/^\/(settings|decky|cssloader\/settings)/.test(path || "")) return "menu";
   const m = st.frameMode;
   if (m === "menu" || m === "blades") return m;
   return "blades";
@@ -1393,7 +1401,7 @@ function StatusPill({ clock, style }) {
     h("path", { key: 3, d: "M9.2 16.1a4.8 4.8 0 0 1 5.6 0" }), h("circle", { key: 4, cx: 12, cy: 19.6, r: 1.1, fill: "currentColor", stroke: "none" })]);
   const vol = svg(22, [h("path", { key: 1, d: "M4 9.5h3.5L12 5.5v13l-4.5-4H4z", fill: "currentColor" }),
     h("path", { key: 2, d: "M15.5 9a4.2 4.2 0 0 1 0 6" }), h("path", { key: 3, d: "M18 6.5a8 8 0 0 1 0 11" })]);
-  const bat = s.bat ? h("span", { style: { display: "inline-flex" }, dangerouslySetInnerHTML: { __html: batMica(s.bat.level, s.bat.charging, skinPal(settingsNow).accent || "#8fe030") } }) : null;
+  const bat = s.bat ? h("span", { style: { display: "inline-flex" }, dangerouslySetInnerHTML: { __html: batTheme(settingsNow, s.bat.level, s.bat.charging) } }) : null;
   return h("div", { className: "x3m-pill", style },
     h("span", { className: "x3m-ic", style: { opacity: s.online ? 1 : 0.35 } }, wifi),
     s.vol !== null ? h("span", { className: "x3m-ic" }, vol, h("span", null, Math.round(s.vol * 100) + "%")) : null,
@@ -1524,7 +1532,9 @@ function guideIcon(key, col) {
 }
 function GuideBox({ menu, st, accent, bi, prof, H }) {
   const mica = st.style === "mica";
-  const ROW = 48, W2 = 660, H2 = Math.max(240, Math.min(menu.items.length, 7) * ROW), x0 = (W - W2) / 2, y0 = Math.round((H || 720) * 0.35);
+  const ROW = 48, W2 = 660, big = !!menu.content, x0 = (W - W2) / 2;
+  // plugin aberto: a janela cresce quase ate as bordas (antes so cabia uma linha dos plugins grandes)
+  const y0 = big ? 104 : Math.round((H || 720) * 0.35), H2 = big ? (H || 720) - 104 - 82 : Math.max(240, Math.min(menu.items.length, 7) * ROW);
   const tabsMode = !!menu.tabs;
   const prev = tabsMode ? menu.tabs[menu.tab - 1] : BLADES[bi - 1], next = tabsMode ? menu.tabs[menu.tab + 1] : BLADES[bi + 1], next2 = tabsMode ? menu.tabs[menu.tab + 2] : BLADES[bi + 2];
   const t = new Date(), clock = clockText(t);
@@ -1549,7 +1559,7 @@ function GuideBox({ menu, st, accent, bi, prof, H }) {
      h("div", { style: { position: "absolute", inset: 0, background: paper, overflow: "hidden", border: mica ? "1px solid rgba(255,255,255,.34)" : "1px solid #fff", borderRadius: mica ? 24 : 2, boxSizing: "border-box", backdropFilter: mica ? "blur(26px) saturate(1.5)" : undefined, boxShadow: mica ? "0 22px 60px rgba(0,0,0,.55),0 0 50px color-mix(in srgb," + accent + " 34%,transparent),inset 0 1px 0 rgba(255,255,255,.45)" : undefined } },
       prev ? vTab(prev.label, side, ink, 50, 0) : null,
       vTab(prof ? String(prof.name) : "Perfil", mica ? "rgba(255,255,255,.1)" : "#f1f4f4", ink, 54, prev ? 50 : 0),
-      menu.content ? h("div", { className: "x3b-gscroll x3b-gplug", style: { position: "absolute", left: (prev ? 50 : 0) + 54 + 2, right: next ? 104 : 0, top: 0, bottom: 0, overflowY: "auto", overflowX: "hidden", background: "rgba(22,26,32,.97)", color: "#e6eaee", padding: "8px 12px", boxSizing: "border-box", scrollbarWidth: "none" } }, menu.content) :
+      menu.content ? h("div", { className: "x3b-gscroll x3b-gplug", style: { position: "absolute", left: (prev ? 50 : 0) + 54 + 2, right: next ? 104 : 0, top: 0, bottom: 0, overflowY: "auto", overflowX: "hidden", background: mica ? "rgba(8,10,20,.42)" : "linear-gradient(180deg,color-mix(in srgb," + accent + " 34%,#0b0f0c),color-mix(in srgb," + accent + " 17%,#090c0a))", color: "#e6eaee", padding: "10px 14px", boxSizing: "border-box", scrollbarWidth: "none" } }, menu.content) :
       h("div", { className: "x3b-gscroll", style: { position: "absolute", left: (prev ? 50 : 0) + 54 + 2, right: next ? 104 : 0, top: 0, bottom: 0, color: ink, overflowY: "auto", overflowX: "hidden", scrollbarWidth: "none" } },
         menu.items.map((it, n) => {
           const on = n === menu.sel;
@@ -1638,7 +1648,7 @@ function batModern(level, charging, a, b) {
     '<path d="' + p + '" fill="none" stroke="currentColor" stroke-width="1.7"/><g clip-path="url(#' + u + 'c)"><path d="M0 0H' + X + "c1.4 6 1.4 16 0 22H0z" + '" fill="url(#' + u + ')"' + (low ? ' class="x3bat-low"' : "") + "/>" +
     (charging && w > 9 ? '<rect x="4" y="0" width="6" height="22" fill="#fff" opacity="0" class="x3bat-run" style="--w:' + (w - 7).toFixed(1) + 'px"/>' : "") + "</g>" + (charging ? batBolt(17, 1) : "") + "</svg>";
 }
-const batTheme = (st, level, charging) => (st.style === "modern" ? batModern(level, charging, mAccent(st), mAcc2(st)) : st.style === "mica" ? batMica(level, charging, skinPal(st).accent || "#8fe030") : bat360(level, charging));
+const batTheme = (st, level, charging) => batDraw(animOf("bat", st), st, level, charging);
 // bateria e hora no alto de cada blade
 function DashStatus({ style }) {
   const s = useStatus(), [now, setNow] = R.useState(new Date());
@@ -2178,7 +2188,7 @@ function startAch() {
       else achGlobalPct(app, a).then(finish, () => finish(0));
     }
   }), null);
-  safe(() => { window.__x3bOpenGuide = openGuide; window.__x3bOpenColors = openColors; window.__x3bOpenSaver = openSaver; window.__x3bCloseSaver = closeSaver; window.__x3bHud = showHud; window.__x3bOnGame = onGameScreen; window.__x3bLaunch = { open: launchOpen, close: launchClose, now: () => launchFx }; window.__x3bNotice = showAchievement; window.__x3bThemeIcon = themeIcon; window.__x3bPower = () => powerMenu(); window.__x3bSkinCss = skinCss; window.__x3bMyGames = openMyGames; window.__x3bCloseMyGames = closeMyGames; window.__x3bCfgBars = syncCfgBars; window.__x3bDiscDemo = () => { const g = lastGameOf(loadGames()); if (g) spinDisc(g, () => {}); }; window.__x3bOpenVisual = openVisual; window.__x3bSet = setSetting; window.__x3bL = (t, lang) => { const o = LANG; if (lang) LANG = lang; L_CACHE.clear(); const r = L(t); LANG = o; L_CACHE.clear(); return r; }; window.__x3bLookCss = (o) => kbLookCss(effSettings({ ...settingsRaw, ...o })) + cfgLookCss(effSettings({ ...settingsRaw, ...o })); window.__x3bKbCss = (o) => { const e = effSettings({ ...settingsRaw, ...o }); return skinCss(e, "main") + kbLookCss(e); }; window.__x3bCfgShot = (o) => { const e = effSettings({ ...settingsRaw, ...o }); return { css: skinCss(e, "main") + kbLookCss(e) + cfgLookCss(e), bg: skinBgHtml(e, 4, null) }; }; }); // ganchos de apoio para testes
+  safe(() => { window.__x3bOpenGuide = openGuide; window.__x3bOpenColors = openColors; window.__x3bOpenSaver = openSaver; window.__x3bCloseSaver = closeSaver; window.__x3bHud = showHud; window.__x3bOnGame = onGameScreen; window.__x3bLaunch = { open: launchOpen, close: launchClose, now: () => launchFx }; window.__x3bNotice = showAchievement; window.__x3bThemeIcon = themeIcon; window.__x3bPower = () => powerMenu(); window.__x3bSkinCss = skinCss; window.__x3bMyGames = openMyGames; window.__x3bCloseMyGames = closeMyGames; window.__x3bCfgBars = syncCfgBars; window.__x3bDiscDemo = () => { const g = lastGameOf(loadGames()); if (g) spinDisc(g, () => {}); }; window.__x3bOpenVisual = openVisual; window.__x3bOpenAnims = openAnims; window.__x3bSet = setSetting; window.__x3bL = (t, lang) => { const o = LANG; if (lang) LANG = lang; L_CACHE.clear(); const r = L(t); LANG = o; L_CACHE.clear(); return r; }; window.__x3bLookCss = (o) => kbLookCss(effSettings({ ...settingsRaw, ...o })) + cfgLookCss(effSettings({ ...settingsRaw, ...o })); window.__x3bKbCss = (o) => { const e = effSettings({ ...settingsRaw, ...o }); return skinCss(e, "main") + kbLookCss(e); }; window.__x3bCfgShot = (o) => { const e = effSettings({ ...settingsRaw, ...o }); return { css: skinCss(e, "main") + kbLookCss(e) + cfgLookCss(e), bg: skinBgHtml(e, 4, null) }; }; }); // ganchos de apoio para testes
   return () => safe(() => reg && reg.unregister && reg.unregister());
 }
 function guideItems(close) {
@@ -2208,7 +2218,7 @@ function openDecky(closeModal) {
   setTimeout(() => safe(() => window.DFL.Router.WindowStore.GamepadUIMainWindowInstance.m_MenuStore.OpenQuickAccessMenu(window.DFL.QuickAccessTab.Decky)), 160);
 }
 // cabecalho do plugin aberto no Guia, com os botoes proprios dele (no CSS Loader: loja e ajustes dos temas)
-const PTITLE_CSS = ".x3b-ptitle{display:flex;align-items:center;padding:2px 4px 8px;margin-bottom:8px;border-bottom:1px solid rgba(255,255,255,.16);font-size:18px;font-weight:700}.x3b-ptitle>div{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:0 !important}.x3b-ptitle button{flex:none}";
+const PTITLE_CSS = "html body .x3b-ptitle,html body .x3b-ptitle>div{background:none !important;box-shadow:none !important}.x3b-ptitle{display:flex;align-items:center;padding:2px 4px 8px;margin-bottom:8px;border-bottom:1px solid rgba(255,255,255,.16);font-size:18px;font-weight:700}.x3b-ptitle>div{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:0 !important}.x3b-ptitle button{flex:none}";
 function pluginView(p) {
   return h(R.Fragment, null, h("style", null, PTITLE_CSS),
     h("div", { className: "x3b-ptitle" }, p.titleView || h("div", { className: safe(() => window.DFL.staticClasses.Title, "") }, p.name)), p.content);
@@ -2285,8 +2295,9 @@ function GuideModal({ closeModal, initialTab, mode, side }) {
     { label: "Sons do tema", icon: "bell", valueText: st.sounds === false ? "Desligados" : "Ligados", run: () => { const on = st.sounds === false; setSetting("sounds", on); if (on) sfxMove(); } },
     { label: "Tamanho do texto", icon: "expand", valueText: (TEXT_OPTS.find((o) => o[0] === (Number(st.textScale) || 100)) || TEXT_OPTS[1])[1], run: () => { const i = TEXT_OPTS.findIndex((o) => o[0] === (Number(st.textScale) || 100)); setSetting("textScale", TEXT_OPTS[(i + 1) % TEXT_OPTS.length][0]); sfxMove(); } },
     { label: "Capas da biblioteca", icon: "layers", valueText: coverOpt(st)[1], run: () => { setSetting("libCovers", COVER_OPTS[(COVER_OPTS.indexOf(coverOpt(st)) + 1) % COVER_OPTS.length][0]); sfxMove(); if (/^\/library(\/(tab|collection)|\/?$)/.test(String(safe(() => curPath(), "")))) showNotice("O novo tamanho aparece quando você abrir a Biblioteca de novo."); } },
-    { label: "Arte no topo da biblioteca (Moderno)", icon: "star", valueText: st.libArt === false ? "Desligada" : "Ligada", run: () => { setSetting("libArt", st.libArt === false); sfxMove(); if (/^\/library(\/(tab|collection)|\/?$)/.test(String(safe(() => curPath(), "")))) showNotice("O novo tamanho aparece quando você abrir a Biblioteca de novo."); } },
+    { label: "Dados na biblioteca", icon: "star", valueText: st.libArt === false ? "Desligados" : "Ligados", run: () => { setSetting("libArt", st.libArt === false); sfxMove(); if (/^\/library(\/(tab|collection)|\/?$)/.test(String(safe(() => curPath(), "")))) showNotice("O novo tamanho aparece quando você abrir a Biblioteca de novo."); } },
     { label: "Teclado", icon: "keys", valueText: "›", run: () => { sfxOk(); closeGuide(); setTimeout(openVisual, 200); } },
+    { label: "Animações", icon: "spark", valueText: "›", run: () => { sfxOk(); closeGuide(); setTimeout(openAnims, 200); } },
     { label: "Toque duplo abre o menu rápido", icon: "tap", valueText: st.dblQuick === false ? "Desligado" : "Ligado", run: () => { setSetting("dblQuick", st.dblQuick === false); sfxMove(); } },
     { label: "Avisos durante o jogo", icon: "bell", valueText: st.inGame === false ? "Desligado" : "Ligado", run: () => { setSetting("inGame", st.inGame === false); sfxMove(); } },
     { label: "Economia de energia", icon: "leaf", valueText: st.eco === false ? "Desligada" : "Ligada", run: () => { setSetting("eco", st.eco === false); sfxMove(); } },
@@ -2982,11 +2993,18 @@ const COVER_OPTS = [["small", "Pequenas (mais jogos)", 0.7, 0.62], ["medium", "M
 const coverOpt = (st) => COVER_OPTS.find((o) => o[0] === st.libCovers) || COVER_OPTS[0];
 // Moderno com a arte no topo: 6, 7 ou 8 capas por linha (Grandes, Medias, Pequenas), enchendo o espaco entre as blades (medidas do desenho de 1280)
 const LIB_COLS = { small: 8, medium: 7, steam: 6 };
-const libArtOn = (st) => isLive() && enabledNow && st.style === "modern" && st.libArt !== false && st.skin !== false && st.frame !== false;
+// Classico (estojo aberto) e Mica (blade de vidro): 4, 5 ou 6 por linha
+const LIB_COLS2 = { small: 6, medium: 5, steam: 4 };
+const libLook = (st) => (st.style === "modern" || st.style === "mica" ? st.style : "classic");
+const libArtOn = (st) => isLive() && enabledNow && st.libArt !== false && st.skin !== false && st.frame !== false;
 function libGrid() {
   return safe(() => {
     if (!libArtOn(settingsNow)) return null;
-    const u = mainDoc().defaultView.innerWidth / 1280, g = modPageFrame("/library"), n = LIB_COLS[coverOpt(settingsNow)[0]], gx = Math.round(20 * u), gy = Math.round(22 * u);
+    const u = mainDoc().defaultView.innerWidth / 1280, look = libLook(settingsNow), k = LIB_COLS2[coverOpt(settingsNow)[0]];
+    // estojo: sobra espaco entre as capas para o disco sair; o Steam reparte a sobra
+    if (look === "classic") return { w: Math.floor({ 4: 150, 5: 128, 6: 107 }[k] * u), gx: Math.floor({ 4: 60, 5: 45, 6: 36 }[k] * u), gy: Math.round({ 4: 56, 5: 50, 6: 46 }[k] * u) };
+    if (look === "mica") { const f = pageFrame(frameBlade("/library")), x = Math.round({ 4: 17, 5: 15, 6: 13 }[k] * u); return { w: Math.floor((u * (12.8 * (100 - f.left - f.right) - 326) - 18 - (k - 1) * x) / k), gx: x, gy: Math.round(22 * u) }; }
+    const g = modPageFrame("/library"), n = LIB_COLS[coverOpt(settingsNow)[0]], gx = Math.round(20 * u), gy = Math.round(22 * u);
     return { w: Math.floor((u * 12.8 * (100 - g.left - g.right) - 48 * u - 2 - (n - 1) * gx) / n), gx, gy };
   }, null);
 }
@@ -3995,8 +4013,8 @@ function ModernHeader({ x0, prof, st }) {
   const wifi = h("svg", { width: 24, height: 22, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.2, strokeLinecap: "round", style: { opacity: s.online ? 1 : 0.35 } },
     h("path", { d: "M2.5 9a14 14 0 0 1 19 0" }), h("path", { d: "M5.8 12.6a9.4 9.4 0 0 1 12.4 0" }), h("path", { d: "M9.2 16.1a4.8 4.8 0 0 1 5.6 0" }), h("circle", { cx: 12, cy: 19.6, r: 1.2, fill: "currentColor", stroke: "none" }));
   const bat = s.bat ? h("span", { style: { display: "inline-flex", alignItems: "center", gap: 6 } },
-    h("span", { style: { display: "inline-flex" }, dangerouslySetInnerHTML: { __html: batModern(s.bat.level, s.bat.charging, mAccent(settingsNow), mAcc2(settingsNow)) } }),
-    h("span", { style: { fontSize: 15 } }, Math.round(s.bat.level * 100) + "%")) : null;
+    h("span", { style: { display: "inline-flex" }, dangerouslySetInnerHTML: { __html: batTheme(settingsNow, s.bat.level, s.bat.charging) } }),
+    batHasNum(settingsNow) ? null : h("span", { style: { fontSize: 15 } }, Math.round(s.bat.level * 100) + "%")) : null;
   const ink = "currentColor";
   return h("div", { className: "x3md-top", style: { left: x0, top: 34, width: M_CW } },
     h("div", { style: { display: "flex", alignItems: "center", gap: 10, maxWidth: 340 } },
@@ -4471,7 +4489,11 @@ const MG_CSS = `
 .x3mg-quick{position:absolute;left:52px;width:348px;display:flex;justify-content:space-between}
 .x3mg-q{width:68px;height:68px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:var(--card);box-shadow:var(--lift);color:var(--ink)}
 .x3mg-q.on{box-shadow:0 0 0 2px var(--acc),0 0 12px color-mix(in srgb,var(--acc) 50%,transparent)}
-.x3mg-plug{position:absolute;left:44px;top:146px;width:364px;overflow-y:auto;overflow-x:hidden;border-radius:9px;background:#171a26;color:#e9ebf2;padding:8px 10px;box-sizing:border-box}
+.x3mg-plug{position:absolute;left:44px;top:146px;width:364px;overflow-y:auto;overflow-x:hidden;border-radius:12px;color:#e9ebf2;padding:4px 2px 16px;box-sizing:border-box;scrollbar-width:none;-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 20px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 20px),transparent)}
+.x3mg-plug::-webkit-scrollbar{display:none}
+.x3mg-plug.lt{padding:8px 10px 16px;background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 24%,#14161f),color-mix(in srgb,var(--acc) 12%,#10121a))}
+html body .x3mg-plug.lt .kwxrGJQL5-4-.kwxrGJQL5-4-.kwxrGJQL5-4-{background:rgba(255,255,255,.09) !important;color:#e9ebf2 !important;border-color:rgba(255,255,255,.14) !important}
+html body .x3mg-plug.lt .DialogButton.DialogButton.DialogButton,html body .x3mg-plug.lt .DialogDropDown.DialogDropDown.DialogDropDown{background:rgba(255,255,255,.14) !important;color:#f4f5fa !important}
 `;
 const MG_ICO_CSS = M_ICO_CSS + ".x3mg-row>svg,.x3mg-row>span:first-child,.x3mg-row .l,.x3mg-q>svg{transition:transform .28s " + M_GO + "}\n" +
   ".x3mg-row.on>svg,.x3mg-row.on>span:first-child,.x3mg-q.on>svg{" + M_ICO_ON + "}\n.x3mg-row.on .l{transform:translateX(5px)}\n";
@@ -4495,7 +4517,7 @@ function ModernGuide({ menu, st, prof, H, achMode, right }) {
       h("div", { className: "x3mg-who" }, h("img", { src: (prof && prof.avatar) || tex("icon-profile"), alt: "" }),
         h("div", null, h("b", null, (prof && prof.name) || "Perfil"), h("span", null, clock + (menu.running ? "  ·  Jogando: " + menu.running : "")))),
       menu.tabs && !achMode ? h("div", { className: "x3mg-tabs" }, menu.tabs.map((tb, i) => h("span", { key: i, className: i === menu.tab ? "on" : "" }, tb.label))) : null,
-      menu.content ? h("div", { className: "x3mg-plug", style: { height: H - 146 - 80 } }, menu.content)
+      menu.content ? h("div", { className: "x3mg-plug" + (p.dark ? "" : " lt"), style: { height: H - 146 - 80 } }, menu.content)
         : h("div", { className: "x3mg-list x3b-gscroll", style: { height: listH } }, menu.items.map((it, n) => {
           const extra = F && menu.rowProps ? { noFocusRing: true, ...menu.rowProps(n) } : {};
           const onFocus = extra.onFocus;
@@ -4519,7 +4541,7 @@ const MF_OUT = 18, MF_STEP = 48;
 function modFrameBlade(path) {
   if (/^\/(store|downloads|steamweb|externalweb|library\/downloads)/.test(path)) return 0;
   if (/^\/(media|screenshots)/.test(path)) return 2;
-  if (/^\/(settings|power|decky|chat|friends|community|invites)/.test(path)) return 3;
+  if (/^\/(settings|power|decky|cssloader\/settings|chat|friends|community|invites)/.test(path)) return 3;
   return 1;
 }
 function modPageFrame(path) {
@@ -4539,9 +4561,9 @@ function ModernFrame({ st, path, menu }) {
   const ref = R.useRef(null);
   const { H, k } = useStageSize(ref);
   const bi = modFrameBlade(path), N = M_BLADES.length, dark = !!st.modernDark;
-  const title = menu && !/^\/(settings|decky)/.test(path || "") ? menuTitle(path || "") : null;
+  const title = menu && !/^\/(settings|decky|cssloader\/settings)/.test(path || "") ? menuTitle(path || "") : null;
   const kids = menu
-    ? (title ? h("div", { style: { position: "absolute", left: /^\/(settings|decky)/.test(path || "") ? 330 : 40, top: 8, maxWidth: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", fontSize: 24, fontWeight: 300, color: "#fff", textShadow: "0 1px 4px rgba(0,0,0,.6)" } }, title) : null)
+    ? (title ? h("div", { style: { position: "absolute", left: /^\/(settings|decky|cssloader\/settings)/.test(path || "") ? 330 : 40, top: 8, maxWidth: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", fontSize: 24, fontWeight: 300, color: "#fff", textShadow: "0 1px 4px rgba(0,0,0,.6)" } }, title) : null)
     : [[true, false].map((left) => h(ModernBlade, { key: "o" + left, H, x: left ? MF_OUT : 1280 - MF_OUT, left, z: 45, dark })),
       /^\/(steamweb|externalweb)/.test(path || "") || window.__x3bWebTest ? modWebSides(st, bi) : null,
       M_BLADES.map((b, i) => { const left = i <= bi; return h(ModernBlade, { key: b.id, H, x: left ? MF_OUT + (i + 1) * MF_STEP : 1280 - MF_OUT - (N - i) * MF_STEP, left, z: left ? 30 - i : 20 + i, label: b.label, active: i === bi, dark, sx: 0.72, col: st.modernPerBlade ? mBladeCol(b.id).a : undefined }); })];
@@ -4918,6 +4940,7 @@ function cfgVideoCss(st) {
     rows + "{background:" + (light ? "rgba(255,255,255,.36)" : "rgba(255,255,255,.13)") + " !important;border:1px solid " + (light ? "rgba(255,255,255,.7)" : "rgba(255,255,255,.22)") + " !important;border-radius:9px !important;margin-bottom:5px !important;padding-left:14px !important;padding-right:14px !important;box-shadow:0 2px 6px rgba(0,0,0,.16) !important}\n" +
     // o Steam limita o grupo de botoes a 50% do cartao, mas exige 250 px do botao: com a interface ampliada ele passava da borda
     rows + ">:has(>._1aw7cA3mAZfWt8idAlVJWi){max-width:max(50%,250px) !important}\n" +
+    (modern ? C + " .tZJ0p3KkoMw- :is(.ApdBYSq-TZo-,._7IQ7dO6JJsQ-){color:" + mix(ink, 68, "transparent") + " !important}\n" : "") +
     rows + ".gpfocus," + rows + ".gpfocuswithin{background:" + (light ? "rgba(255,255,255,.72)" : "rgba(255,255,255,.27)") + " !important;border-radius:9px !important;box-shadow:0 0 0 2px #fff,0 0 14px " + acc + " !important}\n" +
     C + " .DialogButton," + C + " .DialogInput," + C + " ._DialogInput{background:" + (light ? "linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.5))" : "rgba(255,255,255,.12)") + " !important;border:1px solid " + (light ? "#fff" : "rgba(255,255,255,.3)") + " !important;border-radius:6px !important}\n" +
     C + " .DialogButton.gpfocus{box-shadow:0 0 0 2.5px " + acc + " !important}\n" +
@@ -5072,11 +5095,12 @@ function modSkinCss(st, kind) {
     // menus de contexto e janelas
     "html body .ModalOverlayContent.ModalOverlayBackground{background:rgba(5,6,10,.7) !important}\n" +
     "html body .BasicUIContextMenu :has(>.contextMenuItem){background:" + (mMica(st) ? (p.dark ? "rgba(18,21,28,.8)" : "rgba(244,246,249,.86)") : p.panel) + " !important;border-radius:18px !important;overflow-x:hidden !important;border:1px solid " + (p.dark ? "rgba(255,255,255,.14)" : "rgba(255,255,255,.9)") + " !important;box-shadow:0 18px 50px rgba(0,0,0,.5) !important;padding:6px 0 !important}\n" +
-    "html body .BasicUIContextMenu ._3ctisZH6WXgLVlYQqADdfR{width:360px !important}\n" +
+    "html body ._4UYxIKgcQq4-:has(>.BasicUIContextMenu){top:0 !important;height:100% !important}\n" +
+    "html body .BasicUIContextMenu :has(>.contextMenuItem){box-sizing:border-box !important}\nhtml body .BasicUIContextMenu ._3ctisZH6WXgLVlYQqADdfR{width:360px !important}\n" +
     "html body .contextMenuItem{margin:5px 12px !important;width:calc(100% - 24px) !important;border-radius:9px !important;background:" + (p.dark ? "rgba(255,255,255,.08)" : "#ffffff") + " !important;color:" + p.ink + " !important;border:0 !important;min-height:44px !important;box-sizing:border-box !important}\nhtml body .contextMenuItem *{color:inherit !important}\n" +
     "html body .contextMenuItem.gpfocus{background:color-mix(in srgb," + acc + " 26%," + (p.dark ? "rgba(255,255,255,.08)" : "#ffffff") + ") !important;color:" + p.ink + " !important;" + glow + "}\n" +
     "html body .BasicUIContextMenu .ixiWPQKqTMxnq43WgT3vj{height:1px !important;margin:6px 22px !important;background:" + (p.dark ? "rgba(255,255,255,.14)" : "rgba(0,0,0,.12)") + " !important}\n" +
-    "html body .BasicUIContextMenu ._2pq9my4HQChCImf0dPb9Kd{font-size:28px !important;font-weight:300 !important;color:#fff !important;margin-top:-10px !important;text-shadow:0 2px 8px rgba(0,0,0,.6)}\n" +
+    "html body .BasicUIContextMenu ._2pq9my4HQChCImf0dPb9Kd{font-size:28px !important;font-weight:300 !important;color:#fff !important;margin-top:14px !important;margin-bottom:8px !important;text-shadow:0 2px 8px rgba(0,0,0,.6)}\n" +
     dlgCss +
     // lista lateral das Configuracoes: categorias em botoes, a escolhida preenchida na cor de destaque
     "._1d6VIquCc410kNE7rDAje6{background:" + (mMica(st) ? mQveil(true, acc, 0.88) : dk) + " !important;border:0 !important}\n" +
@@ -5348,7 +5372,7 @@ function frameBlade(path) {
   if (/^\/(store|downloads|steamweb|externalweb|library\/downloads)/.test(path)) return 0;
   if (/^\/(chat|friends|community|invites)/.test(path)) return 1;
   if (/^\/(media|screenshots)/.test(path)) return 3;
-  if (/^\/(settings|power|decky)/.test(path)) return 4;
+  if (/^\/(settings|power|decky|cssloader\/settings)/.test(path)) return 4;
   return 2;
 }
 function FrameView({ bi, st, path }) {
@@ -5410,13 +5434,13 @@ function MenuFrame({ st, path }) {
     h("img", { src: tex("bkgd-whitewash-glass-" + edge + "-left-ws"), "aria-hidden": "true", style: { width: 25, height: "100%" } }),
     h("img", { src: tex("bkgd-whitewash-glass-" + edge + "-middle"), "aria-hidden": "true", style: { flex: 1, height: "100%" } }),
     h("img", { src: tex("bkgd-whitewash-glass-" + edge + "-right-ws"), "aria-hidden": "true", style: { width: 25, height: "100%" } }));
-  const title = st.modernTopBar !== false && /^\/(settings|decky)/.test(path || "") ? null : menuTitle(path || "");
+  const title = st.modernTopBar !== false && /^\/(settings|decky|cssloader\/settings)/.test(path || "") ? null : menuTitle(path || "");
   const barH = H * 64 / 576;
   return h("div", { ref, style: { position: "absolute", inset: 0, pointerEvents: "none" } },
     h("style", null, CSS + FX_CSS),
     h("div", { className: mica ? "x3m" : "", style: { position: "absolute", left: 0, top: 0, width: W, height: H, transform: "scale(" + k + ")", transformOrigin: "0 0", pointerEvents: "none", background: "transparent" } },
       bar("top"), bar("bottom"),
-      title ? h("div", { style: { position: "absolute", left: /^\/(settings|decky)/.test(path || "") ? 330 : 40, top: 0, height: barH * 0.82, maxWidth: W - 560, display: "flex", alignItems: "center", fontFamily: mica ? '"Segoe UI","Noto Sans","Open Sans",sans-serif' : '"X3B MC360",Tahoma,sans-serif', fontSize: 30, fontWeight: mica ? 600 : 400, color: "#f4f6f4", textShadow: "0 2px 4px rgba(0,0,0,.55)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, title) : null));
+      title ? h("div", { style: { position: "absolute", left: /^\/(settings|decky|cssloader\/settings)/.test(path || "") ? 330 : 40, top: 0, height: barH * 0.82, maxWidth: W - 560, display: "flex", alignItems: "center", fontFamily: mica ? '"Segoe UI","Noto Sans","Open Sans",sans-serif' : '"X3B MC360",Tahoma,sans-serif', fontSize: 30, fontWeight: mica ? 600 : 400, color: "#f4f6f4", textShadow: "0 2px 4px rgba(0,0,0,.55)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, title) : null));
 }
 // folga entre a pagina (reta) e a curva das blades, em vw: l/r = quanto o fundo cresce para cada lado; clip = o contorno das blades visto dessa caixa maior
 function frameBleed(st, path) {
@@ -5493,6 +5517,10 @@ function syncInset() {
           S + ">div:first-child:not(:only-child){top:4px !important;bottom:4px !important;left:7px !important;right:6px !important;width:auto !important;height:auto !important;border-radius:18px !important;background:rgba(255,255,255,.12) !important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22) !important}" +
           S + "{color:#f2f3f8 !important}" + S + " :is(input,svg){color:#f2f3f8 !important}" + S + " svg{transform:scale(.8)}" + S + " input::placeholder{color:rgba(242,243,248,.6) !important}");
       }
+      // paginas inteiras de plugins (loja do CSS Loader, SteamGridDB...): traziam um bloco escuro e reto; o fundo passa a seguir a curva das blades
+      const PP = BX + " .Bt6tF26yIFw-", PB = ":is(#sgdb-wrap,[style*=\"rgb(14, 20, 27)\"])";
+      css += PP + ">" + PB + "," + PP + " #sgdb-wrap .spinnyboi{background:transparent !important}\n" + PP + ":has(>" + PB + "){isolation:isolate;overflow:visible !important}\n" +
+        PP + ":has(>" + PB + ")::before{content:\"\";position:absolute;z-index:-1;top:0;bottom:0;left:calc(0px - var(--x3l));right:calc(0px - var(--x3r));clip-path:var(--x3c);pointer-events:none;background:" + (st.style === "classic" ? "rgba(0,0,0,.3)" : "rgba(8,10,17,.46)") + "}\n";
       if (libArtOn(st)) css += libArtCss(st);
       // os menus do Steam (botao Steam e menu rapido) ficam dentro dessa caixa: voltam a medir a tela inteira, senao abrem deslocados
       css += ".BasicUI.GamepadMode :has(>.mV0XPo884B8-),.BasicUI.GamepadMode :has(>.vAH3wKorak0-){left:calc(var(--x3l) - " + g.left + "vw) !important;right:calc(var(--x3r) - " + g.right + "vw) !important;width:auto !important}";
@@ -5596,20 +5624,26 @@ settingsBackup = callBackend("save_settings");
 safe(() => {
   const load = callBackend("load_settings");
   if (!load) return;
-  Promise.resolve(load()).then((txt) => {
+  // sem resposta (o Decky recarregou o plugin no meio do pedido): pede de novo
+  let tries = 0, done = false;
+  const ask = () => { if (done || tries++ > 12) return; const again = setTimeout(ask, 2500); Promise.resolve(load()).then((txt) => {
+    if (done) return;
+    done = true; clearTimeout(again);
     const file = txt ? safe(() => JSON.parse(txt), null) : null;
     if (SETTINGS_WAS_EMPTY && file && file.cv) {
       const overrides = { footer: false, friendsSide: true, modernTopBar: true, gameInfo: true, batteryNotice: true, friendPlay: true, replaceSteam: true, achScreen: true, hud: true,
         pageSound: true, friendAnim: "all", downloadNotice: true, achAnim: true, modernAnim: true, discAnim: true, dashHints: true };
-      settingsRaw = { ...SETTINGS_DEFAULTS, ...file, ...overrides };
-      safe(() => localStorage.setItem(SETTINGS_KEY, JSON.stringify(settingsRaw)));
+      settingsRaw = { ...SETTINGS_DEFAULTS, ...file, ...overrides, ...freshPicks };
+      delete settingsRaw.fresh; settingsFresh = false; saveSettings();
       computeLang();
       settingsNow = effSettings(settingsRaw);
       sListeners.forEach((l) => l());
       console.log("[Blades Dashboard] configuracoes restauradas da copia");
-    } else if (!SETTINGS_WAS_EMPTY && !file) backupSettings(); // primeira vez: cria a copia
-    else if (!SETTINGS_WAS_EMPTY && txt !== JSON.stringify(settingsRaw)) backupSettings(); // mantem a copia em dia
-  }).catch(() => {});
+    } else if (SETTINGS_WAS_EMPTY) { settingsFresh = false; saveSettings(); backupSettings(); } // primeira instalacao: nao ha copia
+    else if (!file) backupSettings(); // primeira vez: cria a copia
+    else if (txt !== JSON.stringify(settingsRaw)) backupSettings(); // mantem a copia em dia
+  }).catch(() => {}); };
+  ask();
 });
 function useVideos() {
   const [v, setV] = R.useState([]);
@@ -5879,6 +5913,16 @@ function qamGameCss(st) {
     (mod || mica ? "" : G + " .tab_undefined ._34nl5vUoFCDYYnmHNL7axB{background:" + menuBody(st, "-282px -" + (14 + BAR) + "px/830px 100vh no-repeat") + " !important}\n" + G + " .tab_undefined ._34nl5vUoFCDYYnmHNL7axB ._34nl5vUoFCDYYnmHNL7axB{background:none !important}\n");
   return css;
 }
+// campo de texto do Classico: rebaixado na cor do tema com aro prateado; escolhido, acende em prata como as abas
+// (antes era um bloco branco liso, e nas configuracoes o texto ficava escuro no escuro)
+function classicInputCss(accent) {
+  const I = "html body .DialogInput.DialogInput.DialogInput.DialogInput.DialogInput", mix = (p, c) => "color-mix(in srgb," + accent + " " + p + "%," + c + ")", ON = I + ":is(:focus,.gpfocus)";
+  return I + "{background:linear-gradient(180deg," + mix(24, "rgba(0,0,0,.72)") + "," + mix(40, "rgba(0,0,0,.5)") + " 55%," + mix(58, "rgba(0,0,0,.36)") + ") !important;color:#fff !important;caret-color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5) !important;" +
+    "border:1.5px solid rgba(236,241,240,.72) !important;border-radius:9px !important;box-shadow:inset 0 2px 6px rgba(0,0,0,.5),inset 0 -1px 0 rgba(255,255,255,.16),0 1px 3px rgba(0,0,0,.35) !important;transition:background .16s,box-shadow .16s}\n" +
+    I + "::placeholder{color:rgba(255,255,255,.66) !important}\n" +
+    ON + "{background:linear-gradient(180deg,#fff,#eef1f0 45%,#cbd1cf) !important;color:#23282b !important;caret-color:#23282b;text-shadow:none !important;border-color:#fff !important;box-shadow:0 0 0 2px " + accent + ",0 0 14px " + mix(75, "transparent") + " !important}\n" +
+    ON + "::placeholder{color:rgba(35,40,43,.6) !important}\n";
+}
 function skinCss(st, kind) {
   if (st.style === "modern") return modSkinCss(st, kind);
   // com jogo aberto o menu rapido aparece sobre o jogo: o fundo e a coluna dos icones sao desenhados nele mesmo, opacos
@@ -6033,7 +6077,7 @@ function skinCss(st, kind) {
   const inviteCss = "html body ._1_dNU-dTc7OThSdcgh65Sv{background:transparent !important;background-image:none !important}\n" +
     "html body ._1MrDS_niy0eiKsFLXIt6Pg{background:" + (mica ? "rgba(255,255,255,.12)" : "linear-gradient(180deg,rgba(70,76,84,.95),rgba(24,28,32,.95))") + " !important;border-radius:" + (mica ? "14px" : "6px") + " !important;border:" + (mica ? "1px solid rgba(255,255,255,.3)" : "2px solid rgba(255,255,255,.6)") + " !important}\n" +
     "html body .DialogInput{background:" + (mica ? "rgba(255,255,255,.14)" : "rgba(255,255,255,.92)") + " !important;color:" + (mica ? "#fff" : "#23282b") + " !important;border:" + (mica ? "1px solid rgba(255,255,255,.3)" : "2px solid #fff") + " !important;border-radius:" + (mica ? "22px" : "4px") + " !important}\n" +
-    "html body .DialogInput::placeholder{color:" + (mica ? "rgba(255,255,255,.6)" : "rgba(35,40,43,.6)") + " !important}\nhtml body .DialogInput:focus{box-shadow:0 0 0 2px " + accent + ",0 0 16px " + accent + " !important}\n";
+    "html body .DialogInput::placeholder{color:" + (mica ? "rgba(255,255,255,.6)" : "rgba(35,40,43,.6)") + " !important}\nhtml body .DialogInput:focus{box-shadow:0 0 0 2px " + accent + ",0 0 16px " + accent + " !important}\n" + (mica ? "" : classicInputCss(accent));
   // Propriedades do jogo: o nome no alto da lista cabe antes da fita (ate duas linhas) e usa tinta escura no prata do Classico
   const propsTitleCss = "html body .PageListColumn ._3aOHbtFJ8uSR7XH0WFQ8vv{box-sizing:border-box !important;height:auto !important;white-space:normal !important;font-size:18px !important;line-height:1.2 !important;padding:14px 48px 6px 30px !important;" +
     (mica ? "color:#fff !important;text-shadow:0 1px 4px rgba(0,0,0,.7) !important" : "color:#2f2d27 !important;text-shadow:0 1px 0 rgba(255,255,255,.75) !important") + "}\n";
@@ -6066,11 +6110,15 @@ function skinCss(st, kind) {
     // menus de contexto (opcoes do jogo, etc.) e escurecimento dos modais
     (mica
       ? "html body .ModalOverlayContent.ModalOverlayBackground{background:rgba(6,8,14,.5) !important;backdrop-filter:blur(10px) !important}\n" +
+        "html body ._4UYxIKgcQq4-:has(>.BasicUIContextMenu){top:0 !important;height:100% !important}\n" +
+        "html body .BasicUIContextMenu>.q3pFgCOI2yI-{margin-top:14px !important}\n" +
         "html body .BasicUIContextMenu :has(>.contextMenuItem){border-radius:20px !important;overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.08)) !important;backdrop-filter:blur(22px) saturate(1.2) !important;border:1px solid rgba(255,255,255,.26) !important;box-shadow:0 18px 50px rgba(0,0,0,.5) !important}\n" +
         "html body .contextMenuItem{background:transparent !important;color:#f2f4f8 !important;border-bottom:1px solid rgba(255,255,255,.1) !important;text-shadow:0 1px 3px rgba(0,0,0,.5)}\n" +
         "html body .contextMenuItem *{color:inherit !important}\n" +
         "html body .contextMenuItem.gpfocus{background:linear-gradient(180deg,color-mix(in srgb," + accent + " 70%,#fff),color-mix(in srgb," + accent + " 92%,#000)) !important;color:#10140a !important;text-shadow:none;box-shadow:0 0 18px color-mix(in srgb," + accent + " 55%,transparent) !important}\n"
       : "html body .ModalOverlayContent.ModalOverlayBackground{background:rgba(2,12,2,.6) !important}\n" +
+        "html body ._4UYxIKgcQq4-:has(>.BasicUIContextMenu){top:0 !important;height:100% !important}\n" +
+        "html body .BasicUIContextMenu>.q3pFgCOI2yI-{margin-top:14px !important}\n" +
         "html body .BasicUIContextMenu :has(>.contextMenuItem){background:linear-gradient(180deg,#e6e9e8 0,#cfd3d2 55%,#bcc1c0 100%) !important;border:2px solid #fff !important;border-radius:10px !important;overflow:hidden;box-shadow:0 14px 38px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.9) !important}\n" +
         "html body .contextMenuItem{background:transparent !important;color:#2a2f33 !important;border-bottom:1px solid rgba(0,0,0,.16) !important;text-shadow:0 1px 0 rgba(255,255,255,.6)}\n" +
         "html body .contextMenuItem *{color:inherit !important}\n" +
@@ -6755,7 +6803,9 @@ function dialogSkinCss(st) {
     "html body .GenericDialogBase .DialogHeader{color:#e9efe9 !important}\n" +
     "html body .GenericDialogBase .DialogBody,html body .GenericDialogBase .DialogBodyText{color:#e9efe9 !important}\n" +
     "html body .GenericDialogBase .DialogButton{border-radius:0 !important;background:url(" + tex("button-nofocus") + ") 0 0/100% 100% no-repeat !important;border:0 !important;box-shadow:none !important;color:#e9efe9 !important}\n" +
-    "html body .GenericDialogBase .DialogButton.Primary,html body .GenericDialogBase .DialogButton.gpfocus{background:url(" + tex("button-focus") + ") 0 0/100% 100% no-repeat !important;color:#292820 !important;box-shadow:none !important}\n");
+    "html body .GenericDialogBase .DialogButton.Primary,html body .GenericDialogBase .DialogButton.gpfocus{background:url(" + tex("button-focus") + ") 0 0/100% 100% no-repeat !important;color:#292820 !important;box-shadow:none !important}\n" +
+    // o botao principal so fica aceso quando nenhum outro esta escolhido: antes os dois pareciam selecionados
+    "html body .GenericDialogBase .DialogFooter:has(.DialogButton.gpfocus) .DialogButton.Primary:not(.gpfocus){background:url(" + tex("button-nofocus") + ") 0 0/100% 100% no-repeat !important;color:#e9efe9 !important}\n");
 }
 // com o nosso indicador de volume ligado, o do Steam fica escondido em todas as janelas do Steam. Ha mais de um componente "VolumePopin"
 // (o nome da classe vem do proprio Steam); a regra e conferida de tempos em tempos porque a janela pode nascer depois do plugin
@@ -6773,7 +6823,25 @@ function steamDocs() {
   safe(() => (window.DFL.Router.WindowStore.SteamUIWindows || []).forEach((w) => safe(() => { const d = w.BrowserWindow && w.BrowserWindow.document; if (d) docs.add(d); })));
   return Array.from(docs);
 }
+// a camada que abre por cima do jogo e outra janela do Steam: "Sair do jogo?" e os outros avisos dela saiam com a cara do Steam.
+// Recebem o mesmo desenho das janelas do tema (no Classico, com a letra junto, que nao existe la)
+function overlayDlgSync() {
+  safe(() => {
+    const st = settingsNow, main = mainDoc(), on = enabledNow && st.skin !== false;
+    const css = on ? (st.style === "mica" || st.style === "modern" ? "" : '@font-face{font-family:"X3B MC360";src:url(data:font/ttf;base64,' + FONT_B64 + ') format("truetype")}\nhtml body .GenericDialogBase,html body .GenericDialogBase *{font-family:"X3B MC360",Tahoma,sans-serif !important}\n') + dialogSkinCss(st) +
+      // os botoes de ajuda continuam, sem a faixa preta do Steam
+      cls("html body ._2JJDHoMl4ArT89aNzlYM3N,html body ._7byyHZsSfW4-{background:linear-gradient(180deg,transparent,rgba(5,6,10,.55)) !important;border:0 !important;box-shadow:none !important}\n") : "";
+    steamDocs().forEach((d) => safe(() => {
+      if (d === main || !d.head) return;
+      let e = d.getElementById("x3b-skin-dlg");
+      if (!css) { if (e) e.remove(); return; }
+      if (!e) { e = d.createElement("style"); e.id = "x3b-skin-dlg"; d.head.appendChild(e); }
+      if (e.textContent !== css) e.textContent = css;
+    }));
+  });
+}
 function hudHideSync() {
+  overlayDlgSync();
   safe(() => {
     const want = enabledNow && settingsNow.hud !== false;
     const css = want ? steamVolumeClasses().map((c) => "." + c).join(",") + "{display:none !important}" : "";
@@ -6861,6 +6929,15 @@ function applyKbSkin(doc, css) {
   kbWatch = { head: doc.head, stop: () => o.disconnect() };
 }
 function stopKbWatch() { if (kbWatch) kbWatch.stop(); kbWatch = null; }
+// lista de plugins do Decky: "Reinstalar" e os tres pontos somavam mais que o espaco reservado e saiam do cartao
+const DECKY_ROW_CSS = (() => {
+  const two = ">.Panel>.Panel:has(>.DialogButton:first-child+.DialogButton:last-child)", V = "html body .BS96L19566Q-", R1 = V + two;
+  return "html body .d9idqOcUtlU-:has(" + two.replace(">.Panel", ".BS96L19566Q->.Panel") + "){width:auto !important;min-width:250px !important;max-width:none !important}\n" +
+    R1 + "{width:100% !important;min-width:0}\n" + R1 + ">.DialogButton:first-child{flex:1 1 auto !important;min-width:0 !important;width:auto !important;padding-left:14px !important;padding-right:14px !important}\n" +
+    R1 + ">.DialogButton:first-child>div{min-width:0 !important;gap:10px;white-space:nowrap}\n" + R1 + ">.DialogButton:last-child{flex:0 0 40px !important}\n" +
+    // loja do CSS Loader: a barra de tamanho passava da pagina
+    "html body .DialogButton:has(+[class*=CssLoader_ThemeBrowser]){min-width:112px !important;padding-left:12px !important;padding-right:12px !important}\n";
+})();
 function applySkin() {
   if (!isLive()) return;
   syncForeignKb();
@@ -6873,7 +6950,7 @@ function applySkin() {
     // a busca do Steam pinta um fundo preto proprio: aparecia como um retangulo reto, com cantos de outra cor junto da curva das blades
     const full = on ? kbFit(skinCss(st, "main") + kbLookCss(st)).split("\n") : [];
     const kbCss = mainOn || (on && st.kbLook !== "steam") ? cls(full.filter(isKbRule).join("\n")) : "";
-    const css = mainOn ? cls(full.filter((l) => !isKbRule(l)).join("\n") + cfgLookCss(st) + "#x3b-ginfo{transition:opacity .2s}\nhtml.x3b-launch #x3b-ginfo{opacity:0}\nhtml body .P_AlEAb9tP0lcq1K5lA_z{background:transparent !important}\nhtml body .P_AlEAb9tP0lcq1K5lA_z ._2pEfNHw1jpQ-{color:rgba(255,255,255,.88) !important;text-shadow:0 1px 3px rgba(0,0,0,.55)}\n" + safe(() => roundCss(st), "")) : "";
+    const css = mainOn ? cls(full.filter((l) => !isKbRule(l)).join("\n") + cfgLookCss(st) + DECKY_ROW_CSS + "#x3b-ginfo{transition:opacity .2s}\nhtml.x3b-launch #x3b-ginfo{opacity:0}\nhtml body .P_AlEAb9tP0lcq1K5lA_z{background:transparent !important}\nhtml body .P_AlEAb9tP0lcq1K5lA_z ._2pEfNHw1jpQ-{color:rgba(255,255,255,.88) !important;text-shadow:0 1px 3px rgba(0,0,0,.55)}\n" + safe(() => roundCss(st), "")) : "";
     syncCfgBars();
     const menuCss = on ? GAME_TOAST_CSS + cls(skinCss(st, "menu") + GAME_PANEL_CSS + chatLookCss(st) + qamGameCss(st)) + railCss(st) + chatFitCss() + ".BasicUI:not(.QAMFriendExpanded) .SteamDeckChats{opacity:0 !important}\n" + (st.style === "modern" ? ".nYSRqsISvko-:not(.K5gxAOC-Crk-){transform:translate(" + (348 + QAM_PEEK) + "px) !important}\n.nYSRqsISvko-.Zvt57afU2Ro-:not(.K5gxAOC-Crk-){transform:translate(" + (854 + QAM_PEEK) + "px) !important}\n" : st.footer === false ? ".nYSRqsISvko-:not(.K5gxAOC-Crk-){transform:translate(" + (348 + QL.peek) + "px) !important}\n.nYSRqsISvko-.Zvt57afU2Ro-:not(.K5gxAOC-Crk-){transform:translate(" + (854 + QL.peek) + "px) !important}\n" : "") : "";
     const doc = mainDoc();
@@ -7005,14 +7082,44 @@ function startPageSound() {
   }, 350);
   return () => clearInterval(iv);
 }
-// ---------- Biblioteca do Moderno: arte, logo e dados do jogo escolhido no topo ----------
+// ---------- Biblioteca: Moderno (arte, logo e dados no topo), Classico (estojo aberto com o disco e bandeja) e Mica (blade de vidro) ----------
 // A faixa entra na caixa da pagina (atras das abas e da grade). A grade ja nasce mais baixa (senao o Steam perde a posicao ao voltar de um jogo);
 // abas sem jogos recebem data-x3no e ficam como eram. Os textos e imagens moram num bloco isolado (shadow): trocar o jogo nao refaz os estilos da pagina toda
 const LIB_PG = ".g6lu19dQygE->.zlF-Nsad4p4-";
 function libArtBase(st) {
   return { u: (d) => (d / 12.8).toFixed(3) + "vw", a: mAccent(st), b: mAcc2(st), neon: (c) => "color-mix(in srgb," + c + " 72%,#fff)", ring: (c) => "color-mix(in srgb," + c + " 50%,#fff)" };
 }
+// cores do Classico (uma) e do Mica (duas), da blade Jogos ou do tema
+const libPair = (st) => { if (libLook(st) === "mica") return kbPair(st); const c = CLASSIC_ACCENTS[themeKey(st, texOfBlade("games"))] || "#7ab800"; return [c, c]; };
+const libMix = (c, p, w) => "color-mix(in srgb," + c + " " + p + "%," + w + ")";
+function libArtCss2(st) {
+  const u = (d) => (d / 12.8).toFixed(3) + "vw", [a, b] = libPair(st), mica = libLook(st) === "mica";
+  const H = "html body .BasicUI.GamepadMode " + LIB_PG + ":not([data-x3no])", IT = H + " .E6FHi-jyiIw-", IM = " .pkvzFzigwfA-.pkvzFzigwfA-", FO = IT + ":is(.gpfocus,.gpfocuswithin)", PN = H + " [role=tabpanel]";
+  const fade = (n) => "-webkit-mask-image:linear-gradient(180deg,transparent,#000 " + u(n) + ") !important;mask-image:linear-gradient(180deg,transparent,#000 " + u(n) + ") !important";
+  const base = H + "{isolation:isolate;overflow:visible !important}\nhtml body #x3b-libart{position:absolute;top:0;bottom:0;left:calc(0px - var(--x3l));right:calc(0px - var(--x3r));z-index:-1;pointer-events:none;clip-path:var(--x3c);color:#fff}\n" +
+    IT + "{position:relative;transition:transform .22s cubic-bezier(.2,.9,.25,1.15) !important}" + IT + IM + "{transition:filter .2s ease}" + IT + " ._8yMpZzQWXLQ-{box-shadow:none !important;outline:none !important}\n" +
+    // o Steam aproxima a capa escolhida por conta propria: ela passava por cima da moldura
+    FO + " ._8yMpZzQWXLQ-{transform:none !important;animation:none !important}" + FO + IM + "{border:0 !important;animation:none !important}" + FO + ">.pkvzFzigwfA-{display:none !important}\n" +
+    IT + "[data-x3ni]:not(.gpfocus,.gpfocuswithin)" + IM + "{filter:brightness(.72) saturate(.75)}\n";
+  if (mica) return base +
+    // as abas e a grade ficam a esquerda da blade
+    H + ">.k18sWxCDbgs-{width:" + u(612) + " !important;right:auto !important;box-sizing:border-box !important}\n" +
+    PN + "{top:" + u(92) + " !important;height:calc(100% - " + u(92) + ") !important;box-sizing:border-box !important;padding:" + u(8) + " " + u(322) + " " + u(18) + " " + u(4) + " !important;scroll-padding:" + u(24) + " 0 !important;" + fade(14) + "}\n" +
+    FO + "{transform:scale(1.07) !important;z-index:5}" + FO + IM + "{box-shadow:0 0 " + u(24) + " " + libMix(a, 75, "transparent") + ",0 0 " + u(42) + " " + libMix(b, 45, "transparent") + " !important}\n" +
+    FO + "::after{content:'';position:absolute;inset:-" + u(6) + ";padding:" + u(3) + ";border-radius:" + u(19) + ";background:linear-gradient(135deg," + libMix(a, 72, "#fff") + "," + libMix(b, 80, "#fff") + ");-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none;z-index:6}\n";
+  // estojo: lombada e moldura na cor do tema, tarja prateada em cima e o brilho do plastico na frente
+  const strip = "url(\"data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 12"><circle cx="6" cy="6" r="5" fill="' + a + '"/><path d="M2.500 3.200C5 4 7 6 7.800 9.800M9.500 3.200C7 4 5 6 4.200 9.800" stroke="#fff" stroke-width="1.300" fill="none"/><text x="15" y="10" font-size="11" font-family="Motiva Sans,Arial,sans-serif" fill="#4a5255">STEAM</text></svg>') + "\")";
+  const box = "content:'';position:absolute;inset:-" + u(22) + " -" + u(7) + " -" + u(7) + " -" + u(7) + ";border-radius:" + u(8) + " " + u(11) + " " + u(11) + " " + u(8) + ";pointer-events:none;";
+  return base +
+    PN + "{top:" + u(90) + " !important;height:calc(100% - " + u(178) + ") !important;box-sizing:border-box !important;padding:" + u(22) + " " + u(24) + " " + u(6) + " !important;scroll-padding:" + u(34) + " 0 " + u(18) + " !important;" + fade(10) + "}\n" +
+    FO + "{isolation:isolate;transform:translateY(-" + u(4) + ") scale(1.07) !important;z-index:5}" + FO + "[data-x3e=d]{transform:translate(-" + u(14) + ",-" + u(4) + ") scale(1.07) !important}" + FO + "[data-x3e=e]{transform:translate(" + u(14) + ",-" + u(4) + ") scale(1.07) !important}\n" +
+    FO + "::before{" + box + "z-index:-1;background:" + strip + " " + u(14) + " " + u(7) + "/" + u(60) + " " + u(12) + " no-repeat,linear-gradient(180deg,#fff,#cfd4d3) " + u(9) + " " + u(5) + "/calc(100% - " + u(16) + ") " + u(16) + " no-repeat,linear-gradient(90deg," + libMix(a, 62, "#000") + " 0 " + u(6) + "," + libMix(a, 82, "#fff") + " " + u(7) + " " + u(9) + "," + libMix(a, 88, "#fff") + " " + u(10) + "," + a + ");box-shadow:0 " + u(14) + " " + u(28) + " rgba(0,0,0,.55),inset 0 0 0 " + u(1.5) + " rgba(255,255,255,.55)}\n" +
+    FO + "::after{" + box + "z-index:3;background:linear-gradient(112deg,rgba(255,255,255,.34),rgba(255,255,255,.05) 34%,transparent 35%)}\n" +
+    FO + IM + "," + FO + " ._8yMpZzQWXLQ-," + FO + IM + " img{border-radius:0 0 " + u(5) + " " + u(3) + " !important;box-shadow:none !important}" + FO + IM + "::after{content:none !important}\n" +
+    IT + ">.x3b-cdbox{position:absolute;inset:0;z-index:-2;pointer-events:none}\n";
+}
 function libArtCss(st) {
+  if (libLook(st) !== "modern") return libArtCss2(st);
   const { u, a, b, ring } = libArtBase(st);
   const H = "html body .BasicUI.GamepadMode " + LIB_PG + ":not([data-x3no])", A = "html body #x3b-libart", IT = H + " .E6FHi-jyiIw-", IM = " .pkvzFzigwfA-.pkvzFzigwfA-", FO = IT + ":is(.gpfocus,.gpfocuswithin)";
   return H + "{isolation:isolate;overflow:visible !important}\n" +
@@ -7030,7 +7137,62 @@ function libArtCss(st) {
     IT + "[data-x3ni]:not(.gpfocus,.gpfocuswithin)" + IM + "{filter:brightness(.62) saturate(.7)}\n" +
     IT + "[data-x3ni]::before{content:'';position:absolute;right:" + u(8) + ";top:" + u(8) + ";width:" + u(26) + ";height:" + u(26) + ";border-radius:" + u(7) + ";z-index:4;pointer-events:none;background:rgba(10,11,20,.78) url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11M7 11l5 5 5-5M5 20h14'/%3E%3C/svg%3E\") center/62% no-repeat}\n";
 }
+// blade de vidro do Mica: curva da esquerda, em medidas da caixa da arte (992 x 720, comecando na ponta das blades)
+const libEdge = () => { const g = pageFrame(frameBlade("/library")), bl = frameBleed(settingsNow, "/library"), x0 = (g.left - bl.l) * 12.8, q = []; for (let i = 0; i <= 32; i++) { const t = i / 32; q.push([842 + 34 * (1 - t) * (1 - t) - 80 * t * (1 - t) + 34 * t * t - x0, t]); } return { x0, w: 1280 * (1 - g.left / 100 - g.right / 100) + (bl.l + bl.r) * 12.8, q }; };
+function libArtIn2(st) {
+  const u = (d) => (d / 12.8).toFixed(3) + "vw", [a, b] = libPair(st), one = "white-space:nowrap;overflow:hidden;text-overflow:ellipsis";
+  if (libLook(st) === "mica") {
+    const e = libEdge(), clip = "polygon(" + e.q.map((p) => u(p[0]) + " " + (p[1] * 100).toFixed(2) + "%").join(",") + ",100% 100%,100% 0)";
+    return ".am{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .5s ease}.am.on{opacity:.2}\n" +
+      ".v{position:absolute;inset:0;animation:v .36s cubic-bezier(.2,.85,.25,1) backwards}@keyframes v{from{transform:translateX(" + u(330) + ")}}\n" +
+      ".g{position:absolute;inset:0;clip-path:" + clip + ";background:linear-gradient(180deg,rgba(255,255,255,.15),rgba(255,255,255,.05)),rgba(11,13,19,.5)}\n" +
+      ".bx{position:absolute;top:0;right:0;left:" + u(e.q[16][0]) + ";height:" + u(330) + ";-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent);mask-image:linear-gradient(180deg,#000 55%,transparent)}\n" +
+      ".h{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity .28s ease}.h.on{opacity:.92}\n" +
+      "svg.e{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}\n" +
+      ".x{position:absolute;left:" + u(864 - e.x0) + ";width:" + u(262) + ";top:" + u(262) + ";font-family:'Motiva Sans','Noto Sans','Open Sans',Arial,sans-serif;text-shadow:0 .1vw .4vw rgba(0,0,0,.6)}\n" +
+      ".l{position:relative;height:" + u(84) + ";width:" + u(250) + "}.l img{width:100%;height:100%;object-fit:contain;object-position:0 50%;filter:drop-shadow(0 .15vw .6vw rgba(0,0,0,.8))}\n" +
+      ".l b{position:absolute;left:0;bottom:0;max-height:100%;width:100%;font-size:" + u(26) + ";line-height:1.15;font-weight:700;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}\n" +
+      ".c{display:flex;flex-direction:column;gap:" + u(15) + ";margin-top:" + u(18) + "}.c span{display:block;font-size:" + u(14.5) + ";line-height:1.2;color:rgba(255,255,255,.84)}.c b{display:block;margin-top:" + u(2) + ";font-size:" + u(20) + ";line-height:1.25;font-weight:700;" + one + "}\n" +
+      ".c em{display:block;height:" + u(6) + ";width:" + u(230) + ";margin-top:" + u(7) + ";border-radius:9px;background:rgba(255,255,255,.26);overflow:hidden}.c u{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg," + a + "," + b + ")}\n";
+  }
+  // bandeja prateada do Classico
+  return ".v{position:absolute;left:" + u(42) + ";right:" + u(42) + ";bottom:0;height:" + u(86) + ";clip-path:polygon(3.4% 0,96.6% 0,100% 100%,0 100%);background:linear-gradient(180deg,#fff,#dcdfde 14%,#bcc1c0 60%,#8f9596);animation:v .34s cubic-bezier(.2,.85,.25,1) backwards}@keyframes v{from{transform:translateY(100%)}}\n" +
+    ".v::before{content:'';position:absolute;left:5%;right:5%;top:" + u(5) + ";height:" + u(5) + ";border-radius:" + u(3) + ";background:#34393b}\n" +
+    ".c{position:absolute;left:" + u(62) + ";right:" + u(62) + ";top:" + u(16) + ";bottom:" + u(6) + ";display:flex;align-items:center;gap:" + u(32) + ";color:#2f3537;font-family:'X3B MC360',Tahoma,sans-serif}.c .t{flex:1;min-width:0}\n" +
+    ".c span{display:block;font-size:" + u(15.5) + ";line-height:1.25;color:#454d50;white-space:nowrap}.c b{display:block;font-weight:400;font-size:" + u(21) + ";line-height:1.25;white-space:nowrap}.c .t b{font-size:" + u(27) + ";line-height:1.2;" + one + "}\n" +
+    ".c em{display:flex;gap:" + u(3) + ";margin-top:" + u(6) + "}.c i{width:" + u(12) + ";height:" + u(14) + ";border-radius:" + u(2) + ";background:rgba(0,0,0,.2)}.c i.a{background:linear-gradient(180deg," + libMix(a, 70, "#fff") + "," + a + ");box-shadow:0 0 " + u(5) + " " + libMix(a, 70, "transparent") + "}\n";
+}
+// disco do estojo: sai de tras da capa quando a pessoa para nela
+const LIB_CD = ".d{position:absolute;left:2.6%;top:17%;width:93.4%;aspect-ratio:1;border-radius:50%;background:conic-gradient(from 20deg,#eceef0,#b9c0c4 12%,#fff 20%,#c4cbcf 34%,#eef0f1 48%,#aeb6bb 62%,#fff 71%,#c2c9cd 84%,#eceef0);box-shadow:0 .3vw .9vw rgba(0,0,0,.5);transition:translate .42s cubic-bezier(.2,.9,.25,1)}.d.d1{translate:62% 0}.d.d2{translate:-62% 0}" +
+  ".d i{position:absolute;inset:3.5%;border-radius:50%;background-size:cover;background-position:center;will-change:transform;animation:g 3.4s linear infinite}.d.eco i{animation:none}@keyframes g{to{transform:rotate(360deg)}}" +
+  ".d::after{content:'';position:absolute;left:36%;top:36%;width:28%;height:28%;border-radius:50%;background:radial-gradient(circle,rgba(20,22,24,.95) 0 29%,#e7eaeb 31% 62%,rgba(255,255,255,.55) 64%);box-shadow:0 0 0 1.5px rgba(255,255,255,.65)}";
+function libDiscOff() { const c = libFx.cd; libFx.cd = null; if (c) safe(() => { const p = c.parentElement; if (p) p.removeAttribute("data-x3e"); c.remove(); }); }
+function libDisc(item, url, id) {
+  libDiscOff();
+  const d = item.ownerDocument, e = d.createElement("div"), s = e.attachShadow({ mode: "open" });
+  e.className = "x3b-cdbox"; e.setAttribute("aria-hidden", "true"); e.x3id = id; s.innerHTML = "<style>" + LIB_CD + '</style><div class="d' + (ecoPaused ? " eco" : "") + '"><i></i></div>';
+  if (url) s.querySelector("i").style.backgroundImage = 'url("' + url + '")';
+  // na ultima coluna o disco sai para a esquerda
+  const r = item.getBoundingClientRect(), p = item.closest("[role=tabpanel]").getBoundingClientRect(), left = r.right + r.width * .62 > p.right;
+  item.appendChild(e); libFx.cd = e; void e.offsetWidth;
+  s.querySelector(".d").classList.add(left ? "d2" : "d1"); item.setAttribute("data-x3e", left ? "e" : "d");
+}
+// luz do jogo no fundo do Mica: a arte reduzida a poucos pontos e esticada (desfoque de graca, sem filtro)
+function libGlow(im) {
+  const box = libFx.box, d = libFx.el.ownerDocument; if (!box) return;
+  const small = d.createElement("canvas"), big = d.createElement("canvas"); small.width = 12; small.height = 8; big.width = 160; big.height = 116;
+  const x = small.getContext("2d"), y = big.getContext("2d"); x.imageSmoothingQuality = y.imageSmoothingQuality = "high";
+  x.drawImage(im, 0, 0, 12, 8); y.drawImage(small, 0.5, 0.5, 11, 7, 0, 0, 160, 116);
+  big.className = "am"; const old = [...box.querySelectorAll(".am")]; box.querySelector(".v").before(big); void big.offsetWidth; big.classList.add("on");
+  old.forEach((o) => { o.classList.remove("on"); setTimeout(() => o.remove(), 520); });
+}
+const LIB_SHELL = {
+  modern: () => '<style></style><div class="bx"><div class="h"></div><div class="h"></div><div class="s"></div></div><div class="x"><div class="l"></div><div class="c"></div></div>',
+  classic: () => '<style></style><div class="v"><div class="c"></div></div>',
+  mica: () => { const e = libEdge(), [a, b] = libPair(settingsNow), p = "M" + e.q.map((q) => q[0].toFixed(1) + " " + (q[1] * 720).toFixed(1)).join("L"); return '<style></style><div class="v"><div class="g"><div class="bx"><div class="h"></div><div class="h"></div></div></div><svg class="e" viewBox="0 0 ' + e.w.toFixed(1) + ' 720" preserveAspectRatio="none"><defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="0" y2="720"><stop stop-color="' + a + '"/><stop offset="1" stop-color="' + b + '"/></linearGradient></defs><g fill="none" stroke="url(#g)">' + [18, 14, 10, 7].map((w) => '<path d="' + p + '" stroke-width="' + w + '" stroke-opacity=".09"/>').join("") + '<path d="' + p + '" stroke-width="3"/></g></svg><div class="x"><div class="l"></div><div class="c"></div></div></div>'; },
+};
 function libArtIn(st) {
+  if (libLook(st) !== "modern") return libArtIn2(st);
   const { u, a, b, neon } = libArtBase(st);
   return ".bx{position:absolute;left:0;right:0;top:0;height:" + u(322) + ";overflow:hidden;-webkit-mask-image:linear-gradient(180deg,#000 78%,transparent);mask-image:linear-gradient(180deg,#000 78%,transparent)}\n" +
     ".h{position:absolute;inset:0;background-size:cover;background-position:50% 22%;opacity:0;transition:opacity .28s ease}" + ".h.on{opacity:1}\n" +
@@ -7056,12 +7218,13 @@ function libWhen(sec) {
 const libHours = (m) => L(!m ? "Nunca jogado" : m < 60 ? m + " min" : (m / 60).toLocaleString("pt-BR", { maximumFractionDigits: m < 6000 ? 1 : 0 }) + " horas");
 const libSafe = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const libHere = (a) => a.app_type === 1073741824 || !!a.installed; // atalhos de fora do Steam contam como instalados
-const libFx = { el: null, box: null, css: "", obs: null, host: null, tab: "", id: 0, raf: 0, t: 0, key: "", none: 0, left: 0, foc: 0, ft: 0 };
+const libFx = { el: null, box: null, css: "", obs: null, host: null, tab: "", id: 0, raf: 0, t: 0, key: "", none: 0, left: 0, foc: 0, ft: 0, cd: null, look: "" };
 function libArtDrop() {
+  libDiscOff();
   if (libFx.obs) safe(() => libFx.obs.disconnect());
   clearTimeout(libFx.t); clearTimeout(libFx.ft); libAsk(0);
-  safe(() => { const d = mainDoc(); d.querySelectorAll("#x3b-libart").forEach((e) => e.remove()); d.querySelectorAll("[data-x3ni]").forEach((e) => e.removeAttribute("data-x3ni")); d.querySelectorAll("[data-x3no]").forEach((e) => e.removeAttribute("data-x3no")); });
-  Object.assign(libFx, { el: null, box: null, css: "", obs: null, host: null, tab: "", id: 0, raf: 0, key: "", none: 0, left: 0, foc: 0, ft: 0 });
+  safe(() => { const d = mainDoc(); d.querySelectorAll("#x3b-libart,.x3b-cdbox").forEach((e) => e.remove()); d.querySelectorAll("[data-x3e]").forEach((e) => e.removeAttribute("data-x3e")); d.querySelectorAll("[data-x3ni]").forEach((e) => e.removeAttribute("data-x3ni")); d.querySelectorAll("[data-x3no]").forEach((e) => e.removeAttribute("data-x3no")); });
+  Object.assign(libFx, { el: null, box: null, css: "", obs: null, host: null, tab: "", id: 0, raf: 0, key: "", none: 0, left: 0, foc: 0, ft: 0, look: "" });
 }
 // enderecos possiveis da arte e do logo: a escolhida pela pessoa, o antigo (sem codigo) e o que o Steam informa nos detalhes do jogo (jogos novos)
 function libArtUrls(app) {
@@ -7081,18 +7244,30 @@ function libAsk(id) {
   if (old) safe(() => old.unregister());
   if (id) libFx.reg = safe(() => window.appDetailsStore.RegisterForAppData(id, (x) => { if (x && libFx.miss && libFx.id === id) setTimeout(syncLibArt, 0); }), null);
 }
-function libArtShow(app) {
+function libArtShow(app, item) {
+  const look = libLook(settingsNow), classic = look === "classic";
   const e = libFx.box, id = app.appid, d = libFx.el.ownerDocument, win = d.defaultView;
   const c = window.appAchievementProgressCache, ach = safe(() => { const v = c.m_achievementProgress.mapCache.get(id); if (!v && c.BGameHasAchievements(id)) c.GetAchievementProgress(id); return v && v.total ? v : null; }, null);
   const it = (n, v, p) => "<div><span>" + L(n) + "</span><b>" + libSafe(v) + "</b>" + (p == null ? "" : '<em><u style="width:' + p + '%"></u></em>') + "</div>";
-  const html = it("Situação", L(libHere(app) ? "Instalado" : "Não instalado")) + (!app.minutes_playtime_forever && app.rt_last_time_played ? "" : it("Tempo jogado", libHours(app.minutes_playtime_forever || 0))) + it("Última vez", libWhen(app.rt_last_time_played)) + (ach ? it("Conquistas", L((ach.unlocked || 0) + " de " + ach.total), Math.round((ach.unlocked || 0) / ach.total * 100)) : "");
+  const seg = (p) => "<em>" + Array.from({ length: 10 }, (_, i) => "<i" + (i < Math.round(p / 10) ? ' class="a"' : "") + "></i>").join("") + "</em>", state = L(libHere(app) ? "Instalado" : "Não instalado");
+  const html = classic ? '<div class="t"><b>' + libSafe(app.display_name || "") + "</b><span>" + state + "</span></div>" + (!app.minutes_playtime_forever && app.rt_last_time_played ? "" : it("Tempo jogado", libHours(app.minutes_playtime_forever || 0))) + (app.rt_last_time_played ? it("Última vez", libWhen(app.rt_last_time_played)) : "") + (ach ? "<div><span>" + L("Conquistas") + "  " + (ach.unlocked || 0) + "/" + ach.total + "</span>" + seg((ach.unlocked || 0) / ach.total * 100) + "</div>" : "")
+    : it("Situação", L(libHere(app) ? "Instalado" : "Não instalado")) + (!app.minutes_playtime_forever && app.rt_last_time_played ? "" : it("Tempo jogado", libHours(app.minutes_playtime_forever || 0))) + it("Última vez", libWhen(app.rt_last_time_played)) + (ach ? it("Conquistas", L((ach.unlocked || 0) + " de " + ach.total), Math.round((ach.unlocked || 0) / ach.total * 100)) : "");
   if (libFx.key !== html) { libFx.key = html; e.querySelector(".c").innerHTML = html; }
   // os detalhes do jogo chegam depois: se a arte ou o logo faltaram, tenta de novo quando chegarem
-  if (libFx.id === id && !(libFx.miss && libArtUrls(app).full)) return;
+  // o disco acompanha o foco: fora da grade ele se recolhe, e na volta sai de novo
+  if (libFx.cd && (!item || libFx.cd.x3id !== id || libFx.cd.parentElement !== item)) libDiscOff();
+  if (libFx.id === id && !(libFx.miss && libArtUrls(app).full) && !(classic && item && !libFx.cd && libFx.want !== id)) return;
   const again = libFx.id === id, urls = libArtUrls(app), same = () => libFx.box === e && libFx.id === id;
-  libFx.id = id; libFx.miss = false;
+  libFx.id = id; libFx.miss = false; libFx.want = classic && item ? id : 0;
   libAsk(0);
   const lack = () => { if (same() && !urls.full && !libFx.miss) { libFx.miss = true; libAsk(id); } };
+  if (classic) {
+    clearTimeout(libFx.t);
+    if (!item) return;
+    const cover = safe(() => item.querySelector(".pkvzFzigwfA- img").currentSrc, ""), go = (url) => { if (same() && item.isConnected && item.matches(":is(.gpfocus,.gpfocuswithin)")) { libDisc(item, url, id); libFx.want = 0; } else if (libFx.want === id) libFx.want = 0; };
+    libFx.t = setTimeout(() => { if (same()) libTry(win, urls.hero, go, () => { go(cover); lack(); }); else libFx.want = 0; }, 130);
+    return;
+  }
   const l = e.querySelector(".l"), name = d.createElement("b"); name.textContent = app.display_name || "";
   if (!again) l.textContent = "";
   const logo = (n) => { if (!same()) return; l.replaceChildren(n); safe(() => l.animate([{ opacity: 0, transform: "translateX(1.2vw)" }, { opacity: 1, transform: "none" }], { duration: 240, easing: "ease" })); };
@@ -7100,7 +7275,7 @@ function libArtShow(app) {
   clearTimeout(libFx.t);
   libFx.t = setTimeout(() => {
     libTry(win, urls.logo, (u, im) => { im.alt = ""; logo(im); }, () => { if (!again) logo(name); lack(); });
-    const put = (url) => { if (!same()) return; const [x, y] = e.querySelectorAll(".h"), on = x.classList.contains("on") ? x : y, off = on === x ? y : x; if (url) { off.style.backgroundImage = 'url("' + url + '")'; off.classList.add("on"); } on.classList.remove("on"); };
+    const put = (url, im) => { if (!same()) return; if (look === "mica" && im) safe(() => libGlow(im)); const [x, y] = e.querySelectorAll(".h"), on = x.classList.contains("on") ? x : y, off = on === x ? y : x; if (url) { off.style.backgroundImage = 'url("' + url + '")'; off.classList.add("on"); } on.classList.remove("on"); };
     libTry(win, urls.hero, put, () => { if (!again) put(null); lack(); });
   }, e.querySelector(".h.on") ? 110 : 0);
 }
@@ -7109,6 +7284,8 @@ function syncLibArt() {
     const st = settingsNow, d = mainDoc(), path = curPath();
     const ok = libArtOn(st) && /^\/library(\/|$)/.test(path) && !/^\/library\/(home|app|downloads)/.test(path) && effMode(st, path) !== "menu" && !onGameScreen();
     const host = ok && d ? [...d.querySelectorAll(".BasicUI.GamepadMode " + LIB_PG)].filter((e) => e.querySelector("[role=tabpanel]")).pop() : null;
+    // o tema mudou com a Biblioteca aberta: a grade so ganha as medidas novas quando a pagina e aberta de novo
+    if (libFx.look && libFx.look !== libLook(st)) { const open = ok && libFx.host && libFx.host.isConnected; libArtDrop(); if (open) showNotice("O novo tamanho aparece quando você abrir a Biblioteca de novo."); }
     if (!host) {
       // saindo da Biblioteca: a arte acompanha a pagina ate ela sumir, em vez de apagar antes
       if (libFx.host && libFx.host.isConnected && libArtOn(st)) { if (!libFx.left) libFx.left = Date.now(); if (Date.now() - libFx.left < 700) return; }
@@ -7118,10 +7295,18 @@ function syncLibArt() {
     libFx.left = 0;
     const tab = host.querySelector('[role=tab][aria-selected="true"]'), pid = tab && tab.getAttribute("aria-controls"), panel = (pid && d.getElementById(pid)) || host.querySelector("[role=tabpanel]");
     if (libFx.host !== host) {
-      libArtDrop(); libFx.host = host;
+      libArtDrop(); libFx.host = host; libFx.look = libLook(st);
       const win = d.defaultView, soon = () => { if (!libFx.raf) libFx.raf = win.requestAnimationFrame(() => { libFx.raf = 0; if (isLive()) syncLibArt(); }); };
       libFx.obs = new (win.MutationObserver)((q) => { if (q.some((m) => !(libFx.el && libFx.el.contains(m.target)))) soon(); });
       libFx.obs.observe(host, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "aria-selected"] });
+    }
+    // ao abrir a pagina, a aba escolhida podia ficar fora da faixa: traz para dentro uma vez
+    if (tab && libFx.tabs !== host) {
+      libFx.tabs = host;
+      setTimeout(() => safe(() => { const s = host.querySelector(".k18sWxCDbgs-"), w = host.querySelector('[role=tab][aria-selected="true"]'); if (!s || !w) return; const a = s.getBoundingClientRect(), b = w.getBoundingClientRect(), m = a.width * .1; if (b.left >= a.left + m && b.right <= a.right - m) return;
+        // so a faixa anda (scrollIntoView empurrava a pagina inteira para o lado)
+        let e = w.parentElement; while (e && e !== host && !(e.scrollWidth > e.clientWidth + 2 && /auto|scroll|hidden/.test(getComputedStyle(e).overflowX))) e = e.parentElement;
+        if (e && e !== host && s.contains(e)) e.scrollBy({ left: b.left + b.width / 2 - a.left - a.width / 2, behavior: "smooth" }); }), 450);
     }
     const items = [...panel.querySelectorAll(LIB_IT)];
     items.forEach((e) => { const a = libApp(e); if (a) e.toggleAttribute("data-x3ni", !libHere(a)); });
@@ -7147,12 +7332,12 @@ function syncLibArt() {
     if (!libFx.el || libFx.el.parentElement !== host) {
       host.querySelectorAll(":scope>#x3b-libart").forEach((e) => e.remove());
       const e = d.createElement("div"); e.id = "x3b-libart"; e.setAttribute("aria-hidden", "true");
-      const box = e.attachShadow({ mode: "open" }); box.innerHTML = '<style></style><div class="bx"><div class="h"></div><div class="h"></div><div class="s"></div></div><div class="x"><div class="l"></div><div class="c"></div></div>';
+      const box = e.attachShadow({ mode: "open" }); box.innerHTML = LIB_SHELL[libLook(st)]();
       host.appendChild(e); libFx.el = e; libFx.box = box; libFx.id = 0; libFx.key = libFx.css = "";
     }
     const css = libArtIn(st);
-    if (libFx.css !== css) { libFx.css = css; libFx.box.querySelector("style").textContent = css; }
-    libArtShow(app);
+    if (libFx.css !== css) { if (libFx.css && libLook(st) === "mica") { libFx.box.innerHTML = LIB_SHELL.mica(); libFx.id = 0; libFx.key = ""; } libFx.css = css; libFx.box.querySelector("style").textContent = css; }
+    libArtShow(app, foc && libApp(foc) === app ? foc : null);
   });
 }
 function startLibArt() {
@@ -7336,12 +7521,13 @@ const MH_CSS = "#x3b-hudm{--v:0;position:fixed;left:0;right:0;top:0;height:6.4vh
   "#x3b-hudm .ha{height:6.4vh;-webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.2) 30%,transparent);mask-image:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.2) 30%,transparent)}" +
   "#x3b-hudm .pt{left:50%;top:-.28vh;width:1.12vh;height:1.12vh;margin-left:-.56vh;border-radius:50%;background:#fff;opacity:.92;box-shadow:0 0 .9vh rgba(255,255,255,.7);transition:transform .2s cubic-bezier(.2,.8,.3,1)}#x3b-hudm .p1{transform:translateX(calc(var(--v)*-49.85vw))}#x3b-hudm .p2{transform:translateX(calc(var(--v)*49.85vw))}" +
   "#x3b-hudm svg{left:50%;top:0;margin-left:-14.72vh;width:29.44vh;height:5.56vh;overflow:visible}";
-function mHud(d, kind, value, st) {
+function mHud(d, kind, value, st, host) {
   const a = mAccent(st), b = mAcc2(st), mica = mMica(st), neon = (c) => "color-mix(in srgb," + c + " 78%,#fff)";
   let css = d.getElementById("x3b-hudm-css");
   if (!css) { css = d.createElement("style"); css.id = "x3b-hudm-css"; d.head.appendChild(css); }
   if (css.textContent !== MH_CSS) css.textContent = MH_CSS;
-  let e = d.getElementById("x3b-hudm");
+  const into = host || d.body;
+  let e = [...into.children].find((x) => x.id === "x3b-hudm") || null;
   const look = a + b + mica;
   if (e && e.dataset.look !== look) { e.remove(); e = null; }
   if (!e) {
@@ -7352,7 +7538,7 @@ function mHud(d, kind, value, st) {
       '<path d="' + edge + 'Z" fill="rgba(13,14,24,' + (mica ? ".9" : ".97") + ')"/><path d="' + edge + '" fill="none" stroke="url(#x3bh-g)" stroke-width="8" stroke-opacity=".2"/><path d="' + edge + '" fill="none" stroke="url(#x3bh-g)" stroke-width="2.6"/>' +
       '<g class="ic" transform="translate(54 4) scale(1.02)" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"></g>' +
       '<text class="num" x="158" y="25" text-anchor="end" font-size="21" font-weight="600" fill="#fff"></text></svg>';
-    d.body.appendChild(e); void e.offsetWidth;
+    into.appendChild(e); void e.offsetWidth;
   }
   const v = Math.max(0, Math.min(1, value)), n = Math.round(v * 100), mute = kind !== "bri" && n === 0;
   e.style.setProperty("--v", v.toFixed(3));
@@ -7361,6 +7547,7 @@ function mHud(d, kind, value, st) {
   const ic = kind === "bri" ? "bri" : mute ? "mudo" : v < 0.5 ? "baixo" : "alto", g = e.querySelector(".ic");
   if (g.dataset.k !== ic) { g.dataset.k = ic; g.innerHTML = ic === "bri" ? '<path d="' + GUIDE_ICON.sun + '"/>' : '<path d="' + MH_SPK + '" fill="#fff"/>' + (mute ? '<path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/>' : ic === "baixo" ? '<path d="M16 9a4 4 0 010 6"/>' : '<path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/>'); }
   e.classList.add("on");
+  if (host) return;
   clearTimeout(hudTimer);
   hudTimer = setTimeout(() => safe(() => e.classList.remove("on")), 1600);
 }
@@ -7422,6 +7609,264 @@ function hudGlass(e, a, b) {
     if (k !== key) { key = k; ic.innerHTML = hudIcon(h.kind, h.to, h.mute, "#fff"); }
   };
 }
+// ---------- modelos de volume e de bateria: a pessoa escolhe um por tema na tela "Animacoes" (o primeiro de cada lista e o padrao) ----------
+const VOL_MODELS = {
+  classic: [["anel", "Anel de luz", "O botão de ligar do console: cada quarto do anel vale 25%"], ["lamina", "Blade de volume", "Uma blade a mais desliza da lateral e enche de luz"], ["bandeja", "Bandeja de disco", "O disco gira e as trilhas acendem do centro para fora"]],
+  mica: [["vidro", "Luz no vidro", "Uma barra de vidro com a luz do tema por trás"], ["cinco", "Cinco blades", "Cada blade vale 20% e acende na sua vez"], ["contorno", "Contorno aceso", "O brilho do item escolhido vira o medidor"]],
+  modern: [["feixe", "Feixe no topo", "A luz abre do centro para os lados, colada no topo da tela"], ["aba", "Aba acesa", "O contorno da aba, no canto de cima, mostra o volume"], ["lateral", "Blade neon", "Uma blade entra pela direita e a luz sobe pela borda"], ["equal", "Equalizador de blades", "Quinze lâminas curvas acendem e dançam quando você mexe"], ["card", "Card neon", "Um card com a arte do jogo: o neon dá a volta na borda"]],
+};
+const BAT_MODELS = {
+  classic: [["prata", "Bateria prateada", "O corpo prateado e as quatro barras do 360"]],
+  mica: [["laminas", "Lâminas de vidro", "Quatro blades de vidro que acendem uma a uma"], ["capsula", "Cápsula de vidro", "Um tubo de vidro com a cor do tema dentro"], ["aro", "Anel aceso", "O anel de luz se fecha conforme a carga"]],
+  modern: [["curva", "Curva da blade", "O contorno tem a curva das blades e enche com a cor do tema"], ["numero", "Número dentro", "A porcentagem fica dentro da bateria"], ["raio", "Feixe de luz", "Um feixe de luz embaixo da porcentagem"]],
+};
+const animStyle = (st) => (st.style === "mica" || st.style === "modern" ? st.style : "classic");
+const animKey = (kind, st) => kind + { classic: "Classic", mica: "Mica", modern: "Modern" }[animStyle(st)];
+const animList = (kind, st) => (kind === "vol" ? VOL_MODELS : BAT_MODELS)[animStyle(st)];
+const animOf = (kind, st) => { const l = animList(kind, st), id = st[animKey(kind, st)]; return (l.find((o) => o[0] === id) || l[0])[0]; };
+// os modelos guardados sao desenhados numa cena de 1280x720 presa na borda certa da tela
+const VS_CSS = "#x3b-hud.cena{left:0;top:0;width:100vw;height:100vh;transform:none;transition:opacity .24s ease;font-family:'Motiva Sans','Open Sans',Arial,sans-serif}#x3b-hud.cena.cl{font-family:'X3B MC360'}#x3b-hud.cena>svg{position:absolute;left:0;top:0;width:100vw;height:100vh}" +
+  "#x3b-hud .mv{transform:var(--h);transition:transform .38s cubic-bezier(.2,.9,.25,1)}#x3b-hud.on .mv{transform:none}" +
+  "#x3b-hud .px{position:absolute;transform:scale(var(--q,1))}#x3b-hud .px .mv{position:absolute;inset:0}" +
+  "#x3b-hud .cinco{left:50%;bottom:3vh;width:416px;height:168px;margin-left:-208px;transform-origin:50% 100%}#x3b-hud .cinco .mv{border-radius:34px;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.04)),rgba(11,13,19,.72);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.3),0 14px 34px rgba(0,0,0,.45);backdrop-filter:blur(16px)}" +
+  "#x3b-hud .cinco .b{position:absolute;top:22px;width:58px;height:128px;transition:transform .3s cubic-bezier(.2,1.2,.4,1)}#x3b-hud .cinco .b.at{transform:translateY(-10px)}#x3b-hud .cinco .v{position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.3),rgba(255,255,255,.1) 45%,rgba(255,255,255,.2)),rgba(16,19,26,.5)}#x3b-hud .cinco .f{position:absolute;left:0;right:0;bottom:0}#x3b-hud .cinco .b svg{position:absolute;inset:0}" +
+  "#x3b-hud .cinco b{right:24px;top:auto;bottom:62px;width:62px;line-height:1.35;text-align:center;font-size:30px}" +
+  "#x3b-hud .contorno{right:3vh;top:44.2vh;width:176px;height:176px;transform-origin:100% 0}#x3b-hud .contorno .g{position:absolute;inset:14px;border-radius:40px;background:linear-gradient(145deg,rgba(255,255,255,.2),rgba(255,255,255,.04) 55%),rgba(12,14,20,.62);backdrop-filter:blur(16px);box-shadow:0 14px 34px rgba(0,0,0,.45)}#x3b-hud .contorno svg{position:absolute;inset:0}";
+let vsUid = 0;
+const vsMix = (c, p, w) => "color-mix(in srgb," + c + " " + p + "%," + w + ")";
+const vsStop = (o, c, a) => '<stop offset="' + o + '" style="stop-color:' + c + (a == null ? "" : ";stop-opacity:" + a) + '"/>';
+const vsClamp = (v) => Math.max(0, Math.min(1, v));
+const vsDark = (c) => { const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(c || ""); if (!m) return true; const [r, g, b] = m.slice(1).map((x) => parseInt(x, 16)); return r * .3 + g * .59 + b * .11 < 140; };
+const vsScene = (fit, defs, body) => '<svg viewBox="0 0 1280 720" preserveAspectRatio="' + fit + '"><defs>' + defs + "</defs>" + body + "</svg>";
+// luz de neon sem desfoque: riscos largos e fracos por baixo do risco claro (leve para o aparelho)
+const vsNeon = (d, g, w) => '<g fill="none" stroke="url(#' + g + ')" stroke-linecap="round">' + [10, 8.6, 7.3, 6.1, 5, 4, 3.1, 2.3].map((k) => '<path class="lz" pathLength="100" d="' + d + '" stroke-width="' + (w * k).toFixed(1) + '" stroke-opacity=".055"/>').join("") + '<path class="lz" pathLength="100" d="' + d + '" stroke-width="' + w + '"/></g>';
+const VS_TIP = '<g class="tip"><circle r="11" fill="#fff" opacity=".16"/><circle r="6.5" fill="#fff" opacity=".35"/><circle r="3.2" fill="#fff"/></g>';
+const vsWord = (h) => L(h.kind === "bri" ? "Brilho" : h.mute ? "Mudo" : "Volume");
+// numero e icone, comuns a todos: so mexe na pagina quando mudam
+function vsFace(e, color, mudo) {
+  const num = e.querySelector(".nu"), ic = e.querySelector(".ic"), word = e.querySelector(".ro");
+  let key = "";
+  return (h) => {
+    const t = h.mute ? mudo : String(Math.round(h.to * 100)), k = h.kind + h.mute + (h.to < 0.34);
+    if (num.textContent !== t) num.textContent = t;
+    if (word) { const w = vsWord(h); if (word.textContent !== w) word.textContent = w; }
+    if (k !== key) { key = k; ic.innerHTML = hudIcon(h.kind, h.to, h.mute, color); }
+  };
+}
+// contorno que acende ate o valor, com a ponta de luz
+function vsLine(e) {
+  const lines = [...e.querySelectorAll(".lz")], path = e.querySelector(".tr"), tip = e.querySelector(".tip"), len = path.getTotalLength();
+  let last = -1;
+  return (v) => {
+    if (v === last) return path.getPointAtLength(len * v);
+    last = v;
+    lines.forEach((p) => { p.setAttribute("stroke-dasharray", (v * 100).toFixed(1) + " 200"); p.style.visibility = v > .004 ? "" : "hidden"; });
+    const a = path.getPointAtLength(len * v);
+    tip.setAttribute("transform", "translate(" + a.x.toFixed(1) + " " + a.y.toFixed(1) + ")"); tip.style.opacity = v > .01 ? 1 : 0;
+    return a;
+  };
+}
+const VS = {
+  // ---- Classico
+  lamina(e, c) {
+    const u = "x3v" + (++vsUid), ink = vsDark(c) ? "#fff" : vsMix(c, 26, "#000"), P = "M150 0L78 0C66 62 58 128 54 196C53 214 48 220 34 224C20 228 14 236 14 252L14 500C14 540 52 566 52 612L58 720L150 720Z";
+    e.innerHTML = vsScene("xMaxYMid slice", '<linearGradient id="' + u + '1">' + vsStop(0, vsMix(c, 52, "#fff")) + vsStop(.12, vsMix(c, 84, "#fff")) + vsStop(.55, c) + vsStop(1, vsMix(c, 74, "#000")) + '</linearGradient><linearGradient id="' + u + '2" x2="0" y2="1">' + vsStop(0, "#fff") + vsStop(1, vsMix(c, 34, "#fff")) + '</linearGradient><clipPath id="' + u + 'c"><path d="M52 250C40 250 34 256 34 268L34 494C34 516 50 532 60 552L74 552L74 250Z"/></clipPath><filter id="' + u + 'f" x="-60%" y="-20%" width="220%" height="140%"><feGaussianBlur stdDeviation="7"/></filter>',
+      '<g transform="translate(1130 0)"><g class="mv" style="--h:translateX(172px)"><path d="' + P + '" fill="rgba(0,0,0,.45)" transform="translate(-9 0)" filter="url(#' + u + 'f)"/><path d="' + P + '" fill="url(#' + u + '1)" style="stroke:' + vsMix(c, 40, "#fff") + '" stroke-width="2"/><path d="M92 0C80 80 76 150 74 220M74 580L80 720" stroke="rgba(0,0,0,.25)" stroke-width="3" fill="none"/>' +
+      '<g clip-path="url(#' + u + 'c)"><rect x="30" y="248" width="50" height="306" style="fill:' + vsMix(c, 32, "#000") + '"/><rect class="fi" x="30" width="50" fill="#fff" opacity=".45" filter="url(#' + u + 'f)"/><rect class="fi" x="30" width="50" fill="url(#' + u + '2)"/>' + Array.from({ length: 19 }, (_, i) => '<path d="M30 ' + (265 + i * 15) + 'h50" style="stroke:' + vsMix(c, 52, "#000") + '" stroke-width="2.4" opacity=".55"/>').join("") + "</g>" +
+      '<text class="ro" transform="translate(112 300) rotate(90)" font-size="27" style="fill:' + ink + '"></text><text class="nu" x="101" y="478" text-anchor="middle" font-size="37" style="fill:' + ink + '"></text><g class="ic" transform="translate(86 496) scale(1.25)"></g></g></g>');
+    const face = vsFace(e, ink, ""), fi = e.querySelectorAll(".fi");
+    return (h) => { const y = 302 * h.cur; fi.forEach((r) => { r.setAttribute("y", (552 - y).toFixed(1)); r.setAttribute("height", y.toFixed(1)); }); face(h); };
+  },
+  bandeja(e, c) {
+    const u = "x3v" + (++vsUid), pol = (r, a) => (r * Math.sin(a)).toFixed(2) + " " + (-r * Math.cos(a)).toFixed(2);
+    e.innerHTML = vsScene("xMidYMax meet", '<linearGradient id="' + u + '1" x2="0" y2="1">' + vsStop(0, "#fff") + vsStop(.16, "#d5d8d6") + vsStop(.55, "#b4b8b7") + vsStop(1, "#83898a") + '</linearGradient><radialGradient id="' + u + '2">' + vsStop(.2, "#e8eaeb") + vsStop(.6, "#b9bec1") + vsStop(1, "#f4f5f5") + '</radialGradient><filter id="' + u + 'f" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.4"/></filter>',
+      '<svg x="440" y="470" width="400" height="250" viewBox="0 0 400 250" style="overflow:hidden"><g class="d"><circle r="152" fill="rgba(0,0,0,.35)" cy="5"/><circle r="150" fill="url(#' + u + '2)" stroke="#fff" stroke-width="2"/><g class="gira">' +
+      [0, 1, 2, 3].map((i) => { const a = i * Math.PI / 2 + .3; return '<path d="M' + pol(50, a) + "L" + pol(148, a) + "A148 148 0 0 1 " + pol(148, a + .34) + "L" + pol(50, a + .34) + 'Z" style="fill:' + ["#fff", vsMix(c, 28, "#fff"), "#fff", "#cfeaf2"][i] + '" opacity=".5"/>'; }).join("") + '</g><g class="tk"></g><circle r="47" fill="#e9ebea" stroke="#8f9698" stroke-width="2"/></g>' +
+      '<g class="mv" style="--h:translateY(62px)"><path d="M0 250L14 200C16 193 22 190 30 190L370 190C378 190 384 193 386 200L400 250Z" fill="url(#' + u + '1)" stroke="#fff" stroke-width="1.5"/><rect x="34" y="191" width="332" height="5" rx="2.5" fill="#3c4244"/><g class="ic" transform="translate(142 207) scale(1.3)"></g><text class="nu" x="192" y="236" font-size="35" fill="#3e4446"></text></g></svg>');
+    const tk = e.querySelector(".tk"), d = e.querySelector(".d"), gira = e.querySelector(".gira"), face = vsFace(e, "#3e4446", L("mudo"));
+    tk.innerHTML = Array.from({ length: 10 }, (_, i) => { const r = (57 + i * 9.6).toFixed(1), k = '<circle r="' + r + '" fill="none" '; return k + 'stroke="#7d8488" stroke-width="2" opacity=".3"/><g class="a" opacity="0">' + k + 'style="stroke:' + c + '" stroke-width="7" opacity=".75" filter="url(#' + u + 'f)"/>' + k + 'style="stroke:' + vsMix(c, 88, "#fff") + '" stroke-width="4.6"/></g>'; }).join("");
+    const on = [...tk.querySelectorAll(".a")];
+    let ang = 0, up = 0;
+    return (h, t, age, dt) => {
+      ang += dt * (h.mute ? 0 : 40 + h.cur * 520); up += ((h.off ? 0 : 1) - up) * Math.min(1, dt * 7);
+      d.setAttribute("transform", "translate(200 " + (388 - (98 + h.cur * 72) * up).toFixed(1) + ")"); gira.setAttribute("transform", "rotate(" + (ang % 360).toFixed(1) + ")");
+      on.forEach((g, i) => g.setAttribute("opacity", vsClamp(h.cur * 10 - i).toFixed(2))); face(h);
+    };
+  },
+  // ---- Mica
+  cinco(e, a, b, st) {
+    const u = "x3v" + (++vsUid), own = [["#ff7e29", "#e8247a"], ["#ffb52e", "#ff7a18"], ["#39d353", "#cddc39"], ["#1e9bff", "#00d0c8"], ["#9152e6", "#4d55ea"]];
+    const C = st.perBlade ? own : [0, 1, 2, 3, 4].map((i) => [vsMix(a, 100 - i * 25, b), vsMix(vsMix(a, 100 - i * 25, b), 66, "#fff")]);
+    const S = "M5.8 0L46.4 0C51 12.8 52.2 25.6 52.2 38.4C52.2 43.5 58 42.2 58 48.6L58 94.7C58 105 53.4 110 52.2 128L11.6 128C12.8 110 17.4 105 17.4 94.7L17.4 48.6C17.4 42.2 11.6 43.5 11.6 38.4C11.6 25.6 10.4 12.8 5.8 0Z";
+    e.innerHTML = '<div class="px cinco"><div class="mv" style="--h:translateY(34px)"><svg width="0" height="0" style="position:absolute"><defs><clipPath id="' + u + '"><path d="' + S + '"/></clipPath></defs></svg>' +
+      C.map((c, i) => '<div class="b" style="left:' + (i * 46 + 77) + 'px"><div class="v" style="clip-path:url(#' + u + ')"><div class="f" style="background:linear-gradient(0deg,' + c[0] + "," + c[1] + ')"></div></div><svg width="58" height="128" viewBox="0 0 58 128"><path d="' + S + '" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.4"/></svg></div>').join("") +
+      '<b class="nu"></b><svg class="ic" style="position:absolute;left:28px;bottom:68px" width="32" height="32" viewBox="0 0 24 24"></svg></div></div>';
+    const B = [...e.querySelectorAll(".b")], F = B.map((x) => x.querySelector(".f")), face = vsFace(e, "#fff", "");
+    return (h) => { const at = h.mute ? -1 : Math.min(4, Math.ceil(h.cur * 5 - .001) - 1); B.forEach((x, i) => { F[i].style.height = (vsClamp(h.cur * 5 - i) * 100).toFixed(1) + "%"; x.classList.toggle("at", at === i); }); face(h); };
+  },
+  contorno(e, a, b) {
+    const u = "x3v" + (++vsUid), P = "M88 14H122A40 40 0 0 1 162 54V122A40 40 0 0 1 122 162H54A40 40 0 0 1 14 122V54A40 40 0 0 1 54 14H88";
+    e.innerHTML = '<div class="px contorno"><div class="mv" style="--h:scale(.88)"><div class="g"></div><svg viewBox="0 0 176 176" width="176" height="176"><defs><linearGradient id="' + u + '" x2="1" y2="1">' + vsStop(0, vsMix(a, 82, "#fff")) + vsStop(1, vsMix(b, 82, "#fff")) + '</linearGradient></defs><path class="tr" d="' + P + '" fill="none" stroke="rgba(255,255,255,.24)" stroke-width="3"/>' + vsNeon(P, u, 4.4) + VS_TIP +
+      '<g class="ic" transform="translate(66 40) scale(1.85)"></g><text class="nu" x="88" y="135" text-anchor="middle" font-size="32" font-weight="600" fill="#fff"></text></svg></div></div>';
+    const line = vsLine(e), face = vsFace(e, "#fff", L("mudo"));
+    return (h) => { line(h.mute ? 0 : h.cur); face(h); };
+  },
+  // ---- Moderno
+  aba(e, a, b, st) {
+    const u = "x3v" + (++vsUid), D = "M936 -4C962 -4 952 62 992 62L1284 62";
+    e.innerHTML = vsScene("xMaxYMin meet", '<linearGradient id="' + u + '1" gradientUnits="userSpaceOnUse" x1="936" x2="1280" y1="0" y2="0">' + vsStop(0, vsMix(a, 76, "#fff")) + vsStop(1, vsMix(b, 80, "#fff")) + '</linearGradient><linearGradient id="' + u + '2" gradientUnits="userSpaceOnUse" x1="936" x2="1280" y1="0" y2="60">' + vsStop(0, a, .46) + vsStop(1, b, .4) + "</linearGradient>",
+      '<g class="mv" style="--h:translateY(-90px)"><path d="' + D + 'L1284 -40L936 -40Z" fill="rgba(13,14,24,' + (mMica(st) ? ".88" : ".97") + ')"/><path d="' + D + 'L1284 -40L936 -40Z" fill="url(#' + u + '2)" opacity=".55"/><path class="tr" d="' + D + '" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="2.5"/>' + vsNeon(D, u + "1", 3.4) + VS_TIP +
+      '<g class="ic" transform="translate(996 14) scale(1.28)"></g><text class="ro" x="1042" y="37" font-size="17" fill="#fff" fill-opacity=".82"></text><text class="nu" x="1256" y="40" text-anchor="end" font-size="32" font-weight="600" fill="#fff"></text></g>');
+    const line = vsLine(e), face = vsFace(e, "#fff", "0");
+    return (h) => { line(h.mute ? 0 : h.cur); face(h); };
+  },
+  lateral(e, a, b, st) {
+    const u = "x3v" + (++vsUid), B = "M44 726C30 668 20 610 17 542Q16 530 10 520L-12 482Q-18 474 -20 462C-31 372 -31 260 -23 166Q-22 154 -10 153L8 151Q20 150 22 138C26 96 34 50 46 -6";
+    const gr = (id, x, y) => '<linearGradient id="' + u + id + '" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="0" y2="720">' + vsStop(0, x) + vsStop(1, y) + "</linearGradient>";
+    e.innerHTML = vsScene("xMaxYMid slice", gr("1", vsMix(a, 76, "#fff"), vsMix(b, 80, "#fff")) + gr("2", vsMix(a, 62, "#0b0b16"), vsMix(b, 56, "#0b0b16")) + '<clipPath id="' + u + 'c"><path d="' + B + 'L120 -6L120 726Z"/></clipPath>',
+      '<g transform="translate(1218 0)"><g class="mv" style="--h:translateX(124px)"><path d="' + B + 'L120 -6L120 726Z" fill="rgba(13,14,24,' + (mMica(st) ? ".88" : ".97") + ')"/><g clip-path="url(#' + u + 'c)"><rect class="en" x="-40" width="170" fill="url(#' + u + '2)" opacity=".85"/></g><path class="tr" d="' + B + '" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="2.5"/>' + vsNeon(B, u + "1", 3.6) + VS_TIP +
+      '<g class="ic" transform="translate(4 184) scale(1.5)"></g><text class="nu" x="22" y="262" text-anchor="middle" font-size="27" font-weight="600" fill="#fff"></text><text class="ro" transform="translate(29 380) rotate(-90)" text-anchor="middle" font-size="18" fill="#fff" fill-opacity=".85"></text></g></g>');
+    const line = vsLine(e), face = vsFace(e, "#fff", "0"), en = e.querySelector(".en");
+    return (h) => { const y = line(h.mute ? 0 : h.cur).y; en.setAttribute("y", y.toFixed(1)); en.setAttribute("height", Math.max(0, 730 - y).toFixed(1)); face(h); };
+  },
+  equal(e, a, b, st) {
+    const u = "x3v" + (++vsUid), N = 15, l = "M424 588Q452 638 424 688", r = "M856 588Q828 638 856 688", A = vsMix(a, 78, "#fff"), Z = vsMix(b, 82, "#fff"), c = (k) => vsMix(A, Math.round(100 - k / (N - 1) * 100), Z);
+    const ln = (o, col, op, w) => '<path fill="none" style="stroke:' + col + '" stroke-opacity="' + op + '" stroke-width="' + w + '" stroke-linecap="round"/>';
+    e.innerHTML = vsScene("xMidYMax meet", "", '<g class="mv" style="--h:translateY(150px)"><path d="' + l + "L856 688Q828 638 856 588Z" + '" fill="rgba(13,14,24,' + (mMica(st) ? ".88" : ".97") + ')"/><path d="' + l + '" fill="none" style="stroke:' + A + '" stroke-width="2.6"/><path d="' + r + '" fill="none" style="stroke:' + Z + '" stroke-width="2.6"/><g class="ic" transform="translate(456 620) scale(1.5)"></g><g class="ls">' +
+      Array.from({ length: N }, (_, k) => "<g>" + ln(0, "#fff", .17, 7) + ln(1, c(k), .28, 15) + ln(1, c(k), 1, 7) + "</g>").join("") + '</g><text class="nu" x="826" y="649" text-anchor="end" font-size="30" font-weight="600" fill="#fff"></text></g>');
+    const G = [...e.querySelectorAll(".ls>g")].map((g) => [...g.children]), face = vsFace(e, "#fff", "0");
+    let mexe = 0;
+    return (h, t, age, dt) => {
+      const mv = Math.abs(h.to - h.cur) > .004; mexe += ((mv ? 1 : 0) - mexe) * (1 - Math.exp(-dt * (mv ? 20 : 2.4)));
+      G.forEach((p, k) => { const q = (k - 7) / 7, x = 512 + k * 16.2, on = h.mute ? 0 : vsClamp(h.cur * N - k), y = 15 + 13 * (1 - q * q) + on * mexe * 8 * Math.sin(t * 13 + k * 1.35), cx = -q * 9, X = (x - cx / 2).toFixed(1), d = "M" + X + " " + (638 - y).toFixed(1) + "Q" + (x + cx).toFixed(1) + " 638 " + X + " " + (638 + y).toFixed(1);
+        p.forEach((z, i) => { z.setAttribute("d", d); if (i) z.style.opacity = on.toFixed(2); }); });
+      face(h);
+    };
+  },
+  card(e, a, b, st) {
+    const u = "x3v" + (++vsUid), x = 1004, y = 30, w = 246, hh = 104, r = 18, X = x + w, Y = y + hh;
+    const D = "M" + (x + r) + " " + y + "H" + (X - r) + "Q" + X + " " + y + " " + X + " " + (y + r) + "V" + (Y - r) + "Q" + X + " " + Y + " " + (X - r) + " " + Y + "H" + (x + r) + "Q" + x + " " + Y + " " + x + " " + (Y - r) + "V" + (y + r) + "Q" + x + " " + y + " " + (x + r) + " " + y + "Z";
+    const art = String(safe(() => { const run = runningApps(), id = run && run.length ? Array.from(run)[0] : 0, all = loadGames(); return artUrl(all.find((g) => g.id === id) || lastGameOf(all) || all[0]); }, "") || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+    const gr = (id, p, q, op) => '<linearGradient id="' + u + id + '" gradientUnits="userSpaceOnUse" x1="' + x + '" x2="' + X + '" y1="' + y + '" y2="' + Y + '">' + vsStop(0, p, op) + vsStop(1, q, op) + "</linearGradient>";
+    e.innerHTML = vsScene("xMaxYMin meet", gr("1", vsMix(a, 76, "#fff"), vsMix(b, 80, "#fff")) + gr("2", a, b, .5) + '<clipPath id="' + u + 'c"><path d="' + D + '"/></clipPath><filter id="' + u + 'f"><feGaussianBlur stdDeviation="9"/></filter>',
+      '<g class="mv" style="--h:translateY(-14px)"><path d="' + D + '" fill="#0c0d18"/><g clip-path="url(#' + u + 'c)">' + (art ? '<image href="' + art + '" x="' + (x - 60) + '" y="' + (y - 90) + '" width="' + (w + 120) + '" height="' + (hh + 180) + '" preserveAspectRatio="xMidYMid slice" filter="url(#' + u + 'f)" opacity=".6"/>' : "") + '<path d="' + D + '" fill="url(#' + u + '2)"/><path d="' + D + '" fill="#0a0b16" opacity=".42"/></g><path class="tr" d="' + D + '" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="3"/>' + vsNeon(D, u + "1", 3.8) + VS_TIP +
+      '<g class="ic" transform="translate(' + (x + 24) + " " + (y + 29) + ') scale(1.9)"></g><text class="nu" x="' + (X - 24) + '" y="' + (y + 58) + '" text-anchor="end" font-size="46" font-weight="300" fill="#fff"></text><text class="ro" x="' + (X - 25) + '" y="' + (y + 83) + '" text-anchor="end" font-size="16" fill="#fff" fill-opacity=".85"></text></g>');
+    const line = vsLine(e), face = vsFace(e, "#fff", "0");
+    return (h) => { line(h.mute ? 0 : h.cur); face(h); };
+  },
+};
+// cria o indicador (menos o Feixe no topo, que e so CSS) dentro de "host": o corpo da pagina ou o palco da tela Animacoes
+function hudMake(d, host, st, model) {
+  const style = animStyle(st), key = style === "classic" ? themeKey(st, texOfBlade(skinBladeId())) : "", pair = style === "classic" ? [CLASSIC_ACCENTS[key] || "#7ab800"] : kbPair(st), e = d.createElement("div");
+  e.id = "x3b-hud"; e.className = model === "anel" || model === "vidro" ? model : "cena" + (style === "classic" ? " cl" : "");
+  e.style.setProperty("--q", String(d.defaultView.innerHeight / 720));
+  host.appendChild(e);
+  const draw = model === "anel" ? hudRing(e, lfGlow(key)) : model === "vidro" ? hudGlass(e, pair[0], pair[1]) : VS[model](e, pair[0], pair[1] || pair[0], st);
+  void e.offsetWidth;
+  return { e, cur: 0, to: 0, off: 1, raf: 0, draw };
+}
+function hudCssIn(d) {
+  let c = d.getElementById("x3b-hud-css");
+  if (!c) { c = d.createElement("style"); c.id = "x3b-hud-css"; d.head.appendChild(c); }
+  if (c.textContent !== HUD_CSS + VS_CSS) c.textContent = HUD_CSS + VS_CSS;
+}
+function hudPut(h, kind, value) {
+  const v = Math.max(0, Math.min(1, value)), now = h.e.ownerDocument.defaultView.performance.now();
+  if (h.off) h.born = now;
+  if (h.kind !== kind) h.cur = v;
+  h.kind = kind; h.to = v; h.mute = kind !== "bri" && v < 0.005; h.off = 0;
+  h.e.classList.add("on"); hudLoop(h);
+}
+const hudHide = (h) => { h.e.classList.remove("on"); h.off = h.e.ownerDocument.defaultView.performance.now(); };
+// ---- bateria: os modelos que ficaram guardados
+const BAT_MORE = {
+  capsula(v, ch, c) {
+    const low = v <= .2 && !ch, k = low ? batLow(c) : c, u = batId("c", k), w = Math.max(3, 30 * v);
+    return '<svg width="42" height="22" viewBox="0 0 42 22" role="img" aria-label="' + L("Bateria") + '" style="display:block;overflow:visible">' + BAT_ANIM + '<defs><linearGradient id="' + u + 'l" x2="0" y2="1">' + batStop(0, batMix(k, 55, "#fff")) + batStop(.5, k) + batStop(1, batMix(k, 62, "#000")) + '</linearGradient><linearGradient id="' + u + 'v" x2="0" y2="1">' + vsStop(0, "#fff", .34) + vsStop(.5, "#fff", .06) + vsStop(1, "#fff", .18) + '</linearGradient><clipPath id="' + u + 'c"><rect x="3" y="4" width="30" height="14" rx="7"/></clipPath></defs>' +
+      '<rect x="1" y="2" width="34" height="18" rx="9" fill="rgba(0,0,0,.3)"/><rect x="1" y="2" width="34" height="18" rx="9" fill="url(#' + u + 'v)" stroke="rgba(255,255,255,.72)" stroke-width="1.2"/><rect x="37" y="7.5" width="3" height="7" rx="1.5" fill="rgba(255,255,255,.75)"/><g clip-path="url(#' + u + 'c)"><rect x="3" y="4" width="' + w.toFixed(1) + '" height="14" fill="url(#' + u + 'l)"' + (low ? ' class="x3bat-low"' : "") + '/><rect x="' + (w + 1.4).toFixed(1) + '" y="4" width="1.6" height="14" fill="#fff" opacity="' + (v > .97 ? 0 : .9) + '"/>' +
+      (ch ? '<rect x="3" y="4" width="7" height="14" fill="#fff" opacity="0" class="x3bat-run" style="--w:' + Math.max(0, w - 7).toFixed(1) + 'px"/>' : "") + '<ellipse cx="18" cy="5.5" rx="15" ry="4" fill="#fff" opacity=".34"/></g>' + (ch ? batBolt(18, 1) : "") + "</svg>";
+  },
+  aro(v, ch, c) {
+    const low = v <= .2 && !ch, k = low ? batLow(c) : c, r = 9.2, l = 2 * Math.PI * r;
+    return '<svg width="26" height="26" viewBox="0 0 26 26" role="img" aria-label="' + L("Bateria") + '" style="display:block;overflow:visible">' + BAT_ANIM + '<circle cx="13" cy="13" r="' + r + '" fill="rgba(0,0,0,.28)" stroke="rgba(255,255,255,.22)" stroke-width="3.2"/><circle cx="13" cy="13" r="' + r + '" fill="none" style="stroke:' + k + ";filter:drop-shadow(0 0 3px " + k + ')" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="' + (l * v).toFixed(1) + " " + l.toFixed(1) + '" transform="rotate(-90 13 13)"' + (low ? ' class="x3bat-low"' : "") + '/><path d="M6.600 10.500a7 7 0 0 1 12.800 0 13 8 0 0 0-12.800 0z" fill="#fff" opacity=".3"/>' +
+      (ch ? '<g transform="translate(0 2)">' + batBolt(13, .9) + "</g>" : '<rect x="9.500" y="10.300" width="6.200" height="5.400" rx="1.300" fill="#fff"/><rect x="16.200" y="11.800" width="1.300" height="2.400" rx=".6" fill="#fff"/>') + "</svg>";
+  },
+  numero(v, ch, a, b, st) {
+    const low = v <= .2 && !ch, k = batLow(a), u = batId("n", low ? k : a + b), W = ch ? 62 : 50, X = (W * v).toFixed(1), n = Math.round(v * 100), edge = batMix(low ? k : a, 60, "#fff");
+    return '<svg width="' + W + '" height="24" viewBox="0 0 ' + W + ' 24" role="img" aria-label="' + L("Bateria") + " " + n + '%" style="display:block;overflow:visible">' + BAT_ANIM + '<defs><linearGradient id="' + u + '" x1="0" y1="0" x2="1" y2="1">' + (low ? batStop(0, batMix(k, 60, "#000")) + batStop(1, batMix(k, 48, "#000")) : batStop(0, batMix(a, 72, "#000")) + batStop(1, batMix(b, 68, "#000"))) + '</linearGradient><clipPath id="' + u + 'c"><rect x="1" y="1" width="' + (W - 2) + '" height="22" rx="7"/></clipPath></defs><rect x="1" y="1" width="' + (W - 2) + '" height="22" rx="7" fill="' + (st.modernDark ? "rgba(12,14,24,.72)" : "rgba(70,74,92,.86)") + '"/>' +
+      '<g clip-path="url(#' + u + 'c)"><path d="M0 0H' + X + "c4 4 4 8 0 12s-4 8 0 12H0z" + '" fill="url(#' + u + ')"' + (low ? ' class="x3bat-low"' : "") + "/></g>" + '<rect x="1" y="1" width="' + (W - 2) + '" height="22" rx="7" fill="none" style="stroke:' + edge + '" stroke-width="1.2"/>' + (ch ? '<g transform="translate(0 1)">' + batBolt(14, .95) + "</g>" : "") + '<text x="' + (ch ? 38 : W / 2) + '" y="17" text-anchor="middle" fill="#fff" font-size="14.5" font-weight="700" font-family="inherit" style="text-shadow:none">' + n + "%</text></svg>";
+  },
+  raio(v, ch, a, b) {
+    const low = v <= .2 && !ch, k = low ? batLow(a) : b, u = batId("r", low ? k : a + b) + Math.round(v * 100), W = 54, X = (2 + 50 * v).toFixed(1), n = Math.round(v * 100);
+    return '<svg width="' + W + '" height="28" viewBox="0 0 ' + W + ' 28" role="img" aria-label="' + L("Bateria") + " " + n + '%" style="display:block;overflow:visible">' + BAT_ANIM + '<defs><linearGradient id="' + u + '" gradientUnits="userSpaceOnUse" x1="0" x2="' + X + '">' + (low ? vsStop(0, k, .4) + vsStop(1, k) : vsStop(0, a, .45) + vsStop(1, batMix(b, 80, "#fff"))) + "</linearGradient></defs>" + (ch ? '<g transform="translate(0 -1)">' + batBolt(8, .95) + "</g>" : "") +
+      '<text x="' + (ch ? 33 : W / 2) + '" y="15" text-anchor="middle" fill="currentColor" font-size="15.5" font-weight="600" font-family="inherit">' + n + '%</text><path d="M2 23H52" stroke="currentColor" opacity=".24" stroke-width="3" stroke-linecap="round"/><path d="M2 23H' + X + '" stroke="url(#' + u + ')" stroke-width="3.4" stroke-linecap="round"' + (low ? ' class="x3bat-low"' : "") + '/><circle cx="' + X + '" cy="23" r="2.6" fill="#fff" style="filter:drop-shadow(0 0 3px ' + k + ')"/></svg>';
+  },
+};
+// os que ja trazem o numero: o "%" ao lado some
+const batHasNum = (st) => st.style === "modern" && /^(numero|raio)$/.test(animOf("bat", st));
+function batDraw(id, st, level, charging) {
+  const v = Math.max(0, Math.min(1, level || 0)), more = BAT_MORE[id];
+  if (st.style === "modern") return more ? more(v, charging, mAccent(st), mAcc2(st), st) : batModern(v, charging, mAccent(st), mAcc2(st));
+  if (st.style === "mica") { const c = skinPal(st).accent || "#8fe030"; return more ? more(v, charging, c) : batMica(v, charging, c); }
+  return bat360(v, charging);
+}
+// ---------- tela "Animacoes": a lista a esquerda e, a direita, o modelo escolhido funcionando por cima de um jogo ----------
+const AN_CSS = ".Panel:has(>.DialogContent .x3an){padding:8px !important}.DialogContent:has(.x3an) .DialogHeader{margin:0 0 8px !important}.DialogContent:has(.x3an){padding:12px 20px 14px !important;width:min(96vw,840px) !important;max-width:none !important;min-width:0 !important;margin-left:auto !important;margin-right:auto !important}.x3an{display:flex;gap:18px;align-items:stretch}.x3an-o.fim{justify-content:center;margin-top:auto;font-weight:600}.x3an-l{flex:0 0 218px;display:flex;flex-direction:column;gap:4px}" +
+  ".x3an-h{font-size:12px;opacity:.75;text-transform:uppercase;letter-spacing:.8px;margin:2px 0 1px}.x3an-l .x3an-h:not(:first-child){margin-top:8px}" +
+  ".x3an-o{display:flex;align-items:center;gap:8px;box-sizing:border-box;min-height:27px;padding:2px 10px;border-radius:9px;border:2px solid transparent;background:rgba(127,134,150,.18);cursor:pointer;font-size:13.5px;line-height:1.2;transition:transform .12s}.x3an-o i{flex:0 0 12px;font-style:normal;font-weight:700;opacity:0}.x3an-o.on i{opacity:1}.x3an-o.on{border-color:color-mix(in srgb,var(--ac) 70%,#fff)}.x3an-o.gpfocus,.x3an-o:hover{transform:scale(1.03);border-color:#fff;box-shadow:0 0 0 2px var(--ac),0 5px 14px rgba(0,0,0,.4)}" +
+  ".x3an-r{flex:1 1 0;min-width:0}.x3an-t{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#0a0c12;box-shadow:0 0 0 1.5px rgba(255,255,255,.35),0 10px 26px rgba(0,0,0,.4)}.x3an-t .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.72)}.x3an-t .pal{position:absolute;left:0;top:0;width:100vw;height:100vh;transform-origin:0 0}" +
+  ".x3an-b{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);align-items:center;justify-items:center;color:#fff}.x3an-b.cl{color:#26292f}.x3an-b div{display:flex;flex-direction:column;align-items:center;gap:34px;font-size:12.5px}.x3an-b div>span{height:28px;display:flex;align-items:center;transform:scale(1.75)}" +
+  ".x3an-d{margin:8px 2px 0;font-size:14px;line-height:1.3;min-height:36px}";
+let mAnimModal = null;
+function closeAnims() { const m = mAnimModal; mAnimModal = null; safe(() => m && m.Close && m.Close()); }
+const AN_SCRIPT = [[0, .45], [.5, .55], [.75, .65], [1, .75], [1.3, .9], [1.6, 1], [2.9, .8], [3.1, .6], [3.3, .4], [3.5, .2], [4.6, 0], [6, .3], [6.3, .45], [7.4, -1], [8.2, null]];
+// toca o modelo no palco: sobe, desce, chega ao mudo, some e recomeca
+function animPlay(host, st, model) {
+  const d = host.ownerDocument, win = d.defaultView;
+  let n = 0, t0 = win.performance.now(), hud = null, dead = false;
+  const beam = model === "feixe";
+  if (!beam) { hudCssIn(d); hud = hudMake(d, host, st, model); hud.cur = AN_SCRIPT[0][1]; }
+  const iv = win.setInterval(() => safe(() => {
+    if (dead) return;
+    const t = (win.performance.now() - t0) / 1000;
+    while (n < AN_SCRIPT.length && AN_SCRIPT[n][0] <= t) {
+      const v = AN_SCRIPT[n][1]; n++;
+      if (v === null) { n = 0; t0 = win.performance.now(); break; }
+      if (v < 0) { if (hud) hudHide(hud); else { const e = host.querySelector("#x3b-hudm"); if (e) e.classList.remove("on"); } } else if (hud) hudPut(hud, "vol", v); else mHud(d, "vol", v, st, host);
+    }
+  }), 60);
+  return () => { dead = true; win.clearInterval(iv); if (hud && hud.raf) win.cancelAnimationFrame(hud.raf); host.textContent = ""; };
+}
+function AnimModal({ closeModal }) {
+  const st = useSettings(), D = window.DFL, F = D.Focusable, style = animStyle(st);
+  const [foc, setFoc] = R.useState({ kind: "vol", id: animOf("vol", st) }), [k, setK] = R.useState(.5);
+  const stage = R.useRef(null), tela = R.useRef(null);
+  // a arte larga do jogo mais recente que tiver uma; na falta, a capa
+  const art = R.useMemo(() => safe(() => { const all = [...loadGames()].sort((x, y) => (y.last || 0) - (x.last || 0)).slice(0, 8); return all.map((g) => heroArt(g).hero).concat(all.slice(0, 1).map(artUrl)); }, []), []);
+  const cur = animList(foc.kind, st).find((o) => o[0] === foc.id) || animList(foc.kind, st)[0], bat = foc.kind === "bat";
+  R.useEffect(() => { safe(() => { const e = tela.current; if (e) setK(e.clientWidth / e.ownerDocument.defaultView.innerWidth); }); }, [bat]);
+  R.useEffect(() => { const e = stage.current; if (bat || !e) return undefined; const stop = safe(() => animPlay(e, st, cur[0]), null); return () => safe(() => stop && stop()); }, [foc.kind, cur[0], style, kbPair(st).join(), st.modernMica]);
+  const row = (kind) => ([id, name]) => {
+    const on = animOf(kind, st) === id, pick = () => { sfxOk(); setFoc({ kind, id }); setSetting(animKey(kind, st), id); };
+    return h(F, { key: kind + id, noFocusRing: true, autoFocus: kind === "vol" && on, className: "x3an-o" + (on ? " on" : ""), onFocus: () => setFoc({ kind, id }), onMouseEnter: () => setFoc({ kind, id }), onActivate: pick, onClick: pick, onOKActionDescription: L("Usar") }, h("i", null, "✓"), h("span", null, name));
+  };
+  const cell = (label, v, ch) => h("div", { key: label }, h("span", { dangerouslySetInnerHTML: { __html: batDraw(cur[0], st, v, ch) } }), label);
+  const dark = style === "modern" ? !st.modernDark : false;
+  return h(D.ModalRoot, { closeModal, onCancel: () => { sfxBack(); closeModal(); return true; } },
+    h("style", null, AN_CSS), h(D.DialogHeader, null, "Animações"),
+    h("div", { className: "x3an", style: { "--ac": style === "classic" ? CLASSIC_ACCENTS[themeKey(st, texOfBlade(skinBladeId()))] || "#7ab800" : kbPair(st)[0] } },
+      h(F, { "flow-children": "column", className: "x3an-l" }, h("div", { className: "x3an-h" }, "Volume e brilho"), animList("vol", st).map(row("vol")),
+        BAT_MODELS[style].length > 1 ? [h("div", { key: "hb", className: "x3an-h" }, "Bateria")].concat(BAT_MODELS[style].map(row("bat"))) : null,
+        h(F, { noFocusRing: true, className: "x3an-o fim", onActivate: closeModal, onClick: closeModal }, "Concluir")),
+      h("div", { className: "x3an-r" },
+        h("div", { className: "x3an-t", ref: tela }, bat ? h("div", { className: "x3an-b" + (dark ? " cl" : ""), style: { background: dark ? "linear-gradient(135deg,color-mix(in srgb,var(--ac) 22%,#eef0f7),#e6e9f2)" : "radial-gradient(90% 120% at 0% 0%,color-mix(in srgb,var(--ac) 42%,#0e1018),#0d0f16 78%)" } }, cell("Cheia", 1, false), cell("Metade", .55, false), cell("Fraca", .15, false), cell("Carregando", .45, true))
+          : [h(MImg, { key: "a", className: "art", alt: "", srcs: art }), h("div", { key: "p", className: "pal", ref: stage, style: { transform: "scale(" + k + ")" } })]),
+        h("div", { className: "x3an-d" }, h("b", null, L(cur[1])), h("div", { style: { opacity: .85 } }, L(cur[2]))))));
+}
+function openAnims() {
+  if (mAnimModal) return;
+  safe(() => { sfxMenuIn(); mAnimModal = window.DFL.showModal(h(AnimModal, { closeModal: closeAnims }), window, { strTitle: L("Animações") }); });
+}
 let hudNow = null;
 function hudLoop(h) {
   const win = h.e.ownerDocument.defaultView;
@@ -7431,7 +7876,7 @@ function hudLoop(h) {
     const dt = Math.min(0.05, h.at ? (n - h.at) / 1000 : 0.016); h.at = n;
     h.cur += (h.to - h.cur) * Math.min(1, dt * 13);
     if (Math.abs(h.cur - h.to) < 0.002) h.cur = h.to;
-    safe(() => h.draw(h, n / 1000, (n - h.born) / 1000));
+    safe(() => h.draw(h, n / 1000, (n - h.born) / 1000, dt));
     // escondido: mais um instante para terminar de sair, e o desenho para de gastar
     if (h.off && n - h.off > 450) return;
     h.raf = win.requestAnimationFrame(step);
@@ -7442,27 +7887,21 @@ function showHud(kind, value) {
   hudHideSync();
   safe(() => {
     const d = mainDoc(); if (!d || !d.body) return;
-    const st = settingsNow, mica = st.style === "mica";
-    if (st.style === "modern") { mHud(d, kind, value, st); return; }
-    const pair = mica ? kbPair(st) : [CLASSIC_ACCENTS[themeKey(st, texOfBlade(skinBladeId()))] || "#7ab800"];
-    let c = d.getElementById("x3b-hud-css");
-    if (!c) { c = d.createElement("style"); c.id = "x3b-hud-css"; d.head.appendChild(c); }
-    if (c.textContent !== HUD_CSS) c.textContent = HUD_CSS;
-    const look = st.style + pair.join(), v = Math.max(0, Math.min(1, value));
+    const st = settingsNow, model = animOf("vol", st);
+    // trocou de modelo ou de tema enquanto outro estava na tela
+    ["x3b-hudm", "x3b-hud"].forEach((id, n) => { if ((n === 0) !== (model === "feixe")) [...d.body.children].forEach((x) => { if (x.id === id) x.remove(); }); });
+    if (model === "feixe") { mHud(d, kind, value, st); return; }
+    hudCssIn(d);
+    const look = model + st.style + kbPair(st).join() + (st.style === "modern" || st.style === "mica" ? "" : themeKey(st, texOfBlade(skinBladeId()))) + (st.style === "modern" ? mMica(st) + "|" + (runningApps() || []).length : "") + !!st.perBlade + LANG;
     let h = hudNow;
     if (!h || h.look !== look || !h.e.isConnected || h.e.ownerDocument !== d) {
-      const old = d.getElementById("x3b-hud"); if (old) old.remove();
-      const e = d.createElement("div"); e.id = "x3b-hud"; e.className = mica ? "vidro" : "anel";
-      h = hudNow = { e, look, cur: v, off: 1, raf: 0, draw: mica ? hudGlass(e, pair[0], pair[1]) : hudRing(e, lfGlow(themeKey(st, texOfBlade(skinBladeId())))) };
-      d.body.appendChild(e); void e.offsetWidth;
+      if (h) safe(() => h.e.remove());
+      h = hudNow = hudMake(d, d.body, st, model); h.look = look; h.cur = Math.max(0, Math.min(1, value));
     }
-    const now = d.defaultView.performance.now();
-    if (h.off) h.born = now;
-    if (h.kind !== kind) h.cur = v;
-    h.kind = kind; h.to = v; h.mute = kind !== "bri" && v < 0.005; h.off = 0;
-    h.e.classList.add("on"); hudLoop(h);
+    h.e.style.setProperty("--q", String(d.defaultView.innerHeight / 720));
+    hudPut(h, kind, value);
     clearTimeout(hudTimer);
-    hudTimer = setTimeout(() => safe(() => { h.e.classList.remove("on"); h.off = d.defaultView.performance.now(); }), 1700);
+    hudTimer = setTimeout(() => safe(() => hudHide(h)), 1700);
   });
 }
 function startHud() {
@@ -7743,7 +8182,7 @@ function startSkin() {
 }
 function skinOff() {
   safe(() => {
-    steamDocs().forEach((d) => safe(() => { const e = d.getElementById("x3b-hud-native"); if (e) e.remove(); }));
+    steamDocs().forEach((d) => safe(() => { ["x3b-hud-native", "x3b-skin-dlg"].forEach((i) => { const e = d.getElementById(i); if (e) e.remove(); }); }));
     const doc = mainDoc();
     stopFog();
     if (doc) {
@@ -7966,7 +8405,7 @@ function QamPanel() {
       row(h(D.DropdownItem, { label: "Relógio", rgOptions: opt([["24", "24 horas"], ["12", "12 horas (AM/PM)"]]), selectedOption: st.clock12 === true ? "12" : "24", onChange: (o) => setSetting("clock12", (o && o.data !== undefined ? o.data : o) === "12") })),
       row(h(D.ToggleField, { label: "Sons do tema", description: "Efeitos sonoros ao navegar nas blades e menus", checked: st.sounds !== false, onChange: (v) => setSetting("sounds", v) })),
       row(h(D.DropdownItem, { label: "Capas da biblioteca", rgOptions: opt(COVER_OPTS.map((o) => [o[0], o[1]])), selectedOption: coverOpt(st)[0], onChange: (o) => setSetting("libCovers", String(o && o.data !== undefined ? o.data : o)) })),
-      st.style === "modern" ? row(h(D.ToggleField, { label: "Arte no topo da biblioteca", description: "A arte, o logo e os dados do jogo escolhido aparecem acima das capas", checked: st.libArt !== false, onChange: (v) => setSetting("libArt", v) })) : null,
+      row(h(D.ToggleField, { label: "Dados na biblioteca", description: "Clássico: estojo com o disco. Mica: blade de vidro. Moderno: arte no topo", checked: st.libArt !== false, onChange: (v) => setSetting("libArt", v) })),
       row(h(D.DropdownItem, { label: "Tamanho do texto", rgOptions: opt(TEXT_OPTS.map((o) => [String(o[0]), o[1]])), selectedOption: String(Number(st.textScale) || 100), onChange: (o) => setSetting("textScale", Number(o && o.data !== undefined ? o.data : o) || 100) })),
       row(h(D.ToggleField, { label: "Dashboard na tela inicial", checked: on, onChange: (v) => setEnabled(v) })),
       row(h(D.ToggleField, { label: "Aplicar estilo nas telas do Steam", description: "Biblioteca, loja e menus", checked: st.skin !== false, onChange: (v) => setSetting("skin", v) })),
@@ -7986,6 +8425,7 @@ function QamPanel() {
       modern ? null : row(h(D.DropdownItem, { label: "Cartão do perfil (Clássico)", description: "Silver (cinza-prata) ou Gold (dourado), como no 360 com e sem Xbox LIVE Gold", rgOptions: opt([["silver", "Silver"], ["gold", "Gold"]]), selectedOption: st.cardTier === "gold" ? "gold" : "silver", onChange: pick("cardTier") })),
       modern ? null : row(h(D.ToggleField, { label: "Barra Continuar jogo", description: "Barra com o CD do último jogo, em todas as blades (Clássico e Mica)", checked: st.contBar !== false, onChange: (v) => setSetting("contBar", v) })),
       row(h(D.ButtonItem, { layout: "below", description: "Em uso: " + (KB_LOOKS.find((x) => x[0] === st.kbLook) || ["", "Original / outro plugin"])[1], onClick: () => { safe(() => window.DFL.Navigation.CloseSideMenus()); setTimeout(openVisual, 250); } }, "Teclado")),
+      row(h(D.ButtonItem, { layout: "below", description: "Volume, brilho e bateria de cada tema, com prévia", onClick: () => { safe(() => window.DFL.Navigation.CloseSideMenus()); setTimeout(openAnims, 250); } }, "Animações")),
       row(h(D.ToggleField, { label: "Toque duplo abre o menu rápido", description: "Aperte o botão Steam ou o \"...\" duas vezes rápido para abrir o menu rápido original do Steam em vez do Guia", checked: st.dblQuick !== false, onChange: (v) => setSetting("dblQuick", v) })),
       row(h(D.ToggleField, { label: "Avisos durante o jogo", description: "Mostra conquista, amigos, bateria e download por cima do jogo, pelo sistema de notificações do Steam", checked: st.inGame !== false, onChange: (v) => setSetting("inGame", v) })),
       row(h(D.ToggleField, { label: "Economia de energia", description: "Parado por 12 s, com jogo aberto ou bateria fraca: as animações do fundo e os vídeos pausam e voltam ao primeiro toque", checked: st.eco !== false, onChange: (v) => setSetting("eco", v) })),
@@ -8026,7 +8466,7 @@ export default definePlugin(() => {
     content: h(QamPanel, null),
     icon: h("span", { style: { fontWeight: 700 } }, "X"),
     onDismount() {
-      safe(() => closeMyGames());
+      safe(() => closeMyGames()); safe(closeAnims);
       stopSkin();
       safe(rgbSync.stop);
       safe(() => coverUndo && coverUndo());

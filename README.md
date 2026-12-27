@@ -1,11 +1,11 @@
 # Xbox 360 Blades — Steam / Decky Loader
 
-![Version](https://img.shields.io/badge/version-2.53.0-107C10?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-2.56.1-107C10?style=for-the-badge)
 ![Platform](https://img.shields.io/badge/Decky%20Loader-SteamOS%20%7C%20Windows%20(exp.)-1b2838?style=for-the-badge)
 ![License](https://img.shields.io/badge/license-GPL--3.0-blue?style=for-the-badge)
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-Apoiar%20%2F%20Support-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/stagaaractba)
 
-[🇧🇷 Português](#-português) • [🇺🇸 English](#-english) • [📸 Imagens / Showcase](#-imagens--visual-showcase) • [📥 Download (v2.53.0)](https://github.com/StaGaara/steam-xbox360-blades/releases/latest)
+[🇧🇷 Português](#-português) • [🇺🇸 English](#-english) • [📸 Imagens / Showcase](#-imagens--visual-showcase) • [📥 Download (v2.56.1)](https://github.com/StaGaara/steam-xbox360-blades/releases/latest)
 
 ---
 
@@ -23,9 +23,10 @@ Sempre gostei do dashboard Blades e quis ter essa sensação no meu portátil. E
 
 ### Extras
 
+- **Dados na biblioteca:** no Clássico a capa vira um estojo aberto com disco girando e bandeja de dados; no Mica aparece uma blade de vidro à direita com arte, logo e dados; no Moderno a arte fica no topo (pode ser desligado no Guia ou no Decky)
+- **Animações (com prévia ao vivo):** escolha os estilos de volume e bateria de cada tema em *Guia › Ajustes › Temas › Animações* (Anel de luz, Blade de volume, Bandeja de disco, Luz no vidro, Cinco blades, Contorno aceso, Feixe no topo, Aba acesa, Blade neon, Equalizador de blades, Card neon e estilos de bateria)
 - **Teclado em 6 materiais:** Pérola, Grafite, Cor do tema, Vidro, Neon e Chatpad (com o botão **Experimente aqui** para testar o teclado na hora)
 - **Luzes RGB (ROG Ally, Ally X e Xbox Ally):** ajuste completo em **Configurar RGB** no menu do Decky (Cor fixa, Pulsar, Piscar, Cometa, Batida, 12 degradês do Moderno, Fogo, Anel Xbox 360, Ciclo e Arco-íris) + **Sync RGB** sincronizado com o tema e a blade atual
-- **Indicador de volume e brilho por tema:** Anel de luz no Clássico, Luz no vidro no Mica e aba de blade no Moderno (também dentro dos jogos)
 - Avisos de conquista, com destaque para as raras no Mica
 - Proteção de tela, menu de energia e telas do Steam no estilo de cada tema
 - **Vídeo de abertura:** vídeo próprio ligado por padrão (`abertura.webm`), com opção de escolher qualquer `.webm` em `Downloads` ou `Vídeos` (e compatibilidade com Animation Changer)
@@ -71,9 +72,10 @@ I've always loved the Blades dashboard and wanted that feeling on my handheld. T
 
 ### Extras
 
+- **Library game showcase:** in Classic, the selected cover opens like a game case with a spinning disc and info tray; in Mica, a right-side glass blade shows artwork, logo, and details; in Modern, artwork sits at the top (toggleable in the Guide or Decky)
+- **Animations (with live preview):** pick per-theme volume and battery OSD styles under *Guide › Settings › Themes › Animations* (Ring of Light, Volume blade, Disc tray, Light on glass, Five blades, Lit outline, Top beam, Lit tab, Neon blade, Blade equalizer, Neon card, plus battery styles)
 - **Keyboard in 6 materials:** Pearl, Graphite, Theme color, Glass, Neon, and Chatpad (with a **Try it here** field to test the keyboard immediately)
 - **RGB stick lights (ROG Ally, Ally X & Xbox Ally):** full control under **Configure RGB** in the Decky menu (Solid, Pulse, Blink, Comet, Beat, 12 Modern gradients, Fire, Xbox 360 Ring, Cycle, and Rainbow) + **Sync RGB** matching your active theme, color, and blade
-- **Per-theme volume & brightness OSD:** Ring of Light in Classic, Light on glass in Mica, and blade tab in Modern (also shown in-game)
 - Achievement pop-ups, with a special one for rare achievements in Mica
 - Screensaver, power menu and Steam screens styled for each theme
 - **Boot video:** custom startup video enabled by default (`abertura.webm`), plus support for picking any `.webm` from `Downloads` or `Videos` (compatible with Animation Changer)
@@ -137,6 +139,8 @@ Decky > engrenagem > **Developer** > **Install Plugin from ZIP file** > `xbox360
 
 **Conquistas no Clássico:** as de um jogo aparecem em grade de ícones.
 
+**Dados na biblioteca:** no Clássico a capa escolhida vira um estojo aberto, o disco sai girando com a arte do jogo e uma bandeja mostra os dados. No Mica uma blade de vidro à direita mostra a arte, o logo e os dados. No Moderno a arte fica no topo. Dá para desligar no Guia ou no painel do Decky.
+
 **Barra Continuar:** na blade Jogos ela já vem selecionada (A joga) e o botão **Y** continua o último jogo. No Clássico a lista é curta: Biblioteca de jogos, Meus jogos, Conquistas e os 3 últimos jogos.
 
 **Detalhes do 360 (Clássico):** em Meus jogos a linha escolhida cresce; os totais de conquistas sobem contando; os botões X e B ficam apagados quando não fazem nada; ao carregar aparece o console com a roda de luzes.
@@ -193,7 +197,8 @@ Fazem parte dos temas e ficam sempre ligados: barra de cima escondida, informaç
 ## Outros recursos
 - Cores (inclusive blades **Preto brilhante**), texturas das blades, uma cor por blade e **vídeo de fundo** (arquivos em `Vídeos/Blades`).
 - **Economia de energia:** parado por 12 s, as animações e os vídeos pausam.
-- Amigos e conversas na barra lateral; teclado em seis materiais; indicador de volume e brilho próprio de cada tema: Anel de luz no Clássico, Luz no vidro no Mica e aba de blade no Moderno (também no jogo, no lugar do indicador do Steam); proteção de tela.
+- Amigos e conversas na barra lateral; teclado em seis materiais; indicador de volume e brilho próprio de cada tema: Anel de luz no Clássico, Luz no vidro no Mica e Feixe no topo no Moderno (também no jogo, no lugar do indicador do Steam); proteção de tela.
+- **Animações** (Guia › Ajustes › Temas › Animações, ou no painel do Decky): escolha do volume e da bateria de cada tema, com prévia ao vivo. Clássico: Anel de luz, Blade de volume, Bandeja de disco. Mica: Luz no vidro, Cinco blades, Contorno aceso; bateria em Lâminas, Cápsula ou Anel. Moderno: Feixe no topo, Aba acesa, Blade neon, Equalizador de blades, Card neon; bateria em Curva da blade, Número dentro ou Feixe de luz.
 
 ## Se algo der errado
 - Tela com visual estranho depois de atualizar: reinicie o Steam.
