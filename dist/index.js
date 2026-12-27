@@ -37,6 +37,49 @@ let api;
 try { api = internals.connect(2, NAME); } catch { api = internals.connect(1, NAME); }
 const routerHook = api.routerHook;
 
+// Em dezembro de 2026 o Steam trocou o nome de todas as classes CSS. O codigo continua escrito com os nomes antigos e esta tabela
+// (antigo: novo) os traduz; cls() troca ".antigo" por ":is(.antigo,.novo)", que vale nas duas versoes do Steam com a mesma prioridade.
+// Se uma nova atualizacao do Steam quebrar o visual de novo, basta atualizar os nomes da direita.
+const STEAM_CLS = {
+  "P_AlEAb9tP0lcq1K5lA_z": "_19TfI4I6l-k-", "NMb_F0Q2lf6akyzaZBfLt": "_1W2RNq2s5io-",
+  "_1E_SL1bTibeQ3PQRBZoS_-": "fWRX0yh9hj0-", "_3Ag1wVkrYOaZyOUNWGLf3Y": "l4IWPS38dy4-", "_2BB6uf--jFaAmdnwLOqMU7": "rh1qtZZfYpM-",
+  "eKmEXJCm_lgme24Fp_HWt": "kwxrGJQL5-4-", "_1S76C3gQf4oOTbLdTMVH0m": "TjZx2D7-FNc-", "_2QHMua1-KysYKpszTPAW_O": "B6ml0O2d8aA-",
+  "_34nl5vUoFCDYYnmHNL7axB": "ldDpFgRYF7Q-", "_1coklnw2_jdRKBFC5RMpfh": "yBEtdT3lf6U-", "_1QO7bWVxsVONFdHDAJGCtF": "n-PUfsImslU-",
+  "_3LM_ZckJp5yJYrL1OI_WqW": "_9JrFoR36S-s-", "_1aw7cA3mAZfWt8idAlVJWi": "d9idqOcUtlU-", "_2bl0iQ9xigbq4Zd1NI6NZl": "mF7P-GaWW84-",
+  "_2_vG6TwMW2XtyLlTEaODH9": "bhfWNpXbH4Q-", "DTweUDZF7UEhll6ISmNG2": "XSqi6DycNQs-", "_3LYP1SIxyoky-yW9Ug_1fq": "Atj4xeM5i3U-",
+  "_1FxmNlnGGfU52UuU63ojqM": "hb8I9nrUVgQ-", "_1YqjVUO3KYLRq_mer-HsUX": "-W7sDXmECCQ-", "_3FZukK3yuHnaZ_X3yujMNS": "GNi-OsGvbYw-",
+  "_21WhTy6kEJ0Jjogpkqw-u3": "EVlLk8shtro-", "_3VtXfHDGV1q2LCVruVnHed": "SZvaCvazDBI-", "_33vqr13-jdnjTkKKTh414f": "XmRaTX9nRio-",
+  "_1d6VIquCc410kNE7rDAje6": "bJnp2JbJE5I-", "_2mL2HfT5AkDXRi1YBnRWKa": "_2z011FprYp4-", "_1ELdDY5kb5jxjXe-FpWBo5": "KlMMMvJKCns-",
+  "_2FqpD91Xarb7f0uIOuXFOR": "zzZHPq5ySQ8-", "_3aOHbtFJ8uSR7XH0WFQ8vv": "xxrsRfi-CE0-", "_2w9TpQwxU7vcwaAbf3KGv_": "K8qCeOKfwRI-",
+  "_26RbFDzzMplRhf211ujl5A": "NbIMWHffcxM-", "_1uLVHdiiCg78BRnhqLxUID": "qoFVlqx8dbI-", "_10bq5BppQ3fcLqTNXms8yA": "WgvoAYtkUc0-",
+  "_3sUwukdeKdKRTojXu4I3ga": "P22D4NZrWWg-", "sfthxkhui6WSgvnbllI_n": "_5aJxP5wMWhs-", "_2b6L36XnXUqFHHkGE4_2mv": "IPKWJkwOuVw-",
+  "_12NNtyso3nbzJGi2XxHzcN": "RdBSsYl-aoM-", "_3YTh805w3-xgPkHE_22XcA": "bEkR8GP-ayA-", "_1-nHjRywUoX7Mpyc6JOPaQ": "SdxWUK9cfZk-",
+  "_2_0JonK7eKEvh8IoOvq0-B": "HdqP7qEXraE-", "_15MHlcA_l7Joagx8EUsOSP": "xHv1vtrjLMc-", "_1-WaO6kg_B8sblq-HefuBh": "xydAKyhUUUg-",
+  "_3k8zO80o6-nutF7riFS0BV": "gBJzLkoEqMU-", "_3rsrz7BYWjqGBhzcpn-Auo": "_85W1mzCisHc-", "_15Ymb1OOfFUP4fAvwoG7Mc": "_0frrN2kqWfA-",
+  "ZBBhezbBR4VJYysmVhF3_": "g6lu19dQygE-", "_1bq4x9pa4-9RLY-dXWUZTp": "kBw3oxuz7a0-", "_3eEbSktrstBdLk0dVpnKVI": "ClGEWqq4TSI-",
+  "_3Gp1bACHx__POxmy6Gd3kG": "PCyR5hQQwH4-", "_1R9r2OBCxAmtuUVrgBEUBw": "pkvzFzigwfA-", "_2E7G8grj_-tgxXbTXs1t2E": "dm2610l2nmE-",
+  "_1pwP4eeP1zQD7PEgmsep0W": "E6FHi-jyiIw-", "WYgDg9NyCcMIVuMyZ_NBC": "_8yMpZzQWXLQ-", "_3ydigb6zZAjJ0JCDgHwSYA": "KdVXoRuMVqo-",
+  "_2AzIX5kl9k6JnxLfR5H4kX": "ucMtLnTJ6s4-", "_1fHBRg7vFnKszK6EiOdIEY": "_1ZeidD2r-wo-", "QsZdWtHTlIK9KIKbscNTt": "_6zRTHazBDxM-",
+  "_1FnJ6dPuknQFQ2RTpKTI16": "-hiWGIFEsJs-", "_3qDWQGB0rtwM3qpXTb11Q-": "_9bDYflwE-1c-", "_2q-gZ3XJzlvSGHSF-GvSmi": "HAmKIz4fv-I-",
+  "_3lDczhulqraStjCitLYJ1K": "xOfwJtO8ewM-", "_2l416KfEtI4CL0mCUEmOBw": "shMQ9aPAAXY-", "_1IX7FPSY9Jb82KhBVBSkZa": "rzNYjeGJ-u8-",
+  "_3A_c3YHYd4YIjA8Y-olnPl": "xtBr-L5Owus-", "P_gQ8X-yCsgXeXpP68KS0": "_1ZDATBOMXwQ-", "_1JlC29Ic6L-QvL-39X_d-X": "_3hcvNUmPUSU-",
+  "_1j_gja8bHXjiS-BeSQk8hb": "WDeStG3BNfE-", "_1fEbX-PfpZ2FhkhttWcm-V": "Ii1w0bG4Pcc-", "_2HUbCbZUn27MliiC8gRxGB": "BBTroHQoCyM-",
+  "_3fiHsLeD_6rtm6bM9lHlVL": "l7OvWzL4elc-", "_2MKO5j24KqDdD-92hH5FXi": "_79OZ6noNYFA-", "_3fp5y6tdU77MdrCQZt_aS9": "FxbXgQP6ze4-",
+  "_3ctisZH6WXgLVlYQqADdfR": "MTKb4J7AMgY-", "ixiWPQKqTMxnq43WgT3vj": "kn3J3BWkqGc-", "_2pq9my4HQChCImf0dPb9Kd": "q3pFgCOI2yI-",
+  "_1_dNU-dTc7OThSdcgh65Sv": "Cxjk3z4uCds-", "_1MrDS_niy0eiKsFLXIt6Pg": "ArDTHLrK0c4-", "_3Mbhnlk1Go2j8yCdjthzc7": "qydqUDB15Ng-",
+  "_2JobstxtZVYF3078DblN2M": "k18sWxCDbgs-", "_3T1iFy2maYycwqgFuzERyf": "_7byyHZsSfW4-", "_2JJDHoMl4ArT89aNzlYM3N": "Yxmu0m3ras8-",
+  "_1BbM8Qq8OL5N8gL4PYH397": "kT2EQLNh0vw-", "_3xZ3ZujYllkNRr5UdDfNmz": "Ky5f7imkfko-", "_3x-ZK1MiNB1Uvo7Aa6qEBs": "niyvQOS3y0E-",
+  "_1gJzx0OgstpPqW34DFUKC6": "kJMfcnIo664-", "_3rjuhFM0LL6GjUamku12u6": "LT92abXnh-k-", "_23IDiI-F_FxXotrgpY71r8": "cTzdmBsj0u8-",
+  "RAI0lLN8sCtqCMI36rLiB": "phRmOfd9fks-", "_3f2IOwoVFEcJNNmmRXIMK8": "uhMC-cx3wOw-", "_3oALQTKb_fq_yVJAuTkwdb": "-voy6YS5gVI-",
+  "_4niDTAfIpKQoRx-CR_3K": "_2Dsdn0Fwg7g-", "_223Oc5oDpuWbmKuJQuEYi8": "xq-Lll3Z1M8-", "_31JnnWnVv7U4VrSuta5yWO": "s041b-98ijs-",
+  "_2XZq-_f6npaQdAgeRzKIkz": "CKeTo7GUttw-", "_3m_zjRTQBqcfzCjXLXUHcR": "gQw-04bIsx0-", "_3pS8kMrtScuY1Qf-W8tmRV": "-VCaHeSjjEY-",
+  "_1aKegVl9_lSdNAyWYZQlr9": "lMK7gi3by4c-", "_34lrt5-Fc3usZU6trA1P0-": "uTs6uvkNsJc-", "_2CK1m9x0gtA_oSAQa2FpS3": "hQnSW7-N0T8-",
+  "_1CJeU7emnRNSJ8Xk3Leavm": "-PAlFCKxOLc-", "_17M8gvakqjyaw_cLo6ntdl": "xoD0HmS4Uks-", "_2HnVd7wV6yVaTiXfrBe3gq": "b2KPbm3TAf0-",
+  "_8sPcK-HDVUh0QbFshamLa": "D0YaFv54SdQ-", "_1HhLUvHH6BZLIOyOE80TVh": "JB0I-4VGcik-", "_3QfCJiGtW4KNPMAZoVX9is": "Ylb8lLdganw-",
+  "_3XySIdQEX73Shjkn49cgpL": "bRa1DJzFJ-0-", "_2iUUMqGBsJmkgjGawC2D5V": "WcupY86KdX0-", "_2WOJ5vuet4jTXjqBCtL2Zh": "f7I4UvAEbuI-",
+  "_1_6kL0vUt78Sy-ZAp63E3e": "lzrLstz9Y6E-"
+};
+const cls = (css) => css.replace(/\.(-?[A-Za-z_][\w-]*)/g, (m, c) => (Object.prototype.hasOwnProperty.call(STEAM_CLS, c) ? ":is(." + c + ",." + STEAM_CLS[c] + ")" : m));
 const R = SP_REACT;
 // (h, traducao e idioma: mais abaixo, depois das configuracoes)
 const hRaw = R.createElement;
@@ -49,7 +92,9 @@ const FRAMES = 61;
 // ---------- utilidades ----------
 const safe = (fn, fallback) => { try { return fn(); } catch { return fallback; } };
 // jogos em execucao (a janela principal nao tem mais m_runningAppIDs: a lista certa e a do Router)
-const runningApps = () => safe(() => Array.from(window.DFL.Router.RunningApps || []).map((a) => Number(a.appid)).filter(Boolean), []);
+// no Modo Desktop o Steam as vezes mantem na lista um jogo ja fechado, ate a proxima troca de janela: 11 = parado, pronto para jogar
+const steamApart = () => safe(() => window.DFL.Router.WindowStore.GamepadUIMainWindowInstance.BUseSeparateOverlayWindows(), false) === true;
+const runningApps = () => safe(() => { const l = Array.from(window.DFL.Router.RunningApps || []); return (l.length && steamApart() ? l.filter((a) => a.display_status !== 11) : l).map((a) => Number(a.appid)).filter(Boolean); }, []);
 function mainDoc() { return safe(() => window.DFL.findSP()?.document ?? null, null); }
 // tema Carbono: as blades usam as texturas escuras (-carbon); fundo carbon vem de "background-carbon"
 // as blades acompanham a cor do tema (verde/laranja/azul/roxo/carbono) com texturas geradas; "Blades coloridas" desligado volta ao prata original (carbono sempre escuro)
@@ -60,11 +105,11 @@ const tex = (n) => {
   if (/^blades-/.test(n)) {
     const sfx = bladeSuffix(), pat = (settingsNow && settingsNow.bladePattern) || "none";
     if (pat !== "none") { const c = bladeCache.get(sfx + "|" + pat + "|" + n); if (c) return c; }
-    return ASSET + n + sfx + ".png";
+    return ASSET + n + sfx + ".webp";
   }
-  return ASSET + n + ".png";
+  return ASSET + n + ".webp";
 };
-const frameUrl = (i) => ASSET + "bkgd_frames_background-" + String(i + 1).padStart(2, "0") + ".png";
+const frameUrl = (i) => ASSET + "bkgd_frames_background-" + String(i + 1).padStart(2, "0") + ".webp";
 
 // ---------- estado: dashboard ligado/desligado ----------
 const listeners = new Set();
@@ -118,9 +163,11 @@ settingsNow = { ...settingsNow, modernTopBar: true, gameInfo: true, batteryNotic
 // `settingsRaw` e o que fica guardado; `settingsNow` e o que vale agora. Com uma cor em degrade do Mica ativa, fundo, blades e "uma cor por blade"
 // sao trocados so em memoria: o que foi escolhido para o Classico continua guardado e volta sozinho
 const MICA_BASE = { nebula: "violet", cyber: "magenta" };
-const kbLookOf = (r) => r.kbLook || (r.kbTheme === false ? "steam" : "neon");
+// os nove modelos antigos viraram seis materiais: a escolha guardada passa para o mais parecido
+const KB_OLD = { mecclaro: "perola", retro: "perola", mecescuro: "grafite", arcade: "grafite", meccor: "tema", theme: "vidro", synth: "neon" };
+const kbLookOf = (r) => KB_OLD[r.kbLook] || r.kbLook || (r.kbTheme === false ? "steam" : "tema");
 const effSettings = (r) => {
-  const k = kbLookOf(r), e = { ...r, kbLook: k, kbTheme: k !== "steam", kbStyle: k === "chatpad" ? "chatpad" : "xbox", cfgLook: "video" };
+  const k = kbLookOf(r), e = { ...r, kbLook: k, kbTheme: k !== "steam", cfgLook: "video" };
   return e.style === "mica" && MICA_BASE[e.micaColor] ? { ...e, perBlade: false, bladeColor: "auto", themeColor: MICA_BASE[e.micaColor] } : e;
 };
 let settingsRaw = settingsNow;
@@ -128,7 +175,7 @@ settingsNow = effSettings(settingsRaw);
 // ---------- idioma: o plugin segue o idioma do Steam (portugues do Brasil ou ingles) ou o que for escolhido nos ajustes ----------
 let LANG = "pt";
 const L_CACHE = new Map();
-const EN = {"Abas":"Tabs","A biblioteca completa do Steam":"Your complete Steam library","A para abrir a biblioteca":"Press A to open the library","Abre o Guia no lugar dos menus laterais (o menu rápido e o Decky continuam no Guia)":"Opens the Guide instead of the side menus (Quick Access and Decky stay in the Guide)","Abrir a biblioteca nativa do Steam":"Open Steam's native library","Abrir a página do jogo":"Open the game page","Abrir a web":"Open the web","Abrir o Decky":"Open Decky","Ainda não jogado":"Not played yet","Ajustes":"Settings","Ajustes do plugin":"Plugin settings","Algodão-doce":"Cotton candy","Amarelo neon":"Neon yellow","Amigo":"Friend","Amigo online no Steam":"Friend online on Steam","Amigos":"Friends","Amigos online":"Friends online","Animação de conquista":"Achievement animation","Animação de conquista (360)":"Achievement animation (classic)","Animações de entrada":"Entrance animations","Aparece no dashboard depois de um tempo parado, sem jogo aberto":"Appears on the dashboard after a while idle, with no game running","Aperte o botão Steam ou o \\\"...\\\" duas vezes rápido para abrir o menu rápido original do Steam em vez do Guia":"Press the Steam or \\\"...\\\" button twice quickly to open Steam's original Quick Access menu instead of the Guide","Aperte qualquer botão":"Press any button","Aplicar":"Apply","Aplicar estilo nas telas do Steam":"Apply the style to Steam screens","Apps":"Apps","Armazenamento":"Storage","Arquivos da pasta Vídeos/Blades":"Files from the Videos/Blades folder","Arte do jogo selecionado":"Selected game artwork","Atalhos":"Shortcuts","Ativar dashboard":"Turn dashboard on","Atualização concluída":"Update complete","Audio":"Audio","Aurora":"Aurora","Automático (blades, menus sem blades)":"Automatic (blades, menus without blades)","Aviso especial (estouro de cristais, estrela e névoa de luz) para conquistas que menos de 10% dos jogadores têm; só no tema Mica":"Special notice (crystal burst, star and light mist) for achievements that fewer than 10% of players have; Mica theme only","Avisos durante o jogo":"Notices during games","Avisos e alertas":"Notices and alerts","Azul":"Blue","Azul elétrico":"Electric blue","Backspace":"Backspace","Baixando ":"Downloading ","Barra Continuar jogo":"Continue game bar","Barra com o CD do último jogo, em todas as blades (Clássico e Mica)":"Bar with the last game's disc on every blade (Classic and Mica)","Bateria":"Battery","Bateria e energia":"Battery and power","Bateria fraca":"Low battery","Bem-vindo de volta":"Welcome back","Biblioteca":"Library","Biblioteca Steam":"Steam Library","Biblioteca de jogos":"Game library","Biblioteca, loja e menus":"Library, store and menus","Blades azul-noite no lugar das brancas":"Midnight-blue blades instead of the white ones","Blades coloridas":"Colored blades","Blades e blocos de vidro, arte do jogo atrás das telas e brilho na cor de destaque":"Blades and glass panels, game art behind the screens and a glow in the accent color","Blades e itens deslizam ao abrir o dashboard":"Blades and items slide in when the dashboard opens","Blades nas bordas (menus sem blades)":"Blades on the edges (menus without blades)","Bloqueada":"Locked","Bloqueadas primeiro":"Locked first","Branco gelo":"Ice white","Brasa":"Ember","Brilho":"Brightness","Brilhos de vidro":"Glass sparkles","Buscando ofertas e lançamentos":"Looking for deals and releases","Buscar":"Search","Cada blade passa a usar a sua própria cor. A cor do tema fica guardada.":"Each blade now uses its own color. The theme color is kept.","Cada seção com a sua cor (Marketplace laranja, Comunidade dourado, Jogos verde, Mídia azul, Sistema roxo). Desligada, o tema inteiro usa uma cor só.":"Each section with its own color (Marketplace orange, Community gold, Games green, Media blue, System purple). When off, the whole theme uses a single color.","CapsLock":"CapsLock","Capturas":"Captures","Capturas de tela":"Screenshots","Carbono":"Carbon","Card grande com a arte e o logo do jogo selecionado, ao lado do cartão do perfil (só no tema Mica, blade Jogos)":"Large card with the selected game's art and logo, next to the profile card (Mica theme only, Games blade)","Carmesim":"Crimson","Carregando":"Loading","Carregando a loja…":"Loading the store…","Carregando conquistas…":"Loading achievements…","Cartão do perfil (Clássico)":"Profile card (Classic)","Chatpad":"Chatpad","Ciano neon":"Neon cyan","Clássico (Xbox 360)":"Classic","Coleções":"Collections","Coloque arquivos .mp4 ou .webm na pasta Vídeos/Blades":"Put .mp4 or .webm files in the Videos/Blades folder","Coloque vídeos em Vídeos/Blades":"Put videos in Videos/Blades","Comunidade":"Community","Comunidade Steam":"Steam Community","Concluir":"Done","Conectado":"Connected","Configurações":"Settings","Configurações do Steam":"Steam settings","Conquista":"Achievement","Conquista desbloqueada":"Achievement unlocked","Conquista rara (Mica)":"Rare achievement (Mica)","Conquista rara desbloqueada":"Rare achievement unlocked","Conquista secreta":"Secret achievement","Conquistas":"Achievements","Conquistas ":"Achievements ","Conquistas do jogo":"Game achievements","Conquistas por data":"Achievements by date","Conquistas por nome":"Achievements by name","Conta e amigos":"Account and friends","Continuar":"Continue","Continuar jogando":"Keep playing","Continuar: ":"Continue: ","Continue jogando para desbloquear.":"Keep playing to unlock.","Controle parental e compartilhamento":"Parental controls and sharing","Conversas":"Chats","Convites":"Invites","Convites de jogo":"Game invites","Cor":"Color","Cor das blades":"Blade color","Cor diferente em cada blade":"A different color on each blade","Cor do fundo":"Background color","Cor do fundo e dos menus":"Background and menu color","Cor do tema":"Theme color","Cor fixa":"Fixed color","Cor personalizada":"Custom color","Cores do jogo":"Game colors","Cores do jogo selecionado":"Selected game's colors","Cores do teclado Neon":"Neon keyboard colors","Cores lisas":"Solid colors","Crepúsculo":"Twilight","Criar cor personalizada…":"Create custom color…","Cromo":"Chrome","Cyberpunk":"Cyberpunk","Dashboard":"Dashboard","Dashboard na tela inicial":"Dashboard on the home screen","Decky":"Decky","Degradê (duas cores)":"Gradient (two colors)","Degradês":"Gradients","Demos":"Demos","Desativar dashboard":"Turn dashboard off","Desbloqueada ":"Unlocked ","Desejos":"Wishlist","Desempenho":"Performance","Desenvolvedora":"Developer","Desliga este dashboard":"Turns this dashboard off","Desligada":"Off","Desligado":"Off","Desligar":"Power off","Destaque":"Highlight","Destaque do jogo (Mica)":"Game highlight (Mica)","Destaques, categorias e uma fileira que rola. Desligado, volta a grade da biblioteca":"Highlights, categories and a scrolling row. When off, the library grid returns","Detalhes":"Details","Detalhes além da cor, sobre o formato das blades (funciona no Clássico e no Mica)":"Details beyond color, about the shape of the blades (works in Classic and Mica)","Detalhes da conquista":"Achievement details","Detalhes do jogo":"Game details","Discos e espaço livre":"Drives and free space","Do tema":"From the theme","Dourado":"Gold","Download concluído":"Download complete","Downloads":"Downloads","Downloads e atualizações":"Downloads and updates","Duelo":"Duel","Economia de energia":"Power saving","Em breve":"Coming soon","Em destaque":"Featured","Em execução: ":"Running: ","Em uso: ":"In use: ","Energia":"Power","Enter":"Enter","Escolha o visual do teclado, com fotos":"Choose the keyboard look, with photos","Esconder a barra de cima":"Hide the top bar","Esmeralda":"Emerald","Estado":"Status","Estilo":"Style","Estilo Mica (vidro)":"Mica style (glass)","Estilo Moderno (novo)":"Modern style (new)","Estilo Clássico":"Classic style","Exibição":"Display","Experimente antes de comprar":"Try before you buy","Faixas de vidro e fundo da seção":"Glass bands and the section background","Faltam ":"Left: ","Família":"Family","Favoritos":"Favorites","Fibra de carbono":"Carbon fiber","Fixar plugins aqui":"Pin plugins here","Fliperama":"Arcade","Floresta":"Forest","Frase do perfil":"Profile motto","Free to Play na loja":"Free to Play in the store","Fundo animado":"Animated background","Fundo reage ao jogo":"Background reacts to the game","Galáxia":"Galaxy","Gelo":"Ice","Geral":"General","Gold":"Gold","Grade":"Grid","Grande":"Large","Grupos, guias e oficina":"Groups, guides and workshop","Grátis":"Free","Guia":"Guide","Guia central nos botões Steam e ...":"Central Guide on the Steam and ... buttons","Horas":"Hours","Igual ao fundo":"Same as background","Imagens dos seus jogos":"Pictures from your games","Indicador de volume":"Volume indicator","Indicador de volume do tema":"Theme volume indicator","Instalado":"Installed","Instalados":"Installed","Instalar":"Install","Intensidade":"Intensity","Início":"Home","Início do Steam":"Steam home","Itens e brindes com pontos Steam":"Items and freebies with Steam points","Jogado ":"Played ","Jogado hoje":"Played today","Jogado ontem":"Played yesterday","Jogado há ":"Played ","Jogador":"Player","Jogadores que têm":"Players who have it","Jogados recentemente":"Recently played","Jogando ":"Playing ","Jogar":"Play","Jogo":"Game","Jogos":"Games","Jogos gratuitos":"Free games","Jogos por nome":"Games by name","Jogos por progresso":"Games by progress","Jogos por último acesso":"Games by last played","Jogos que você quer":"Games you want","Jogável":"Playable","LB RB":"LB RB","Lançamento":"Release","Lançamentos recentes na loja":"Recent releases in the store","Lançamentos, ofertas e demos":"Releases, deals and demos","Laranja":"Orange","Laranja neon":"Neon orange","Lava":"Lava","Lendário":"Legendary","Ligada":"On","Ligado":"On","Lilás":"Lilac","Lista de amigos":"Friends list","Lista de desejos":"Wishlist","Listras":"Stripes","Loja":"Store","Loja Steam":"Steam Store","Loja de pontos":"Points Shop","Loja indisponível":"Store unavailable","Magenta":"Magenta","Magma":"Magma","Mais opções":"More options","Mais vendidos":"Top sellers","Marketplace":"Marketplace","Matiz":"Hue","Mecânico claro":"Mechanical light","Mecânico colorido":"Mechanical colorful","Mecânico escuro":"Mechanical dark","Mensagens dos amigos":"Friends' messages","Menta":"Mint","Menu do Steam":"Steam menu","Menu rápido e plugins (Decky)":"Quick Access and plugins (Decky)","Metal escovado":"Brushed metal","Meu perfil":"My profile","Meus jogos":"My games","Mica (vidro)":"Mica (glass)","Moderno (novo)":"Modern (new)","Moderno: Jogos em vitrine":"Modern: Games showcase","Moderno: cor do tema":"Modern: theme color","Moderno: efeito Mica":"Modern: Mica effect","Moderno: escolher cor":"Modern: choose color","Moderno: modo escuro":"Modern: dark mode","Modo claro":"Light mode","Modo escuro":"Dark mode","Mods e conteúdo da comunidade":"Mods and community content","Moldura do avatar":"Avatar frame","Moldura nas telas do Steam":"Frame on Steam screens","Mostra conquista, amigos, bateria e download por cima do jogo, pelo sistema de notificações do Steam":"Shows achievements, friends, battery and downloads over the game, through Steam's notification system","Mudar ordem":"Change order","Mudar para o modo claro":"Switch to light mode","Mudar para o modo escuro":"Switch to dark mode","Mythic":"Mythic","Mídia":"Media","Músicas dos seus jogos":"Music from your games","Nada em ":"Nothing in ","Navegador":"Browser","Nebula":"Nebula","Nenhum":"None","Nenhum amigo online agora":"No friends online right now","Nenhum download ativo":"No active downloads","Nenhum jogo aqui":"No games here","Nenhum jogo com conquistas encontrado":"No games with achievements found","Nenhum jogo em execução":"No game running","Nenhuma":"None","Nenhuma conquista encontrada":"No achievements found","Neon":"Neon","None":"None","Normal (do Steam)":"Normal (Steam's own)","Notificações":"Notifications","Novidades":"New releases","Nunca jogado":"Never played","Não foi possível ler as conquistas":"Couldn't read the achievements","Não foi possível ler as conquistas deste jogo":"Couldn't read this game's achievements","Não suportado":"Not supported","Névoa (clássico)":"Mist (classic)","O que voce quer fazer?":"What would you like to do?","O que você quer fazer?":"What would you like to do?","Oceano":"Ocean","Ofertas":"Deals","Offline":"Offline","Oficina":"Workshop","Online":"Online","Open Tray":"Open Tray","Opções de ":"Options for ","Opções do jogo":"Game options","Orbe brilhante":"Shiny orb","Ordem":"Order","Original / outro plugin":"Original / other plugin","Os detalhes aparecem quando ela for desbloqueada.":"The details appear once it is unlocked.","Os jogos mais comprados agora":"The best-selling games right now","Ouro":"Gold","Padrão do estilo":"Style default","Parado por 12 s, com jogo aberto ou bateria fraca: as animações do fundo e os vídeos pausam e voltam ao primeiro toque":"After 12 s idle, with a game running or low battery: background animations and videos pause and resume at the first touch","Perfil":"Profile","Perfurado":"Perforated","Personalizada":"Custom","Plasma":"Plasma","Plugins":"Plugins","Pode ser diferente do fundo":"Can differ from the background","Pontuação":"Score","Por blade":"Per blade","Porcentagem e economia":"Percentage and savings","Prata":"Silver","Prata (original)":"Silver (original)","Preto brilhante":"Glossy black","Primeira cor":"First color","Procurar na biblioteca":"Search the library","Progresso de conquistas":"Achievement progress","Progresso de conquistas dos seus jogos":"Achievement progress across your games","Promoções da Steam":"Steam sales","Propriedades":"Properties","Protetor de tela":"Screen saver","Proteção de tela":"Screen saver","Próximos lançamentos":"Upcoming releases","Página do jogo":"Game page","Pôr do sol":"Sunset","Quadrada":"Square","Rara":"Rare","Reator":"Reactor","Recentes":"Recent","Rede":"Network","Rede e Wi-Fi":"Network and Wi-Fi","Redonda":"Round","Reiniciar":"Restart","Restam ":"Left: ","Retrô":"Retro","Rosa choque":"Hot pink","Roxo":"Purple","Segunda cor":"Second color","Selecionar":"Select","Sem conexão com a Steam. A para abrir a loja.":"No connection to Steam. Press A to open the store.","Sem fundo":"No background","Sem vídeo (usar a cor)":"No video (use the color)","Sempre só o fundo":"Always only the background","Seu perfil da Steam":"Your Steam profile","Seus jogos":"Your games","Shift":"Shift","Silver":"Silver","Silver (cinza-prata) ou Gold (dourado)":"Silver (gray) or Gold","Sistema":"System","Steam":"Steam","Steam Deck":"Steam Deck","Suas coleções":"Your collections","Suspender":"Suspend","Suspender, reiniciar ou desligar":"Suspend, restart or shut down","Synthwave":"Synthwave","Só no centro":"Center only","Tab":"Tab","Tamanho":"Size","Tamanho do teclado":"Keyboard size","Teclado":"Keyboard","Teclado do tema":"Theme keyboard","Tela e resolução":"Display and resolution","Tela e som":"Display and sound","Tela toda":"Full screen","Tela toda (passa por trás das blades) ou só no miolo entre as blades":"Full screen (behind the blades) or only the middle between the blades","Telas do Steam":"Steam screens","Temas":"Themes","Temas e opções":"Themes and options","Tempo de jogo":"Play time","Textura das blades":"Blade texture","Todas as ":"All ","Todos":"All","Todos os amigos":"All friends","Toque duplo abre o menu rápido":"Double tap opens Quick Access","Transmissões":"Broadcasts","Transmissões ao vivo da comunidade":"Live community broadcasts","Trilha sonora":"Soundtrack","Trilhas sonoras":"Soundtracks","Trocar as cores":"Swap the colors","Turquesa":"Turquoise","Uma cor por blade":"One color per blade","Uma cor só para tudo: vale a cor escolhida em Cor do fundo.":"One color for everything: the one chosen in Background color applies.","Vale para o fundo, o Guia, os menus e as telas do Steam":"Applies to the background, the Guide, the menus and Steam screens","Veja em Downloads":"See it in Downloads","Ver conquistas":"View achievements","Ver na loja":"View in store","Verde":"Green","Verde vivo":"Vivid green","Verde neon":"Neon green","Verificado":"Verified","Vermelho vivo":"Vivid red","Vidro":"Glass","Violeta":"Violet","Violeta elétrico":"Electric violet","Voltar":"Back","Voltar ao jogo / Config. de controle / ... / Sair do jogo":"Back to game / Controller settings / ... / Exit game","Voltar às cores prontas":"Back to the ready-made colors","Volume":"Volume","Volume e dispositivos de som":"Volume and sound devices","Vídeo (pasta Vídeos/Blades)":"Video (Videos/Blades folder)","Vídeo de fundo":"Background video","Vídeo: onde aparece":"Video: where it appears","Welcome back":"Welcome back","Wi-Fi e conexão":"Wi-Fi and connection","Ártico":"Arctic","Áudio":"Audio","Ônix":"Onyx","Última vez":"Last played","“Uma cor por blade” está ligada. Escolher uma cor aqui vai desligá-la.":"“One color per blade” is on. Choosing a color here will turn it off.","“Uma cor por blade” está ligada: cada blade usa a sua cor e a cor do tema não vale. Desligue a opção acima para escolher o fundo e as blades.":"“One color per blade” is on: each blade uses its own color and the theme color doesn't apply. Turn the option above off to choose the background and the blades.","“Uma cor por blade” foi desligada para aplicar a cor escolhida.":"“One color per blade” was turned off to apply the chosen color.","★ 100% COMPLETO":"★ 100% COMPLETE","✓ Desbloqueada em ":"✓ Unlocked on ","100% completo":"100% complete","ainda não jogado":"not played yet","arte do jogo":"game art","rara":"rare","têm":"have it","10 minutos":"10 minutes","2 minutos":"2 minutes","20 minutos":"20 minutes","5 minutos":"5 minutes","Xbox Guide":"Guide","Blades Reimagined":"Blades Reimagined","Indicador de volume Xbox":"Volume indicator","Teclado estilo Xbox":"Keyboard in the theme style","Verde Xbox":"Vivid green","Language":"Language"};
+const EN = {"Você jogou":"You played","menos de 1 min":"less than 1 min","Conquista rara":"Rare achievement","Moderno: uma cor por blade":"Modern: one color per blade","Loja laranja, Jogos verde, Apps azul e Ajustes roxo":"Store orange, Games green, Apps blue and Settings purple","Detalhes além da cor, sobre o formato das blades":"Details beyond color, on top of the blade shape","Aviso especial (estouro de cristais, estrela e névoa de luz) para conquistas que menos de 10% dos jogadores têm; no Mica e no Moderno":"Special notice (crystal burst, star and light mist) for achievements fewer than 10% of players have; in Mica and Modern","Abas":"Tabs","A biblioteca completa do Steam":"Your complete Steam library","A para abrir a biblioteca":"Press A to open the library","Abre o Guia no lugar dos menus laterais (o menu rápido e o Decky continuam no Guia)":"Opens the Guide instead of the side menus (Quick Access and Decky stay in the Guide)","Abrir a biblioteca nativa do Steam":"Open Steam's native library","Abrir a página do jogo":"Open the game page","Abrir a web":"Open the web","Abrir o Decky":"Open Decky","Ainda não jogado":"Not played yet","Ajustes":"Settings","Ajustes do plugin":"Plugin settings","Algodão-doce":"Cotton candy","Amarelo neon":"Neon yellow","Amigo":"Friend","Amigo online no Steam":"Friend online on Steam","Amigos":"Friends","Amigos online":"Friends online","Animação de conquista":"Achievement animation","Animação de conquista (360)":"Achievement animation (classic)","Animações de entrada":"Entrance animations","Aparece no dashboard depois de um tempo parado, sem jogo aberto":"Appears on the dashboard after a while idle, with no game running","Aperte o botão Steam ou o \\\"...\\\" duas vezes rápido para abrir o menu rápido original do Steam em vez do Guia":"Press the Steam or \\\"...\\\" button twice quickly to open Steam's original Quick Access menu instead of the Guide","Aperte qualquer botão":"Press any button","Aplicar":"Apply","Aplicar estilo nas telas do Steam":"Apply the style to Steam screens","Apps":"Apps","Armazenamento":"Storage","Arquivos da pasta Vídeos/Blades":"Files from the Videos/Blades folder","Arte do jogo selecionado":"Selected game artwork","Atalhos":"Shortcuts","Ativar dashboard":"Turn dashboard on","Atualização concluída":"Update complete","Audio":"Audio","Aurora":"Aurora","Automático (blades, menus sem blades)":"Automatic (blades, menus without blades)","Aviso especial (estouro de cristais, estrela e névoa de luz) para conquistas que menos de 10% dos jogadores têm; só no tema Mica":"Special notice (crystal burst, star and light mist) for achievements that fewer than 10% of players have; Mica theme only","Avisos durante o jogo":"Notices during games","Avisos e alertas":"Notices and alerts","Azul":"Blue","Azul elétrico":"Electric blue","Backspace":"Backspace","Baixando ":"Downloading ","Barra Continuar jogo":"Continue game bar","Barra com o CD do último jogo, em todas as blades (Clássico e Mica)":"Bar with the last game's disc on every blade (Classic and Mica)","Bateria":"Battery","Bateria e energia":"Battery and power","Bateria fraca":"Low battery","Bem-vindo de volta":"Welcome back","Biblioteca":"Library","Biblioteca Steam":"Steam Library","Biblioteca de jogos":"Game library","Biblioteca, loja e menus":"Library, store and menus","Blades azul-noite no lugar das brancas":"Midnight-blue blades instead of the white ones","Blades coloridas":"Colored blades","Blades e blocos de vidro, arte do jogo atrás das telas e brilho na cor de destaque":"Blades and glass panels, game art behind the screens and a glow in the accent color","Blades e itens deslizam ao abrir o dashboard":"Blades and items slide in when the dashboard opens","Blades nas bordas (menus sem blades)":"Blades on the edges (menus without blades)","Bloqueada":"Locked","Bloqueadas primeiro":"Locked first","Branco gelo":"Ice white","Brasa":"Ember","Brilho":"Brightness","Brilhos de vidro":"Glass sparkles","Buscando ofertas e lançamentos":"Looking for deals and releases","Buscar":"Search","Cada blade passa a usar a sua própria cor. A cor do tema fica guardada.":"Each blade now uses its own color. The theme color is kept.","Cada seção com a sua cor (Marketplace laranja, Comunidade dourado, Jogos verde, Mídia azul, Sistema roxo). Desligada, o tema inteiro usa uma cor só.":"Each section with its own color (Marketplace orange, Community gold, Games green, Media blue, System purple). When off, the whole theme uses a single color.","CapsLock":"CapsLock","Capturas":"Captures","Capturas de tela":"Screenshots","Carbono":"Carbon","Card grande com a arte e o logo do jogo selecionado, ao lado do cartão do perfil (só no tema Mica, blade Jogos)":"Large card with the selected game's art and logo, next to the profile card (Mica theme only, Games blade)","Carmesim":"Crimson","Carregando":"Loading","Carregando a loja…":"Loading the store…","Carregando conquistas…":"Loading achievements…","Cartão do perfil (Clássico)":"Profile card (Classic)","Chatpad":"Chatpad","Ciano neon":"Neon cyan","Clássico (Xbox 360)":"Classic","Coleções":"Collections","Coloque arquivos .mp4 ou .webm na pasta Vídeos/Blades":"Put .mp4 or .webm files in the Videos/Blades folder","Coloque vídeos em Vídeos/Blades":"Put videos in Videos/Blades","Comunidade":"Community","Comunidade Steam":"Steam Community","Concluir":"Done","Conectado":"Connected","Configurações":"Settings","Configurações do Steam":"Steam settings","Conquista":"Achievement","Conquista desbloqueada":"Achievement unlocked","Conquista rara (Mica)":"Rare achievement (Mica)","Conquista rara desbloqueada":"Rare achievement unlocked","Conquista secreta":"Secret achievement","Conquistas":"Achievements","Conquistas ":"Achievements ","Conquistas do jogo":"Game achievements","Conquistas por data":"Achievements by date","Conquistas por nome":"Achievements by name","Conta e amigos":"Account and friends","Continuar":"Continue","Continuar jogando":"Keep playing","Continuar: ":"Continue: ","Continue jogando para desbloquear.":"Keep playing to unlock.","Controle parental e compartilhamento":"Parental controls and sharing","Conversas":"Chats","Convites":"Invites","Convites de jogo":"Game invites","Cor":"Color","Cor das blades":"Blade color","Cor diferente em cada blade":"A different color on each blade","Cor do fundo":"Background color","Cor do fundo e dos menus":"Background and menu color","Cor do tema":"Theme color","Cor fixa":"Fixed color","Cor personalizada":"Custom color","Cores do jogo":"Game colors","Cores do jogo selecionado":"Selected game's colors","Cores do teclado Neon":"Neon keyboard colors","Cores lisas":"Solid colors","Crepúsculo":"Twilight","Criar cor personalizada…":"Create custom color…","Cromo":"Chrome","Cyberpunk":"Cyberpunk","Dashboard":"Dashboard","Dashboard na tela inicial":"Dashboard on the home screen","Decky":"Decky","Degradê (duas cores)":"Gradient (two colors)","Degradês":"Gradients","Demos":"Demos","Desativar dashboard":"Turn dashboard off","Desbloqueada ":"Unlocked ","Gratuitos":"Free games","Pontos":"Points","Escolher jogo":"Pick a game","Todos os jogos":"All games","Conquista secreta":"Secret achievement","Bloqueada":"Locked","% dos jogadores":"% of players"," conquista":" achievement"," conquistas":" achievements","Nenhuma conquista ainda":"No achievements yet","Ver jogo":"View game","Página do jogo":"Game page","Jogo instalado":"Installed game","Jogo da biblioteca":"Library game","Atalho":"Shortcut","Descrição":"Description","Este jogo não tem conquistas.":"This game has no achievements.","Escolher coleção":"Pick a collection","Ver capturas":"View captures","Escolher trilha":"Pick a soundtrack","Nenhuma captura ainda":"No captures yet","Este aparelho":"This device","Sem conexão":"Offline","Espaço livre":"Free space","  ·  carregando":"  ·  charging"," de ":" of ","Ligado":"On","Cartão ou disco externo":"Card or external drive","Disco interno":"Internal drive","Usado":"Used","Itens instalados":"Installed items","Resolução":"Resolution","Saída":"Output","Carga":"Charge","Estado":"State","Carregada":"Charged","Na bateria":"On battery","Tempo restante":"Time left","Amigos online":"Friends online","1 jogo":"1 game","Desejos":"Wishlist","Desempenho":"Performance","Desenvolvedora":"Developer","Desliga este dashboard":"Turns this dashboard off","Desligada":"Off","Desligado":"Off","Desligar":"Power off","Destaque":"Highlight","Destaque do jogo (Mica)":"Game highlight (Mica)","Destaques, categorias e uma fileira que rola. Desligado, volta a grade da biblioteca":"Highlights, categories and a scrolling row. When off, the library grid returns","Detalhes":"Details","Detalhes além da cor, sobre o formato das blades (funciona no Clássico e no Mica)":"Details beyond color, about the shape of the blades (works in Classic and Mica)","Detalhes da conquista":"Achievement details","Detalhes do jogo":"Game details","Discos e espaço livre":"Drives and free space","Do tema":"From the theme","Dourado":"Gold","Download concluído":"Download complete","Downloads":"Downloads","Downloads e atualizações":"Downloads and updates","Duelo":"Duel","Economia de energia":"Power saving","Em breve":"Coming soon","Em destaque":"Featured","Em execução: ":"Running: ","Em uso: ":"In use: ","Energia":"Power","Enter":"Enter","Escolha o visual do teclado, com fotos":"Choose the keyboard look, with photos","Esconder a barra de cima":"Hide the top bar","Esmeralda":"Emerald","Estado":"Status","Estilo":"Style","Estilo Mica (vidro)":"Mica style (glass)","Estilo Moderno (novo)":"Modern style (new)","Estilo Clássico":"Classic style","Exibição":"Display","Experimente antes de comprar":"Try before you buy","Faixas de vidro e fundo da seção":"Glass bands and the section background","Faltam ":"Left: ","Família":"Family","Favoritos":"Favorites","Fibra de carbono":"Carbon fiber","Fixar plugins aqui":"Pin plugins here","Fliperama":"Arcade","Floresta":"Forest","Frase do perfil":"Profile motto","Free to Play na loja":"Free to Play in the store","Fundo animado":"Animated background","Fundo reage ao jogo":"Background reacts to the game","Galáxia":"Galaxy","Gelo":"Ice","Geral":"General","Gold":"Gold","Grade":"Grid","Grande":"Large","Grupos, guias e oficina":"Groups, guides and workshop","Grátis":"Free","Guia":"Guide","Guia central nos botões Steam e ...":"Central Guide on the Steam and ... buttons","Horas":"Hours","Igual ao fundo":"Same as background","Imagens dos seus jogos":"Pictures from your games","Indicador de volume":"Volume indicator","Indicador de volume do tema":"Theme volume indicator","Instalado":"Installed","Instalados":"Installed","Instalar":"Install","Intensidade":"Intensity","Início":"Home","Início do Steam":"Steam home","Itens e brindes com pontos Steam":"Items and freebies with Steam points","Jogado ":"Played ","Jogado hoje":"Played today","Jogado ontem":"Played yesterday","Jogado há ":"Played ","Jogador":"Player","Jogadores que têm":"Players who have it","Jogados recentemente":"Recently played","Jogando ":"Playing ","Jogar":"Play","Jogo":"Game","Jogos":"Games","Jogos gratuitos":"Free games","Jogos por nome":"Games by name","Jogos por progresso":"Games by progress","Jogos por último acesso":"Games by last played","Jogos que você quer":"Games you want","Jogável":"Playable","LB RB":"LB RB","Lançamento":"Release","Lançamentos recentes na loja":"Recent releases in the store","Lançamentos, ofertas e demos":"Releases, deals and demos","Laranja":"Orange","Laranja neon":"Neon orange","Lava":"Lava","Lendário":"Legendary","Ligada":"On","Ligado":"On","Lilás":"Lilac","Lista de amigos":"Friends list","Lista de desejos":"Wishlist","Listras":"Stripes","Loja":"Store","Loja Steam":"Steam Store","Loja de pontos":"Points Shop","Loja indisponível":"Store unavailable","Magenta":"Magenta","Magma":"Magma","Mais opções":"More options","Mais vendidos":"Top sellers","Marketplace":"Marketplace","Matiz":"Hue","Mecânico claro":"Mechanical light","Mecânico colorido":"Mechanical colorful","Mecânico escuro":"Mechanical dark","Mensagens dos amigos":"Friends' messages","Menta":"Mint","Menu do Steam":"Steam menu","Menu rápido e plugins (Decky)":"Quick Access and plugins (Decky)","Metal escovado":"Brushed metal","Meu perfil":"My profile","Meus jogos":"My games","Mica (vidro)":"Mica (glass)","Moderno (novo)":"Modern (new)","Moderno: Jogos em vitrine":"Modern: Games showcase","Moderno: cor do tema":"Modern: theme color","Moderno: efeito Mica":"Modern: Mica effect","Moderno: escolher cor":"Modern: choose color","Moderno: modo escuro":"Modern: dark mode","Modo claro":"Light mode","Modo escuro":"Dark mode","Mods e conteúdo da comunidade":"Mods and community content","Moldura do avatar":"Avatar frame","Moldura nas telas do Steam":"Frame on Steam screens","Mostra conquista, amigos, bateria e download por cima do jogo, pelo sistema de notificações do Steam":"Shows achievements, friends, battery and downloads over the game, through Steam's notification system","Mudar ordem":"Change order","Mudar para o modo claro":"Switch to light mode","Mudar para o modo escuro":"Switch to dark mode","Mythic":"Mythic","Mídia":"Media","Músicas dos seus jogos":"Music from your games","Nada em ":"Nothing in ","Navegador":"Browser","Nebula":"Nebula","Nenhum":"None","Nenhum amigo online agora":"No friends online right now","Nenhum download ativo":"No active downloads","Nenhum jogo aqui":"No games here","Nenhum jogo com conquistas encontrado":"No games with achievements found","Nenhum jogo em execução":"No game running","Nenhuma":"None","Nenhuma conquista encontrada":"No achievements found","Neon":"Neon","None":"None","Normal (do Steam)":"Normal (Steam's own)","Notificações":"Notifications","Novidades":"New releases","Nunca jogado":"Never played","Não foi possível ler as conquistas":"Couldn't read the achievements","Não foi possível ler as conquistas deste jogo":"Couldn't read this game's achievements","Não suportado":"Not supported","Névoa (clássico)":"Mist (classic)","O que voce quer fazer?":"What would you like to do?","O que você quer fazer?":"What would you like to do?","Oceano":"Ocean","Ofertas":"Deals","Offline":"Offline","Oficina":"Workshop","Online":"Online","Open Tray":"Open Tray","Opções de ":"Options for ","Opções do jogo":"Game options","Orbe brilhante":"Shiny orb","Ordem":"Order","Original / outro plugin":"Original / other plugin","Os detalhes aparecem quando ela for desbloqueada.":"The details appear once it is unlocked.","Os jogos mais comprados agora":"The best-selling games right now","Ouro":"Gold","Padrão do estilo":"Style default","Parado por 12 s, com jogo aberto ou bateria fraca: as animações do fundo e os vídeos pausam e voltam ao primeiro toque":"After 12 s idle, with a game running or low battery: background animations and videos pause and resume at the first touch","Perfil":"Profile","Perfurado":"Perforated","Personalizada":"Custom","Plasma":"Plasma","Plugins":"Plugins","Pode ser diferente do fundo":"Can differ from the background","Pontuação":"Score","Por blade":"Per blade","Porcentagem e economia":"Percentage and savings","Prata":"Silver","Prata (original)":"Silver (original)","Preto brilhante":"Glossy black","Primeira cor":"First color","Procurar na biblioteca":"Search the library","Progresso de conquistas":"Achievement progress","Progresso de conquistas dos seus jogos":"Achievement progress across your games","Promoções da Steam":"Steam sales","Propriedades":"Properties","Protetor de tela":"Screen saver","Proteção de tela":"Screen saver","Próximos lançamentos":"Upcoming releases","Página do jogo":"Game page","Pôr do sol":"Sunset","Quadrada":"Square","Rara":"Rare","Reator":"Reactor","Recentes":"Recent","Rede":"Network","Rede e Wi-Fi":"Network and Wi-Fi","Redonda":"Round","Reiniciar":"Restart","Restam ":"Left: ","Retrô":"Retro","Rosa choque":"Hot pink","Roxo":"Purple","Segunda cor":"Second color","Selecionar":"Select","Sem conexão com a Steam. A para abrir a loja.":"No connection to Steam. Press A to open the store.","Sem fundo":"No background","Sem vídeo (usar a cor)":"No video (use the color)","Sempre só o fundo":"Always only the background","Seu perfil da Steam":"Your Steam profile","Seus jogos":"Your games","Shift":"Shift","Silver":"Silver","Silver (cinza-prata) ou Gold (dourado)":"Silver (gray) or Gold","Sistema":"System","Steam":"Steam","Steam Deck":"Steam Deck","Suas coleções":"Your collections","Suspender":"Suspend","Suspender, reiniciar ou desligar":"Suspend, restart or shut down","Synthwave":"Synthwave","Só no centro":"Center only","Tab":"Tab","Tamanho":"Size","Tamanho do teclado":"Keyboard size","Capas da biblioteca":"Library covers","O novo tamanho aparece quando você abrir a Biblioteca de novo.":"The new size shows up when you open the Library again.","Pequenas (mais jogos)":"Small (more games)","Médias":"Medium","Grandes (do Steam)":"Large (Steam)","Teclado":"Keyboard","Teclado do tema":"Theme keyboard","Tela e resolução":"Display and resolution","Tela e som":"Display and sound","Tela toda":"Full screen","Tela toda (passa por trás das blades) ou só no miolo entre as blades":"Full screen (behind the blades) or only the middle between the blades","Telas do Steam":"Steam screens","Temas":"Themes","Temas e opções":"Themes and options","Tempo de jogo":"Play time","Textura das blades":"Blade texture","Todas as ":"All ","Todos":"All","Todos os amigos":"All friends","Toque duplo abre o menu rápido":"Double tap opens Quick Access","Transmissões":"Broadcasts","Transmissões ao vivo da comunidade":"Live community broadcasts","Trilha sonora":"Soundtrack","Trilhas sonoras":"Soundtracks","Trocar as cores":"Swap the colors","Turquesa":"Turquoise","Uma cor por blade":"One color per blade","Uma cor só para tudo: vale a cor escolhida em Cor do fundo.":"One color for everything: the one chosen in Background color applies.","Vale para o fundo, o Guia, os menus e as telas do Steam":"Applies to the background, the Guide, the menus and Steam screens","Veja em Downloads":"See it in Downloads","Ver conquistas":"View achievements","Ver na loja":"View in store","Verde":"Green","Verde vivo":"Vivid green","Verde neon":"Neon green","Verificado":"Verified","Vermelho vivo":"Vivid red","Vidro":"Glass","Violeta":"Violet","Violeta elétrico":"Electric violet","Voltar":"Back","Voltar ao jogo / Config. de controle / ... / Sair do jogo":"Back to game / Controller settings / ... / Exit game","Voltar às cores prontas":"Back to the ready-made colors","Volume":"Volume","Volume e dispositivos de som":"Volume and sound devices","Vídeo (pasta Vídeos/Blades)":"Video (Videos/Blades folder)","Vídeo de fundo":"Background video","Vídeo: onde aparece":"Video: where it appears","Welcome back":"Welcome back","Wi-Fi e conexão":"Wi-Fi and connection","Ártico":"Arctic","Áudio":"Audio","Ônix":"Onyx","Última vez":"Last played","“Uma cor por blade” está ligada. Escolher uma cor aqui vai desligá-la.":"“One color per blade” is on. Choosing a color here will turn it off.","“Uma cor por blade” está ligada: cada blade usa a sua cor e a cor do tema não vale. Desligue a opção acima para escolher o fundo e as blades.":"“One color per blade” is on: each blade uses its own color and the theme color doesn't apply. Turn the option above off to choose the background and the blades.","“Uma cor por blade” foi desligada para aplicar a cor escolhida.":"“One color per blade” was turned off to apply the chosen color.","★ 100% COMPLETO":"★ 100% COMPLETE","✓ Desbloqueada em ":"✓ Unlocked on ","100% completo":"100% complete","ainda não jogado":"not played yet","arte do jogo":"game art","rara":"rare","têm":"have it","10 minutos":"10 minutes","2 minutos":"2 minutes","20 minutos":"20 minutes","5 minutos":"5 minutes","Xbox Guide":"Guide","Blades Reimagined":"Blades Reimagined","Indicador de volume Xbox":"Volume indicator","Teclado estilo Xbox":"Keyboard in the theme style","Verde Xbox":"Vivid green","Language":"Language"};
 const EN_RULES = [
   [/^Jogado há (\d+) dias?$/, "Played $1 days ago"], [/^há (\d+) dias?$/, "$1 days ago"], [/^Jogando (.+)$/, "Playing $1"], [/^Em execução: (.+)$/, "Running: $1"],
   [/^Opções de (.+)$/, "Options for $1"], [/^Baixando (\d+)%$/, "Downloading $1%"], [/^Faltam (\d+)$/, "$1 left"], [/^Restam (\d+)%$/, "$1% left"],
@@ -143,20 +190,75 @@ const EN_RULES = [
 ];
 Object.assign(EN, { "Vídeo de abertura": "Startup video", "Não alterar": "Don't change", "Vídeo do Blades": "Blades video", "Vídeo ao ligar. Para usar outro, deixe um .webm em Downloads ou Vídeos": "Video at startup. To use another one, put a .webm in Downloads or Videos", "Animation Changer instalado: escolha o vídeo por ele e deixe aqui em Não alterar, pois os dois usam o mesmo arquivo": "Animation Changer is installed: pick the video there and leave this on Don't change, since both use the same file", "Sem vídeo": "No video", "Deixe um vídeo .webm em Downloads ou Vídeos e escolha aqui": "Put a .webm video in Downloads or Videos and pick it here", "Relógio": "Clock", "12 horas": "12-hour", "24 horas": "24-hour", "12 horas (AM/PM)": "12-hour (AM/PM)", "Sons do tema": "Theme sounds", "Efeitos sonoros ao navegar nas blades e menus": "Sound effects when browsing blades and menus", "Ligados": "On", "Desligados": "Off", "Tamanho do texto": "Text size", "Pequeno": "Small", "Normal": "Normal", "Grande": "Large", "Muito grande": "Extra large", "Automático (idioma do Steam)": "Automatic (Steam language)", "Português (Brasil)": "Português (Brasil)", "English": "English", "Idioma / Language": "Language / Idioma" });
 Object.assign(EN, { "está online": "is online", "está jogando": "is playing", "conquistas": "achievements", "Jogos instalados localmente": "Games installed locally", "Sem categoria": "Uncategorized", "Jogos instalados": "Installed games", "Biblioteca Steam": "Steam Library", "Meus jogos": "My games" });
+Object.assign(EN, { "Configurar RGB": "Configure RGB", "Cor, efeito e brilho dos LEDs": "LED color, effect and brightness", "Escolher Cor": "Choose Color", "Escolher Cor do LED": "Choose LED Color", "Saturação": "Saturation", "Velocidade": "Speed", "Os dois analógicos recebem a mesma cor e efeito.": "Both sticks receive the same color and effect.", "Apenas o analógico esquerdo acende.": "Only the left stick lights up.", "Apenas o analógico direito acende.": "Only the right stick lights up.", "Esquerdo": "Left", "Direito": "Right" });
 EN_RULES.unshift([/^(\d+) de (\d+)$/, "$1 of $2"], [/^(.+?)  (\d+)–(\d+) de (\d+)$/, "$1  $2–$3 of $4"], [/^(\d+) de (\d+) conquistas$/, "$1 of $2 achievements"], [/^Conquistas (\d+)%$/, "Achievements $1%"], [/^([\d.,]+) conquistas$/, "$1 achievements"], [/^Recentes  (\d+)–(\d+) de (\d+)$/, "Recent  $1–$2 of $3"], [/^Em uso: (.+)$/, "In use: $1"]);
+// ---------- espanhol: o que nao estiver aqui e igual em portugues ----------
+Object.assign(EN, { "Arte no topo da biblioteca (Moderno)": "Library top artwork (Modern)", "Arte no topo da biblioteca": "Library top artwork", "A arte, o logo e os dados do jogo escolhido aparecem acima das capas": "The selected game's artwork, logo and details appear above the covers", "Situação": "Status", "Instalado": "Installed", "Não instalado": "Not installed", "Tempo jogado": "Play time", "Última vez": "Last played", "Hoje": "Today", "Ontem": "Yesterday", "Nunca": "Never", "Há 1 mês": "1 month ago", "Há 1 ano": "1 year ago" });
+EN_RULES.unshift([/^Há (\d+) dias$/, "$1 days ago"], [/^Há (\d+) meses$/, "$1 months ago"], [/^Há (\d+) anos$/, "$1 years ago"], [/^([\d.,]+) horas$/, (m, a) => a.replace(/[.,]/g, (c) => (c === "." ? "," : ".")) + " hours"]);
+const ES = {"conecte o carregador":"conecta el cargador","Progresso":"Progreso","raras":"raros","Você jogou": "Jugaste", "Conquista rara": "Logro raro", "Moderno: uma cor por blade": "Moderno: un color por blade", "Loja laranja, Jogos verde, Apps azul e Ajustes roxo": "Tienda naranja, Juegos verde, Apps azul y Ajustes morado", "Detalhes além da cor, sobre o formato das blades": "Detalles además del color, sobre la forma de las blades", "Aviso especial (estouro de cristais, estrela e névoa de luz) para conquistas que menos de 10% dos jogadores têm; no Mica e no Moderno": "Aviso especial (estallido de cristales, estrella y niebla de luz) para logros que tiene menos del 10% de los jugadores; en Mica y en Moderno", "Abas": "Pestañas", "A biblioteca completa do Steam": "La biblioteca completa de Steam", "A para abrir a biblioteca": "A para abrir la biblioteca", "Abre o Guia no lugar dos menus laterais (o menu rápido e o Decky continuam no Guia)": "Abre la Guía en lugar de los menús laterales (el menú rápido y Decky siguen en la Guía)", "Abrir a biblioteca nativa do Steam": "Abrir la biblioteca original de Steam", "Abrir a página do jogo": "Abrir la página del juego", "Abrir a web": "Abrir la web", "Abrir o Decky": "Abrir Decky", "Ainda não jogado": "Aún sin jugar", "Ajustes do plugin": "Ajustes del plugin", "Algodão-doce": "Algodón de azúcar", "Amarelo neon": "Amarillo neón", "Amigo online no Steam": "Amigo en línea en Steam", "Amigos online": "Amigos en línea", "Animação de conquista": "Animación de logro", "Animação de conquista (360)": "Animación de logro (360)", "Animações de entrada": "Animaciones de entrada", "Aparece no dashboard depois de um tempo parado, sem jogo aberto": "Aparece en el dashboard tras un rato inactivo, sin ningún juego abierto", "Aperte o botão Steam ou o \"...\" duas vezes rápido para abrir o menu rápido original do Steam em vez do Guia": "Pulsa el botón Steam o el \"...\" dos veces rápido para abrir el menú rápido original de Steam en lugar de la Guía", "Aperte qualquer botão": "Pulsa cualquier botón", "Aplicar estilo nas telas do Steam": "Aplicar estilo en las pantallas de Steam", "Armazenamento": "Almacenamiento", "Arquivos da pasta Vídeos/Blades": "Archivos de la carpeta Videos/Blades", "Arte do jogo selecionado": "Arte del juego seleccionado", "Atalhos": "Accesos directos", "Ativar dashboard": "Activar dashboard", "Atualização concluída": "Actualización completada", "Automático (blades, menus sem blades)": "Automático (blades, menús sin blades)", "Aviso especial (estouro de cristais, estrela e névoa de luz) para conquistas que menos de 10% dos jogadores têm; só no tema Mica": "Aviso especial (estallido de cristales, estrella y niebla de luz) para logros que tiene menos del 10% de los jugadores; solo en el tema Mica", "Avisos durante o jogo": "Avisos durante el juego", "Avisos e alertas": "Avisos y alertas", "Azul elétrico": "Azul eléctrico", "Baixando ": "Descargando ", "Barra Continuar jogo": "Barra Continuar juego", "Barra com o CD do último jogo, em todas as blades (Clássico e Mica)": "Barra con el CD del último juego, en todas las blades (Clásico y Mica)", "Bateria": "Batería", "Bateria e energia": "Batería y energía", "Bateria fraca": "Batería baja", "Bem-vindo de volta": "Bienvenido de nuevo", "Biblioteca de jogos": "Biblioteca de juegos", "Biblioteca, loja e menus": "Biblioteca, tienda y menús", "Blades azul-noite no lugar das brancas": "Blades azul noche en lugar de las blancas", "Blades coloridas": "Blades de colores", "Blades e blocos de vidro, arte do jogo atrás das telas e brilho na cor de destaque": "Blades y bloques de vidrio, arte del juego detrás de las pantallas y brillo en el color de acento", "Blades e itens deslizam ao abrir o dashboard": "Las blades y los elementos se deslizan al abrir el dashboard", "Blades nas bordas (menus sem blades)": "Blades en los bordes (menús sin blades)", "Bloqueada": "Bloqueado", "Bloqueadas primeiro": "Bloqueados primero", "Branco gelo": "Blanco hielo", "Brilho": "Brillo", "Brilhos de vidro": "Brillos de vidrio", "Buscando ofertas e lançamentos": "Buscando ofertas y lanzamientos", "Cada blade passa a usar a sua própria cor. A cor do tema fica guardada.": "Cada blade pasa a usar su propio color. El color del tema queda guardado.", "Cada seção com a sua cor (Marketplace laranja, Comunidade dourado, Jogos verde, Mídia azul, Sistema roxo). Desligada, o tema inteiro usa uma cor só.": "Cada sección con su color (Marketplace naranja, Comunidad dorado, Juegos verde, Multimedia azul, Sistema morado). Desactivado, todo el tema usa un solo color.", "CapsLock": "Bloq Mayús", "Capturas de tela": "Capturas de pantalla", "Card grande com a arte e o logo do jogo selecionado, ao lado do cartão do perfil (só no tema Mica, blade Jogos)": "Tarjeta grande con el arte y el logo del juego seleccionado, junto a la tarjeta del perfil (solo en el tema Mica, blade Juegos)", "Carmesim": "Carmesí", "Carregando": "Cargando", "Carregando a loja…": "Cargando la tienda…", "Carregando conquistas…": "Cargando logros…", "Cartão do perfil (Clássico)": "Tarjeta del perfil (Clásico)", "Ciano neon": "Cian neón", "Clássico (Xbox 360)": "Clásico (Xbox 360)", "Coleções": "Colecciones", "Coloque arquivos .mp4 ou .webm na pasta Vídeos/Blades": "Pon archivos .mp4 o .webm en la carpeta Videos/Blades", "Coloque vídeos em Vídeos/Blades": "Pon vídeos en Videos/Blades", "Comunidade": "Comunidad", "Comunidade Steam": "Comunidad Steam", "Concluir": "Listo", "Configurações": "Configuración", "Configurações do Steam": "Configuración de Steam", "Conquista": "Logro", "Conquista desbloqueada": "Logro desbloqueado", "Conquista rara (Mica)": "Logro raro (Mica)", "Conquista rara desbloqueada": "Logro raro desbloqueado", "Conquista secreta": "Logro secreto", "Conquistas": "Logros", "Conquistas ": "Logros ", "Conquistas do jogo": "Logros del juego", "Conquistas por data": "Logros por fecha", "Conquistas por nome": "Logros por nombre", "Conta e amigos": "Cuenta y amigos", "Continuar jogando": "Seguir jugando", "Continue jogando para desbloquear.": "Sigue jugando para desbloquearlo.", "Controle parental e compartilhamento": "Control parental y préstamo familiar", "Conversas": "Conversaciones", "Convites": "Invitaciones", "Convites de jogo": "Invitaciones a juegos", "Cor": "Color", "Cor das blades": "Color de las blades", "Cor diferente em cada blade": "Color distinto en cada blade", "Cor do fundo": "Color del fondo", "Cor do fundo e dos menus": "Color del fondo y de los menús", "Cor do tema": "Color del tema", "Cor fixa": "Color fijo", "Cor personalizada": "Color personalizado", "Cores do jogo": "Colores del juego", "Cores do jogo selecionado": "Colores del juego seleccionado", "Cores do teclado Neon": "Colores del teclado Neón", "Cores lisas": "Colores lisos", "Criar cor personalizada…": "Crear color personalizado…", "Dashboard na tela inicial": "Dashboard en la pantalla de inicio", "Degradê (duas cores)": "Degradado (dos colores)", "Degradês": "Degradados", "Desativar dashboard": "Desactivar dashboard", "Desbloqueada ": "Desbloqueado ", "Pontos": "Puntos", "Escolher jogo": "Elegir juego", "Todos os jogos": "Todos los juegos", "% dos jogadores": "% de los jugadores", " conquista": " logro", " conquistas": " logros", "Nenhuma conquista ainda": "Aún no hay logros", "Ver jogo": "Ver juego", "Página do jogo": "Página del juego", "Jogo instalado": "Juego instalado", "Jogo da biblioteca": "Juego de la biblioteca", "Atalho": "Acceso directo", "Descrição": "Descripción", "Este jogo não tem conquistas.": "Este juego no tiene logros.", "Escolher coleção": "Elegir colección", "Escolher trilha": "Elegir banda sonora", "Nenhuma captura ainda": "Aún no hay capturas", "Este aparelho": "Este dispositivo", "Sem conexão": "Sin conexión", "Espaço livre": "Espacio libre", "  ·  carregando": "  ·  cargando", "Ligado": "Activado", "Cartão ou disco externo": "Tarjeta o disco externo", "Itens instalados": "Elementos instalados", "Resolução": "Resolución", "Saída": "Salida", "Carregada": "Cargada", "Na bateria": "Con batería", "Tempo restante": "Tiempo restante", "1 jogo": "1 juego", "Desejos": "Deseados", "Desempenho": "Rendimiento", "Desenvolvedora": "Desarrolladora", "Desliga este dashboard": "Desactiva este dashboard", "Desligada": "Desactivada", "Desligado": "Desactivado", "Desligar": "Apagar", "Destaque": "Destacado", "Destaque do jogo (Mica)": "Juego destacado (Mica)", "Destaques, categorias e uma fileira que rola. Desligado, volta a grade da biblioteca": "Destacados, categorías y una fila que se desplaza. Desactivado, vuelve la cuadrícula de la biblioteca", "Detalhes": "Detalles", "Detalhes além da cor, sobre o formato das blades (funciona no Clássico e no Mica)": "Detalles además del color, sobre la forma de las blades (funciona en Clásico y en Mica)", "Detalhes da conquista": "Detalles del logro", "Detalhes do jogo": "Detalles del juego", "Discos e espaço livre": "Discos y espacio libre", "Do tema": "Del tema", "Dourado": "Dorado", "Download concluído": "Descarga completada", "Downloads": "Descargas", "Downloads e atualizações": "Descargas y actualizaciones", "Economia de energia": "Ahorro de energía", "Em breve": "Próximamente", "Em destaque": "Destacado", "Em execução: ": "En ejecución: ", "Em uso: ": "En uso: ", "Energia": "Energía", "Escolha o visual do teclado, com fotos": "Elige el aspecto del teclado, con fotos", "Esconder a barra de cima": "Ocultar la barra superior", "Estilo Mica (vidro)": "Estilo Mica (vidrio)", "Estilo Moderno (novo)": "Estilo Moderno (nuevo)", "Estilo Clássico": "Estilo Clásico", "Exibição": "Pantalla", "Experimente antes de comprar": "Prueba antes de comprar", "Faixas de vidro e fundo da seção": "Franjas de vidrio y fondo de la sección", "Faltam ": "Faltan ", "Família": "Familia", "Fixar plugins aqui": "Fijar plugins aquí", "Fliperama": "Arcade", "Floresta": "Bosque", "Frase do perfil": "Frase del perfil", "Free to Play na loja": "Free to Play en la tienda", "Fundo animado": "Fondo animado", "Fundo reage ao jogo": "El fondo reacciona al juego", "Galáxia": "Galaxia", "Gelo": "Hielo", "Geral": "General", "Grade": "Cuadrícula", "Grupos, guias e oficina": "Grupos, guías y workshop", "Grátis": "Gratis", "Guia": "Guía", "Guia central nos botões Steam e ...": "Guía central en los botones Steam y ...", "Igual ao fundo": "Igual que el fondo", "Imagens dos seus jogos": "Imágenes de tus juegos", "Indicador de volume": "Indicador de volumen", "Indicador de volume do tema": "Indicador de volumen del tema", "Intensidade": "Intensidad", "Início": "Inicio", "Início do Steam": "Inicio de Steam", "Itens e brindes com pontos Steam": "Artículos y regalos con puntos de Steam", "Jogado ": "Jugado ", "Jogado hoje": "Jugado hoy", "Jogado ontem": "Jugado ayer", "Jogado há ": "Jugado hace ", "Jogador": "Jugador", "Jogadores que têm": "Jugadores que lo tienen", "Jogados recentemente": "Jugados recientemente", "Jogando ": "Jugando a ", "Jogar": "Jugar", "Jogo": "Juego", "Jogos": "Juegos", "Jogos gratuitos": "Juegos gratuitos", "Jogos por nome": "Juegos por nombre", "Jogos por progresso": "Juegos por progreso", "Jogos por último acesso": "Juegos por último acceso", "Jogos que você quer": "Juegos que quieres", "Jogável": "Jugable", "Lançamento": "Lanzamiento", "Lançamentos recentes na loja": "Lanzamientos recientes en la tienda", "Lançamentos, ofertas e demos": "Lanzamientos, ofertas y demos", "Laranja": "Naranja", "Laranja neon": "Naranja neón", "Lendário": "Legendario", "Ligada": "Activada", "Lilás": "Lila", "Lista de desejos": "Lista de deseados", "Listras": "Rayas", "Loja": "Tienda", "Loja Steam": "Tienda Steam", "Loja de pontos": "Tienda de puntos", "Loja indisponível": "Tienda no disponible", "Mais opções": "Más opciones", "Mais vendidos": "Más vendidos", "Mecânico claro": "Mecánico claro", "Mecânico colorido": "Mecánico de colores", "Mecânico escuro": "Mecánico oscuro", "Mensagens dos amigos": "Mensajes de los amigos", "Menu do Steam": "Menú de Steam", "Menu rápido e plugins (Decky)": "Menú rápido y plugins (Decky)", "Metal escovado": "Metal cepillado", "Meu perfil": "Mi perfil", "Meus jogos": "Mis juegos", "Mica (vidro)": "Mica (vidrio)", "Moderno (novo)": "Moderno (nuevo)", "Moderno: Jogos em vitrine": "Moderno: juegos en vitrina", "Moderno: cor do tema": "Moderno: color del tema", "Moderno: efeito Mica": "Moderno: efecto Mica", "Moderno: escolher cor": "Moderno: elegir color", "Moderno: modo escuro": "Moderno: modo oscuro", "Modo escuro": "Modo oscuro", "Mods e conteúdo da comunidade": "Mods y contenido de la comunidad", "Moldura do avatar": "Marco del avatar", "Moldura nas telas do Steam": "Marco en las pantallas de Steam", "Mostra conquista, amigos, bateria e download por cima do jogo, pelo sistema de notificações do Steam": "Muestra logros, amigos, batería y descargas por encima del juego, con el sistema de notificaciones de Steam", "Mudar ordem": "Cambiar orden", "Mudar para o modo claro": "Cambiar al modo claro", "Mudar para o modo escuro": "Cambiar al modo oscuro", "Mídia": "Multimedia", "Músicas dos seus jogos": "Música de tus juegos", "Nada em ": "Nada en ", "Nenhum": "Ninguno", "Nenhum amigo online agora": "Ningún amigo en línea ahora", "Nenhum download ativo": "Ninguna descarga activa", "Nenhum jogo aqui": "Ningún juego aquí", "Nenhum jogo com conquistas encontrado": "No se encontraron juegos con logros", "Nenhum jogo em execução": "Ningún juego en ejecución", "Nenhuma": "Ninguna", "Nenhuma conquista encontrada": "No se encontraron logros", "Neon": "Neón", "None": "Ninguno", "Normal (do Steam)": "Normal (de Steam)", "Notificações": "Notificaciones", "Novidades": "Novedades", "Nunca jogado": "Nunca jugado", "Não foi possível ler as conquistas": "No se pudieron leer los logros", "Não foi possível ler as conquistas deste jogo": "No se pudieron leer los logros de este juego", "Não suportado": "No compatible", "Névoa (clássico)": "Niebla (clásico)", "O que voce quer fazer?": "¿Qué quieres hacer?", "O que você quer fazer?": "¿Qué quieres hacer?", "Oceano": "Océano", "Offline": "Desconectado", "Oficina": "Workshop", "Online": "En línea", "Opções de ": "Opciones de ", "Opções do jogo": "Opciones del juego", "Orbe brilhante": "Orbe brillante", "Ordem": "Orden", "Original / outro plugin": "Original / otro plugin", "Os detalhes aparecem quando ela for desbloqueada.": "Los detalles aparecen cuando se desbloquee.", "Os jogos mais comprados agora": "Los juegos más comprados ahora", "Ouro": "Oro", "Padrão do estilo": "Predeterminado del estilo", "Parado por 12 s, com jogo aberto ou bateria fraca: as animações do fundo e os vídeos pausam e voltam ao primeiro toque": "Tras 12 s inactivo, con un juego abierto o batería baja: las animaciones del fondo y los vídeos se pausan y vuelven al primer toque", "Perfurado": "Perforado", "Personalizada": "Personalizado", "Pode ser diferente do fundo": "Puede ser distinto del fondo", "Pontuação": "Puntuación", "Porcentagem e economia": "Porcentaje y ahorro", "Prata": "Plata", "Prata (original)": "Plata (original)", "Preto brilhante": "Negro brillante", "Primeira cor": "Primer color", "Procurar na biblioteca": "Buscar en la biblioteca", "Progresso de conquistas": "Progreso de logros", "Progresso de conquistas dos seus jogos": "Progreso de logros de tus juegos", "Promoções da Steam": "Promociones de Steam", "Propriedades": "Propiedades", "Protetor de tela": "Protector de pantalla", "Proteção de tela": "Protector de pantalla", "Próximos lançamentos": "Próximos lanzamientos", "Pôr do sol": "Atardecer", "Quadrada": "Cuadrado", "Rara": "Raro", "Reator": "Reactor", "Recentes": "Recientes", "Rede": "Red", "Rede e Wi-Fi": "Red y Wi-Fi", "Redonda": "Redondo", "Restam ": "Queda ", "Retrô": "Retro", "Rosa choque": "Rosa intenso", "Roxo": "Morado", "Segunda cor": "Segundo color", "Selecionar": "Seleccionar", "Sem conexão com a Steam. A para abrir a loja.": "Sin conexión con Steam. A para abrir la tienda.", "Sem fundo": "Sin fondo", "Sem vídeo (usar a cor)": "Sin vídeo (usar el color)", "Sempre só o fundo": "Siempre solo el fondo", "Seu perfil da Steam": "Tu perfil de Steam", "Seus jogos": "Tus juegos", "Silver (cinza-prata) ou Gold (dourado)": "Silver (gris plata) o Gold (dorado)", "Suas coleções": "Tus colecciones", "Suspender, reiniciar ou desligar": "Suspender, reiniciar o apagar", "Só no centro": "Solo en el centro", "Tamanho": "Tamaño", "Tamanho do teclado": "Tamaño del teclado", "Capas da biblioteca": "Portadas de la biblioteca", "O novo tamanho aparece quando você abrir a Biblioteca de novo.": "El nuevo tamaño aparece cuando vuelvas a abrir la Biblioteca.", "Pequenas (mais jogos)": "Pequeñas (más juegos)", "Médias": "Medianas", "Grandes (do Steam)": "Grandes (de Steam)", "Teclado do tema": "Teclado del tema", "Tela e resolução": "Pantalla y resolución", "Tela e som": "Pantalla y sonido", "Tela toda": "Pantalla completa", "Tela toda (passa por trás das blades) ou só no miolo entre as blades": "Pantalla completa (pasa por detrás de las blades) o solo en el centro, entre las blades", "Telas do Steam": "Pantallas de Steam", "Temas e opções": "Temas y opciones", "Tempo de jogo": "Tiempo de juego", "Textura das blades": "Textura de las blades", "Todas as ": "Los ", "Todos os amigos": "Todos los amigos", "Toque duplo abre o menu rápido": "Doble toque abre el menú rápido", "Transmissões": "Transmisiones", "Transmissões ao vivo da comunidade": "Transmisiones en vivo de la comunidad", "Trilha sonora": "Banda sonora", "Trilhas sonoras": "Bandas sonoras", "Trocar as cores": "Cambiar los colores", "Uma cor por blade": "Un color por blade", "Uma cor só para tudo: vale a cor escolhida em Cor do fundo.": "Un solo color para todo: vale el color elegido en Color del fondo.", "Vale para o fundo, o Guia, os menus e as telas do Steam": "Vale para el fondo, la Guía, los menús y las pantallas de Steam", "Veja em Downloads": "Míralo en Descargas", "Ver conquistas": "Ver logros", "Ver na loja": "Ver en la tienda", "Verde neon": "Verde neón", "Vermelho vivo": "Rojo vivo", "Vidro": "Vidrio", "Violeta elétrico": "Violeta eléctrico", "Voltar": "Volver", "Voltar ao jogo / Config. de controle / ... / Sair do jogo": "Volver al juego / Config. del mando / ... / Salir del juego", "Voltar às cores prontas": "Volver a los colores predefinidos", "Volume": "Volumen", "Volume e dispositivos de som": "Volumen y dispositivos de sonido", "Vídeo (pasta Vídeos/Blades)": "Vídeo (carpeta Videos/Blades)", "Vídeo de fundo": "Vídeo de fondo", "Vídeo: onde aparece": "Vídeo: dónde aparece", "Wi-Fi e conexão": "Wi-Fi y conexión", "Áudio": "Audio", "Ônix": "Ónix", "“Uma cor por blade” está ligada. Escolher uma cor aqui vai desligá-la.": "“Un color por blade” está activado. Elegir un color aquí lo desactivará.", "“Uma cor por blade” está ligada: cada blade usa a sua cor e a cor do tema não vale. Desligue a opção acima para escolher o fundo e as blades.": "“Un color por blade” está activado: cada blade usa su color y el color del tema no se aplica. Desactiva la opción de arriba para elegir el fondo y las blades.", "“Uma cor por blade” foi desligada para aplicar a cor escolhida.": "“Un color por blade” se desactivó para aplicar el color elegido.", "✓ Desbloqueada em ": "✓ Desbloqueado el ", "ainda não jogado": "aún sin jugar", "arte do jogo": "arte del juego", "rara": "raro", "têm": "lo tienen", "Indicador de volume Xbox": "Indicador de volumen Xbox", "Vídeo de abertura": "Vídeo de inicio", "Não alterar": "No cambiar", "Vídeo do Blades": "Vídeo de Blades", "Vídeo ao ligar. Para usar outro, deixe um .webm em Downloads ou Vídeos": "Vídeo al encender. Para usar otro, deja un .webm en Downloads o Videos", "Animation Changer instalado: escolha o vídeo por ele e deixe aqui em Não alterar, pois os dois usam o mesmo arquivo": "Animation Changer instalado: elige el vídeo desde él y deja aquí No cambiar, porque los dos usan el mismo archivo", "Sem vídeo": "Sin vídeo", "Deixe um vídeo .webm em Downloads ou Vídeos e escolha aqui": "Deja un vídeo .webm en Downloads o Videos y elígelo aquí", "Relógio": "Reloj", "Sons do tema": "Sonidos del tema", "Efeitos sonoros ao navegar nas blades e menus": "Efectos de sonido al navegar por las blades y los menús", "Ligados": "Activados", "Desligados": "Desactivados", "Tamanho do texto": "Tamaño del texto", "Pequeno": "Pequeño", "Muito grande": "Muy grande", "Automático (idioma do Steam)": "Automático (idioma de Steam)", "está online": "está en línea", "está jogando": "está jugando", "conquistas": "logros", "Jogos instalados localmente": "Juegos instalados localmente", "Sem categoria": "Sin categoría", "Jogos instalados": "Juegos instalados", "Cor, efeito e brilho dos LEDs": "Color, efecto y brillo de los LED", "Escolher Cor": "Elegir color", "Escolher Cor do LED": "Elegir color del LED", "Saturação": "Saturación", "Velocidade": "Velocidad", "Os dois analógicos recebem a mesma cor e efeito.": "Los dos joysticks reciben el mismo color y efecto.", "Apenas o analógico esquerdo acende.": "Solo se enciende el joystick izquierdo.", "Apenas o analógico direito acende.": "Solo se enciende el joystick derecho.", "Esquerdo": "Izquierdo", "Direito": "Derecho", "mudo": "silencio", "Pérola": "Perla", "Grafite": "Grafito", "Experimente aqui": "Pruébalo aquí", "Luzes RGB": "Luces RGB", "Efeito": "Efecto", "Pulsar": "Pulso", "Arco-íris": "Arcoíris", "Piscar": "Parpadeo", "Batida": "Latido", "Fogo": "Fuego", "Anel Xbox 360": "Anillo Xbox 360", "Com a sua cor": "Con tu color", "Degradês do Moderno": "Degradados del Moderno", "Especiais": "Especiales", "Onde": "Dónde", "Os dois": "Los dos", "Este efeito usa as próprias cores.": "Este efecto usa sus propios colores.", "Falta permissão para acender os LEDs": "Falta permiso para encender los LED", "O plugin precisa da permissão \"root\" no Decky. As escolhas ficam salvas e valem assim que ela for ligada.": "El plugin necesita el permiso \"root\" en Decky. Lo que elijas queda guardado y se aplica en cuanto se active.", "O aparelho não respondeu": "El dispositivo no respondió", "Tente de novo ou reinicie o aparelho.": "Inténtalo de nuevo o reinicia el dispositivo.", "Efeito, cor e brilho": "Efecto, color y brillo", "As luzes dos analógicos seguem as cores do tema e mudam junto quando você troca a cor ou o estilo": "Las luces de los joysticks siguen los colores del tema y cambian a la vez cuando cambias el color o el estilo", "Com o Sync RGB ligado, as cores vêm do tema. Escolher um efeito desliga o Sync.": "Con Sync RGB activado, los colores vienen del tema. Elegir un efecto desactiva el Sync.", "Estilo Xbox 360 (Clássico)": "Estilo Xbox 360 (Clásico)", "pronto para jogar": "listo para jugar", "Silver (cinza-prata) ou Gold (dourado), como no 360 com e sem Xbox LIVE Gold": "Silver (gris plata) o Gold (dorado), como en el 360 con y sin Xbox LIVE Gold"};
+const ES_RULES = [
+  [/^1 rara$/, "1 raro"], [/^(\d+) raras$/, "$1 raros"],
+  [/^(\d+) downloads concluídos$/, "$1 descargas completadas"],
+  [/^(.+?)  (\d+)–(\d+) de (\d+)$/, "$1  $2–$3 de $4"],
+  [/^(\d+) de (\d+) conquistas$/, "$1 de $2 logros"],
+  [/^Conquistas (\d+)%$/, "Logros $1%"],
+  [/^([\d.,]+) conquistas$/, "$1 logros"],
+  [/^Em uso: (.+)$/, "En uso: $1"],
+  [/^Jogado há (\d+) dias?$/, "Jugado hace $1 días"],
+  [/^há (\d+) dias?$/, "hace $1 días"],
+  [/^Jogando (.+)$/, "Jugando a $1"],
+  [/^Em execução: (.+)$/, "En ejecución: $1"],
+  [/^Opções de (.+)$/, "Opciones de $1"],
+  [/^Baixando (\d+)%$/, "Descargando $1%"],
+  [/^Faltam (\d+)$/, "Faltan $1"],
+  [/^Restam (\d+)%$/, "Queda $1%"],
+  [/^Restam (\d+)%  ·  conecte o carregador$/, "Queda $1%  ·  conecta el cargador"],
+  [/^Nada em (.+) ainda$/, "Aún no hay nada en $1"],
+  [/^Todas as (\d+) conquistas$/, "Los $1 logros"],
+  [/^(\d+) de (\d+) desbloqueadas$/, "$1 de $2 desbloqueados"],
+  [/^(\d+) desbloqueadas em (\d+) jogos$/, "$1 desbloqueados en $2 juegos"],
+  [/^(\d+) desbloqueadas  ·  (\d+) completos$/, "$1 desbloqueados  ·  $2 completos"],
+  [/^([\d.,]+) desbloqueadas$/, "$1 desbloqueados"],
+  [/^(\d+) jogo completo$/, "$1 juego completo"],
+  [/^(\d+) jogos completos$/, "$1 juegos completos"],
+  [/^1 jogo$/, "1 juego"],
+  [/^(\d+) jogos?$/, "$1 juegos"],
+  [/^Desbloqueada (.+)$/, "Desbloqueado $1"],
+  [/^✓ Desbloqueada em (.+)$/, "✓ Desbloqueado el $1"],
+  [/^([\d.,]+) jogos na biblioteca  ·  (\d+) amigos online$/, "$1 juegos en la biblioteca  ·  $2 amigos en línea"],
+  [/^([\d.,]+) jogos na biblioteca$/, "$1 juegos en la biblioteca"],
+  [/^([\d.,]+) conquistas na biblioteca$/, "$1 logros en la biblioteca"],
+  [/^(.+) jogos: favoritos, recentes, todos e instalados$/, "$1 juegos: favoritos, recientes, todos e instalados"],
+  [/^(menos de [\d.,]+|[\d.,]+)% dos jogadores$/, "$1% de los jugadores"],
+  [/^Meus jogos  –  (.+)$/, "Mis juegos  –  $1"],
+  [/^(\d+) min jogados$/, "$1 min jugados"],
+  [/^(\d+) h jogadas$/, "$1 h jugadas"],
+  [/^(.+) está jogando$/, "$1 está jugando"],
+  [/^(.+) está online$/, "$1 está en línea"],
+  [/^(\d+) amigos? online$/, "$1 amigos en línea"],
+  [/^(\d+) em jogo$/, "$1 jugando"],
+  [/^(\d+) \/ (\d+) amigos online$/, "$1 / $2 amigos en línea"],
+];
+Object.assign(ES, { "Arte no topo da biblioteca (Moderno)": "Arte superior de la biblioteca (Moderno)", "Arte no topo da biblioteca": "Arte superior de la biblioteca", "A arte, o logo e os dados do jogo escolhido aparecem acima das capas": "El arte, el logo y los datos del juego elegido aparecen encima de las portadas", "Situação": "Estado", "Instalado": "Instalado", "Não instalado": "No instalado", "Tempo jogado": "Tiempo jugado", "Última vez": "Última vez", "Hoje": "Hoy", "Ontem": "Ayer", "Nunca": "Nunca", "Há 1 mês": "Hace 1 mes", "Há 1 ano": "Hace 1 año" });
+ES_RULES.unshift([/^Há (\d+) dias$/, "Hace $1 días"], [/^Há (\d+) meses$/, "Hace $1 meses"], [/^Há (\d+) anos$/, "Hace $1 años"]);
+Object.assign(EN, {"conecte o carregador":"plug in the charger","Progresso":"Progress","raras":"rare","Iniciando…":"Starting…","Estilo Xbox 360 (Clássico)": "Xbox 360 style (Classic)", "pronto para jogar": "ready to play", "menos de 0,1": "less than 0.1", "Silver (cinza-prata) ou Gold (dourado), como no 360 com e sem Xbox LIVE Gold": "Silver (silver gray) or Gold, like the 360 with and without Xbox LIVE Gold", "Aperte o botão Steam ou o \"...\" duas vezes rápido para abrir o menu rápido original do Steam em vez do Guia": "Press the Steam or \"...\" button twice quickly to open Steam's original Quick Access menu instead of the Guide"});
+EN_RULES.unshift([/^(\d+) raras?$/, "$1 rare"], [/^(\d+) completos$/, "$1 complete"], [/^(\d+) downloads concluídos$/, "$1 downloads complete"]);
 const EN_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const EN_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 function L(s) {
-  if (LANG !== "en" || typeof s !== "string" || s.length < 2) return s;
+  if (LANG === "pt" || typeof s !== "string" || s.length < 2) return s;
   let r = L_CACHE.get(s);
   if (r !== undefined) return r;
-  r = EN[s];
+  r = (LANG === "es" ? ES : EN)[s];
   if (r === undefined) {
     r = s;
     const tr = s.trim();
     if (tr && tr !== s) { const m0 = /^(\s*)([\s\S]*?)(\s*)$/.exec(s); r = m0[1] + L(m0[2]) + m0[3]; L_CACHE.set(s, r); return r; }
     if (/\s·\s/.test(s)) { r = s.split(/(\s+·\s+)/).map((p) => (/^\s*·\s*$/.test(p) ? p : L(p))).join(""); if (r !== s) { L_CACHE.set(s, r); return r; } }
-    for (const [re, to] of EN_RULES) {
+    // "Tamanho: 6.1 GB": traduz o nome e o valor
+    const kv = /^([^:]{3,24}): (.+)$/.exec(s);
+    if (kv && (kv[1] === "Steam Deck" || L(kv[1]) !== kv[1])) { r = L(kv[1]) + ": " + L(kv[2]); L_CACHE.set(s, r); return r; }
+    for (const [re, to] of LANG === "es" ? ES_RULES : EN_RULES) {
       if (!to) continue;
       const m = re.exec(s);
       if (!m) continue;
@@ -177,18 +279,18 @@ const textK = () => { const v = Number(settingsNow.textScale); return v >= 80 &&
 const scaleCss = (c) => { const k = textK(); return k === 1 ? c : c.replace(/font-size:\s*([\d.]+)px/g, (m, n) => "font-size:" + (Math.round(n * k * 10) / 10) + "px"); };
 const scaleStyle = (p) => { const k = textK(); if (k === 1 || !p || !p.style || typeof p.style.fontSize !== "number") return p; return { ...p, style: { ...p.style, fontSize: Math.round(p.style.fontSize * k * 10) / 10 } }; };
 const h0 = R.createElement;
-const h = (t, p, ...k) => (LANG === "en" ? h0(t, scaleStyle(tp(p)), ...k.map(tk)) : h0(t, scaleStyle(p), ...k));
+const h = (t, p, ...k) => (LANG !== "pt" ? h0(t, scaleStyle(tp(p)), ...k.map(tk)) : h0(t, scaleStyle(p), ...k));
 const isEn = () => LANG === "en";
 const DSEP = () => (LANG === "en" ? "." : ",");
 const TSEP = () => (LANG === "en" ? "," : ".");
-const dateLocale = () => (LANG === "en" ? "en-US" : "pt-BR");
+const dateLocale = () => (LANG === "en" ? "en-US" : LANG === "es" ? "es-ES" : "pt-BR");
 const STEAM_LANG_KEY = "x360blades.steamLang";
 let steamLang = safe(() => localStorage.getItem(STEAM_LANG_KEY) || "", "");
-const langFromSteam = (n) => (/portug|brazil/i.test(n || "") || !n ? "pt" : "en");
+const langFromSteam = (n) => (/portug|brazil/i.test(n || "") || !n ? "pt" : /spanish|latam|español/i.test(n) ? "es" : "en");
 let langListener = null;
 function computeLang() {
   const pref = (settingsRaw && settingsRaw.lang) || "auto";
-  const next = pref === "pt" || pref === "en" ? pref : langFromSteam(steamLang);
+  const next = pref === "pt" || pref === "en" || pref === "es" ? pref : langFromSteam(steamLang);
   if (next !== LANG) { LANG = next; L_CACHE.clear(); return true; }
   return false;
 }
@@ -205,6 +307,7 @@ function setSetting(key, value) {
   settingsRaw = { ...settingsRaw, [key]: value };
   // escolher no Mica uma cor comum (ou ligar "uma cor por blade") encerra o degrade
   if (micaOn && (key === "themeColor" || key === "bladeColor")) settingsRaw = { ...settingsRaw, micaColor: "", perBlade: false };
+  if (key === "modernAccent" && settingsRaw.modernPerBlade) settingsRaw = { ...settingsRaw, modernPerBlade: false };
   if (micaOn && key === "perBlade") settingsRaw = { ...settingsRaw, micaColor: "" };
   safe(() => localStorage.setItem(SETTINGS_KEY, JSON.stringify(settingsRaw)));
   backupSettings();
@@ -403,7 +506,64 @@ function useGameDetails(game) {
   return game && d.id === game.id ? d : {};
 }
 let myGamesModal = null, achStart = null;
+// ---------- Classico: movimentos do 360 original (tempos medidos quadro a quadro na dashboard de 2005) ----------
+// troca de blade: o conteudo some na hora, a borda prateada varre a tela (0,18 s), uma pausa vazia e o conteudo aparece (0,09 s)
+// tela cheia (Meus jogos, Conquistas): as laminas saem pelos dois lados e voltam ao fechar
+const SWEEP = 180, SWEEP_EASE = "cubic-bezier(.35,.55,.6,1)";
+const CLASSIC_INK = ["orange", "yellow", "neon", "cyan", "gold", "green", "blue", "purple", "teal"]; // fundos do 360: texto sempre escuro
+let bootOpen = true, bladesGone = false;
+const calmMotion = () => safe(() => mainDoc().defaultView.matchMedia("(prefers-reduced-motion: reduce)").matches, false);
+let goneAnims = [];
+const bladeParts = (e, f) => { e.querySelectorAll(".x3o-l,.x3o-r").forEach((x) => f(x, x.classList.contains("x3o-l") ? "-340px 0" : "340px 0")); };
+function bladesOut(fn) {
+  const e = safe(() => mainDoc().querySelector(".x3b-stage.x3o"), null);
+  if (!e || bladesGone || settingsNow.style !== "classic" || calmMotion()) return fn();
+  bladesGone = true; goneAnims = [];
+  safe(() => {
+    bladeParts(e, (x, to) => goneAnims.push(x.animate([{ translate: "0 0" }, { translate: to }], { duration: 330, easing: "cubic-bezier(.5,0,.9,.6)", fill: "forwards" })));
+    const p = e.querySelector(".x3b-pane"); if (p) goneAnims.push(p.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 1, fill: "forwards" }));
+  });
+  setTimeout(() => { safe(fn); setTimeout(() => { if (!myGamesModal) bladesBack(); }, 400); }, 330);
+  return undefined;
+}
+function bladesBack() {
+  if (!bladesGone) return;
+  bladesGone = false;
+  goneAnims.forEach((a) => safe(() => a.cancel())); goneAnims = [];
+  safe(() => {
+    const e = mainDoc().querySelector(".x3b-stage.x3o"); if (!e) return;
+    bladeParts(e, (x, from) => x.animate([{ translate: from }, { translate: "0 0" }], { duration: 340, easing: "cubic-bezier(.2,.7,.3,1)" }));
+    const p = e.querySelector(".x3b-pane"); if (p) p.animate([{ opacity: 0 }, { opacity: 0, offset: .8 }, { opacity: 1 }], { duration: 460 });
+  });
+}
+const ORIG_CSS = `
+.x3o .x3b-item{animation:none;color:#14180f;text-shadow:0 1px 0 rgba(255,255,255,.22)}
+.x3o .x3b-item.sel::before,.x3o .x3b-item.sel::after{display:none}
+.x3o .x3b-gc{text-shadow:none}.x3o .x3b-prev-t{color:#12160e;text-shadow:0 1px 0 rgba(255,255,255,.22)}
+.x3o .x3b-sub{color:rgba(16,20,12,.78) !important;text-shadow:none}
+.x3o .x3b-tab-in{animation-duration:.34s;animation-delay:calc(var(--i,0) * 40ms + var(--open,0ms))}
+@keyframes x3o-out{to{opacity:0}}@keyframes x3o-swin{0%,49.9%{opacity:0}50%{opacity:1}}@keyframes x3o-swout{0%,49.9%{opacity:1}50%,100%{opacity:0}}@keyframes x3o-wash{from{opacity:.55}to{opacity:0}}
+@keyframes x3o-cr{from{clip-path:inset(0 var(--c0) 0 0)}to{clip-path:inset(0 var(--c1) 0 0);visibility:hidden}}
+@keyframes x3o-cl{from{clip-path:inset(0 0 0 var(--c0))}to{clip-path:inset(0 0 0 var(--c1));visibility:hidden}}
+.x3o-door{position:absolute;top:0;bottom:0;width:52%;z-index:50;pointer-events:none;filter:drop-shadow(0 0 1.5px #3c413d) drop-shadow(0 0 7px rgba(0,0,0,.55))}
+.x3o-door::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#d9dcd9 0,#c2c6c3 55%,#d6d8d5)}.x3o-door::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#f4f6f4,#dfe2df)}
+.x3o-door.a{left:-2%;animation:x3o-da .62s cubic-bezier(.45,.05,.4,1) .12s both}.x3o-door.a::after{clip-path:ellipse(100% 118% at 0 50%)}.x3o-door.a::before{clip-path:ellipse(98% 118% at 0 50%);z-index:1}
+.x3o-door.b{right:-2%;animation:x3o-db .62s cubic-bezier(.45,.05,.4,1) .12s both}.x3o-door.b::after{clip-path:ellipse(100% 118% at 100% 50%)}.x3o-door.b::before{clip-path:ellipse(98% 118% at 100% 50%);z-index:1}
+@keyframes x3o-da{to{transform:translateX(-101%)}}@keyframes x3o-db{to{transform:translateX(101%)}}
+.x3o-flash{position:absolute;inset:0;z-index:49;pointer-events:none;background:radial-gradient(60% 75% at 50% 42%,#ffffd6 0,#c9ff86 38%,#a9d47c 70%,#9fb78f);animation:x3o-out .6s ease-in .2s both}
+html:has(video[src*="deck_startup"]) .x3o-boot,html:has(video[src*="deck_startup"]) .x3o-boot *{animation-play-state:paused !important}
+.x3o-frame{position:absolute;pointer-events:none;box-sizing:border-box;border-top:2px solid rgba(12,18,8,.62);border-right:2px solid rgba(12,18,8,.55);border-top-right-radius:9px;box-shadow:1.5px -1px 0 rgba(255,255,255,.34);-webkit-mask-image:linear-gradient(180deg,#000 45%,transparent)}
+.x3o-up{position:absolute;pointer-events:none;box-sizing:border-box;border-right:2px solid rgba(12,18,8,.5);box-shadow:1.5px 0 0 rgba(255,255,255,.3);-webkit-mask-image:linear-gradient(0deg,#000 40%,transparent)}
+.x3o-washmid{position:absolute;left:0;right:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.12) 55%,rgba(255,255,255,.2))}
+.x3o .x3pn-k{background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,.12));border:1.5px solid rgba(12,18,8,.42);box-shadow:0 0 0 1px rgba(255,255,255,.26),inset 0 1px 0 rgba(255,255,255,.3);color:#12160e}
+.x3o .x3pn-k .h{background:none;border-bottom:1.5px solid rgba(12,18,8,.36);box-shadow:0 1px 0 rgba(255,255,255,.28)}.x3o .x3pn-k .l{border-top:1px solid rgba(12,18,8,.13)}
+.x3o .x3pn-k.x3pn-i{background:none;border:0;box-shadow:none;border-radius:0;align-items:flex-start;text-align:left;padding:6px 0 0;gap:0}
+.x3o .x3pn-i .o{align-self:center;margin:4px 0 20px}.x3o .x3pn-i b{width:100%;border-top:1.5px solid rgba(12,18,8,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.26);padding-top:14px;font-size:26px}.x3o .x3pn-i span{font-size:21px;line-height:1.3;margin-top:6px;opacity:.86}
+.x3o .x3pn-r{background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.34));border:1.5px solid rgba(12,18,8,.4);box-shadow:0 0 0 1px rgba(255,255,255,.3);color:#12160e}
+.x3o .x3pn-r.on{background:linear-gradient(90deg,rgba(255,255,255,.78),#fff 45%,rgba(255,255,255,.8));box-shadow:0 0 0 2px #fff,0 0 14px rgba(255,255,255,.7)}
+`;
 function closeMyGames() {
+  bladesBack();
   const m = myGamesModal; myGamesModal = null; safe(() => m && m.Close && m.Close());
   safe(() => { if (!guideModal) { const d = mainDoc(); const e = d && d.getElementById("x3b-guide-css"); if (e) e.remove(); } });
 }
@@ -414,6 +574,7 @@ function MyGames({ closeModal }) {
   const [idx, setIdx] = R.useState(0);
   const [menu, setMenu] = R.useState(null);
   const [mi, setMi] = R.useState(0);
+  const [achId, setAchId] = R.useState(null), tdir = R.useRef(0); // Classico: conquistas do jogo abertas por cima; lado para onde as abas correm
   const list = lists[MG_TABS[tab][0]] || [], cur = list[Math.min(idx, list.length - 1)] || null, game = menu || cur;
   const det = useGameDetails(game);
   const vw = safe(() => mainDoc().defaultView.innerWidth, 1280), vh = safe(() => mainDoc().defaultView.innerHeight, 720);
@@ -426,10 +587,10 @@ function MyGames({ closeModal }) {
   const options = !menu ? [] : [
     // instalar passa pela pagina do jogo, onde o Steam pede a confirmacao
     [installed ? "Jogar" : "Instalar", installed ? leave(() => playGame(menu)) : leave(() => openGame(menu))],
-    ["Detalhes", leave(() => openGame(menu))], ["Conquistas", leave(() => { achStart = menu.id; openGuide(0, "ach"); })],
+    ["Detalhes", leave(() => openGame(menu))], ["Conquistas", mica ? leave(() => { achStart = menu.id; openGuide(0, "ach"); }) : () => { sfxOk(); setAchId(menu.id); }],
     ["Downloads", leave(() => go("/library/downloads"))], ["Opções do jogo", leave(() => go("/app/" + menu.id + "/properties"))]];
   safe(() => { window.__x3bMyGamesMenu = (n) => { if (list[n]) { setMenu(list[n]); setMi(0); } }; }); // gancho de apoio para testes e fotos
-  const turn = (d) => { setTab((t) => (t + d + MG_TABS.length) % MG_TABS.length); setIdx(0); sfxMove(); };
+  const turn = (d) => { tdir.current = d; setTab((t) => (t + d + MG_TABS.length) % MG_TABS.length); setIdx(0); sfxMove(); };
   const move = (d) => { if (menu) setMi((n) => Math.max(0, Math.min(4, n + d))); else setIdx((n) => Math.max(0, Math.min(list.length - 1, n + d))); sfxMove(); };
   const activate = () => { if (menu) { options[mi][1](); return; } if (cur) { sfxOk(); setMenu(cur); setMi(0); } };
   const cancel = () => { if (menu) { setMenu(null); sfxBack(); return true; } sfxMenuOut(); closeModal(); return true; };
@@ -446,10 +607,30 @@ function MyGames({ closeModal }) {
   const minutes = game ? heroArt(game).minutes : 0, ach = det.ach || null, done = ach ? ach.filter((a) => a.bAchieved) : [];
   const bytes = game ? safe(() => Number(window.appStore.GetAppOverviewByAppID(game.id).size_on_disk) || 0, 0) : 0;
   const info = (label, value) => (value ? h("div", { key: label, style: { fontSize: 17, lineHeight: 1.35 } }, h("span", { style: { opacity: .8 } }, label + " "), h("b", { style: { fontWeight: 600 } }, value)) : null);
+  if (!mica) {
+    if (achId !== null) return h(Achievements360, { closeModal, start: achId, onBack: () => setAchId(null) });
+    const nt = MG_TABS.length, order = Array.from({ length: nt + 1 }, (_, i) => (tab - 1 + i + nt) % nt), LX = 160, LW = 458, LY = 166, vis = 7;
+    const at = Math.max(0, Math.min(idx - 3, list.length - vis)), icon = (g) => (size) => h(Thumb360, { game: g, size });
+    const rows = menu ? options.map((o, n) => ({ key: "o" + n, label: o[0] })) : list.slice(at, at + vis).map((g) => ({ key: "g" + g.id, label: g.name, icon: icon(g), sub: g.last ? ago(g.last) : lists.installed.has(g.id) ? "Instalado" : "Ainda não jogado" }));
+    const kv = (a, b) => (b ? h("div", { key: a, style: { display: "flex", justifyContent: "space-between", gap: 14, fontSize: 19, lineHeight: "26px" } }, h("span", { style: { whiteSpace: "nowrap" } }, a), h("span", { className: "x3f-1" }, b)) : null);
+    const pics = ach ? done.concat(ach.filter((a) => !a.bAchieved)).slice(0, 10) : [];
+    return h(Full360, { title: menu ? menu.name : "Meus jogos", closeModal, cancel, activate, onDir, onDown, onX: () => { if (game && installed) leave(() => playGame(game))(); }, onY: () => leave(() => go("/library/downloads"))(),
+      hints: { a: cur ? "Selecionar" : "", b: "Voltar", x: installed ? "Jogar" : "", y: "Downloads" } }, (H) => [
+      menu ? null : h("div", { key: "tabs", className: "x3f-tabs", style: { top: 109 } }, h("div", { key: "t" + tab, ref: (e) => { if (e && e.firstChild) e.style.left = 176 - e.firstChild.offsetWidth - 56 + "px"; }, style: { animation: tdir.current ? "x3f-t" + (tdir.current > 0 ? "r" : "l") + " .16s cubic-bezier(.3,.6,.4,1)" : undefined } }, order.map((n, i) => h("span", { key: i, className: i === 1 ? "on" : "", onClick: () => { if (i !== 1) { tdir.current = i ? 1 : -1; setTab(n); setIdx(0); sfxMove(); } } }, MG_TABS[n][1])))),
+      list.length || menu ? h(List360, { key: "l" + (menu ? "m" : tab), rows, on: menu ? mi : idx - at, x: LX, y: LY, w: LW, end: H * 0.8, pick: (i) => { if (menu) { setMi(i); options[i][1](); } else if (at + i === idx) activate(); else { setIdx(at + i); sfxMove(); } } }) : h("div", { key: "no", style: { position: "absolute", left: 176, top: 176, fontSize: 22 } }, "Nenhum jogo aqui"),
+      menu || !list.length ? null : h("div", { key: "n", style: { position: "absolute", left: LX, width: LW - 70, top: H * 0.833 - 34, textAlign: "right", fontSize: 18 } }, (Math.min(idx, list.length - 1) + 1) + " de " + list.length),
+      !game ? null : h("div", { key: "p", className: "x3f-box", style: { left: 650, top: 161, width: 472, height: H * 0.833 - 161 - 20 } },
+        h("div", { className: "x3f-h", style: { borderTop: 0 } }, h("span", { className: "x3f-1" }, game.shortcut ? "Atalho" : installed ? "Jogo instalado" : "Jogo da biblioteca")),
+        h("div", { style: { display: "flex", gap: 18, padding: "12px 16px", height: 104, boxSizing: "border-box" } }, h(Thumb360, { game, size: 78 }), h("div", { style: { flex: 1, minWidth: 0 } },
+          kv("Tempo de jogo", minutes >= 60 ? (minutes / 60).toFixed(1).replace(".", DSEP()) + " h" : minutes ? minutes + " min" : "ainda não jogado"), kv("Última vez", game.last ? ago(game.last).replace(/^(Jogado|Played|Jugado) /, "") : ""), bytes ? kv("Tamanho", (bytes / 1073741824).toFixed(1).replace(".", DSEP()) + " GB") : kv("Desenvolvedora", det.dev))),
+        ach && !ach.length || menu ? [h("div", { key: "h", className: "x3f-h" }, "Descrição"), h("div", { key: "d", style: { padding: "10px 16px", fontSize: 19, lineHeight: "26px" } }, det.text || (ach && !ach.length ? "Este jogo não tem conquistas." : ""))]
+          : [h("div", { key: "h", className: "x3f-h" }, h("span", null, "Conquistas"), ach ? h("span", null, h(CountUp, { key: game.id, to: done.length }), " / " + ach.length) : load360(22)),
+            h("div", { key: "a", style: { display: "grid", gridTemplateColumns: "repeat(5,72px)", justifyContent: "space-between", rowGap: 12, padding: "14px 18px" } }, pics.map((a, n) => h("div", { key: n, style: { height: 72, opacity: a.bAchieved ? 1 : .32, filter: a.bAchieved ? "drop-shadow(0 1px 2px rgba(0,0,0,.4))" : "grayscale(1)", animation: "x3b-fadein .2s linear" } }, a.strImage ? h("img", { src: a.strImage, alt: "", style: { width: 72, height: 72, borderRadius: 5, objectFit: "cover" } }) : null)))])]);
+  }
   const panelW = 470, panel = !game ? null : h("div", { style: { position: "absolute", right: 96, top: 128, width: panelW, bottom: 108, boxSizing: "border-box", padding: 16, borderRadius: 10, background: "rgba(255,255,255,.13)", border: "1.5px solid rgba(255,255,255,.45)", boxShadow: "inset 0 0 24px rgba(255,255,255,.14)", overflow: "hidden", color: "#fff", textShadow: "0 1px 2px rgba(0,0,0,.45)" } },
     one(game.name, { fontSize: 24, paddingBottom: 8, marginBottom: 12, borderBottom: "1px solid rgba(255,255,255,.45)" }),
     h("div", { style: { display: "flex", gap: 14, alignItems: "flex-start" } }, thumb(game, 74), h("div", { style: { minWidth: 0 } },
-      info("Desenvolvedora", det.dev), info("Tempo de jogo", minutes >= 60 ? (minutes / 60).toFixed(1).replace(".", DSEP()) + " h" : minutes ? minutes + " min" : "ainda não jogado"), info("Última vez", game.last ? ago(game.last).replace(/^(Jogado|Played) /, "") : ""), info("Tamanho", bytes ? (bytes / 1073741824).toFixed(1).replace(".", DSEP()) + " GB" : ""))),
+      info("Desenvolvedora", det.dev), info("Tempo de jogo", minutes >= 60 ? (minutes / 60).toFixed(1).replace(".", DSEP()) + " h" : minutes ? minutes + " min" : "ainda não jogado"), info("Última vez", game.last ? ago(game.last).replace(/^(Jogado|Played|Jugado) /, "") : ""), info("Tamanho", bytes ? (bytes / 1073741824).toFixed(1).replace(".", DSEP()) + " GB" : ""))),
     menu && det.text ? h("div", { style: { fontSize: 15.5, lineHeight: 1.42, marginTop: 14, maxHeight: 132, overflow: "hidden" } }, det.text) : null,
     h("div", { style: { display: "flex", justifyContent: "space-between", fontSize: 19, marginTop: 16, paddingBottom: 6, borderBottom: "1px solid rgba(255,255,255,.45)" } }, h("span", null, "Conquistas"), h("span", null, !ach ? load360(24) : ach.length ? h("span", null, h(CountUp, { key: game.id, to: done.length }), " / " + ach.length) : "este jogo não tem")),
     ach && ach.length ? h("div", { style: { display: "grid", gridTemplateColumns: "repeat(6,1fr)", gap: 8, marginTop: 10 } }, done.concat(ach.filter((a) => !a.bAchieved)).slice(0, menu ? 6 : 18).map((a, n) => h("div", { key: n, style: { height: 62, borderRadius: 7, background: "rgba(0,0,0,.55)", border: "1px solid rgba(255,255,255,.35)", overflow: "hidden", opacity: a.bAchieved ? 1 : .45 } }, a.strImage ? h("img", { src: a.strImage, alt: "", style: { width: "100%", height: "100%", objectFit: "cover" } }) : null))) : null);
@@ -473,13 +654,146 @@ function MyGames({ closeModal }) {
         h("div", { style: { position: "absolute", left: 0, right: 0, bottom: 0, height: 68, background: "linear-gradient(0deg,rgba(0,0,0,.3),rgba(0,0,0,.08))", borderTop: "1.5px solid rgba(255,255,255,.35)", display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 28, padding: "0 96px", fontSize: 20, textShadow: "0 1px 2px rgba(0,0,0,.6)" } },
           orb("#2a6fc4", "X", "Jogar", !installed), orb("#c2312b", "B", "Voltar"), orb("#2e9b25", "A", "Selecionar")))));
 }
-function openMyGames() {
+// ---------- Classico: telas cheias da dashboard de 2005 (Meus jogos e Conquistas), com as medidas do video original ----------
+const FULL_CSS = `
+.x3b-stage.x3f{color:var(--ink);text-shadow:var(--sh)}.x3f-in{position:absolute;inset:0;z-index:2;animation:x3b-fadein .1s linear .06s backwards}
+.x3f-bar{position:absolute;left:0;right:0;pointer-events:none}
+.x3f-bar.t{top:0;height:12.4%;background:linear-gradient(180deg,color-mix(in srgb,var(--br) 40%,rgba(0,0,0,.3)),color-mix(in srgb,var(--br) 45%,rgba(0,0,0,.42)));border-bottom:1.5px solid rgba(8,16,4,.5);box-shadow:0 1px 0 rgba(255,255,255,.3)}
+.x3f-bar.b{bottom:0;height:16.7%;background:linear-gradient(0deg,color-mix(in srgb,var(--br) 40%,rgba(0,0,0,.34)),color-mix(in srgb,var(--br) 50%,rgba(0,0,0,.3)));border-top:1.5px solid rgba(8,16,4,.5);box-shadow:0 -1px 0 rgba(255,255,255,.26)}
+.x3f-row{position:relative;display:flex;align-items:center;gap:13px;padding:0 10px 0 16px;box-sizing:border-box;cursor:pointer;border-bottom:1.5px solid var(--ln);box-shadow:0 1px 0 rgba(255,255,255,.26);font-size:22px}
+.x3f-row:first-child{border-top:1.5px solid var(--ln)}
+.x3f-row.on{color:#10140c;text-shadow:none;align-items:flex-start;padding-top:3px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.8) 34%,rgba(255,255,255,.62) 52%,transparent 97%)}
+.x3f-row.on>*{animation:x3b-fadein .12s linear}
+.x3f-1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.x3f-th{flex:0 0 auto;border-radius:4px;background:#2b3026 50% 22%/cover;box-shadow:0 1px 3px rgba(0,0,0,.45)}
+.x3f-box{position:absolute;box-sizing:border-box;border:2px solid var(--ln);border-radius:9px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.24),inset 0 0 10px rgba(0,0,0,.14);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02))}
+.x3f-h{display:flex;justify-content:space-between;gap:12px;padding:8px 13px;font-size:21px;background:linear-gradient(180deg,rgba(8,16,4,.16),rgba(8,16,4,.07));border-top:1px solid rgba(255,255,255,.13)}
+.x3f-tabs{position:absolute;left:0;right:0;height:34px;overflow:hidden;font-size:24px;-webkit-mask-image:linear-gradient(90deg,transparent 3%,#000 13%,#000 74%,transparent 88%)}
+.x3f-tabs>div{position:absolute;top:0;display:flex;gap:56px;white-space:nowrap}.x3f-tabs span{cursor:pointer}.x3f-tabs .on{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55)}
+@keyframes x3f-tr{from{transform:translateX(90px)}}@keyframes x3f-tl{from{transform:translateX(-90px)}}
+.x3f-line{position:absolute;pointer-events:none;box-sizing:border-box;border-right:2px solid var(--ln);box-shadow:1.5px 0 0 rgba(255,255,255,.3)}
+.x3f-line.up{-webkit-mask-image:linear-gradient(0deg,#000 40%,transparent)}
+.x3f-line.dn{border-top:2px solid var(--ln);border-top-right-radius:9px;box-shadow:1.5px -1px 0 rgba(255,255,255,.34);-webkit-mask-image:linear-gradient(180deg,#000 45%,transparent)}
+.x3f-t{position:absolute;box-sizing:border-box;border:2px solid var(--ln);border-radius:9px;padding:6px;box-shadow:0 0 0 1px rgba(255,255,255,.22),inset 0 0 8px rgba(0,0,0,.16);cursor:pointer}
+.x3f-t img{width:100%;height:100%;object-fit:cover;display:block;border-radius:3px;animation:x3b-fadein .25s linear}.x3f-t.lk img{opacity:.3;filter:grayscale(1)}
+.x3f-t.on{border-color:#fff;background:rgba(255,255,255,.55);box-shadow:0 0 0 1.5px rgba(8,16,4,.45),0 0 14px rgba(255,255,255,.75)}
+.x3f-ar{position:absolute;width:0;height:0;border:9px solid transparent;border-top:10px solid var(--ln);border-bottom:0;filter:drop-shadow(0 1px 0 rgba(255,255,255,.45))}.x3f-ar.u{transform:rotate(180deg)}
+`;
+const fullEat = (e) => safe(() => { e.preventDefault(); e.stopPropagation(); });
+// hints: { x, y, a, b } (texto; vazio = botao apagado)
+function Full360({ title, hints, closeModal, children, ...acts }) {
+  // os botoes chamam sempre a versao mais nova de cada acao, mesmo em toques rapidos
+  const latest = R.useRef(acts); latest.current = acts;
+  const { cancel, activate, onDir, onDown, onX, onY } = R.useMemo(() => Object.fromEntries(["cancel", "activate", "onDir", "onDown", "onX", "onY"].map((n) => [n, (e) => latest.current[n] && latest.current[n](e)])), []);
+  const st = useSettings(), b = BLADES.find((x) => x.id === "games") || BLADES[0], key = themeKey(st, b.tex), bgm = bgMode(st);
+  const vw = safe(() => mainDoc().defaultView.innerWidth, 1280), vh = safe(() => mainDoc().defaultView.innerHeight, 720), k = vw / W, H = vh / k;
+  const ink = !["glow", "none", "video", "gameglow"].includes(bgm) && CLASSIC_INK.includes(st.perBlade ? b.tex : fogColor(st, b.tex));
+  const hint = (kk, t, n, side) => h("div", { key: kk, style: { position: "absolute", [side]: (n ? 0 : 18) + (side === "left" ? 168 : 156), bottom: H * 0.167 - (n ? 78 : 46), display: "flex", flexDirection: side === "left" ? "row" : "row-reverse", alignItems: "center", gap: 10, fontSize: 23, color: "#fff", textShadow: "0 1px 3px rgba(0,0,0,.6)" } }, btn360(kk, 29, !t), t || null);
+  return h(window.DFL.ModalRoot, { closeModal, onCancel: cancel },
+    h(window.DFL.Focusable, { noFocusRing: true, autoFocus: true, onActivate: activate, onOKButton: activate, onOKActionDescription: hints.a || "Selecionar", onGamepadDirection: onDir, onButtonDown: onDown, onSecondaryButton: onX, onSecondaryActionDescription: hints.x || "", onOptionsButton: onY, onOptionsActionDescription: hints.y || "", style: { position: "absolute", inset: 0 } },
+      h("div", { className: "x3b-gr x3b-stage x3f", style: { position: "absolute", left: 0, top: 0, width: W, height: H, transform: "scale(" + k + ")", transformOrigin: "0 0", overflow: "hidden", "--ac": CLASSIC_ACCENTS[key] || CLASSIC_ACCENTS.green, "--br": key === "green" ? "#2f9a1c" : CLASSIC_ACCENTS[key] || "#2f9a1c", "--ink": ink ? "#12160e" : "#f2f5f0", "--sh": ink ? "0 1px 0 rgba(255,255,255,.22)" : "0 1px 2px rgba(0,0,0,.6)", "--ln": ink ? "rgba(10,18,6,.58)" : "rgba(255,255,255,.42)" } },
+        h("style", null, ORIG_CSS + FULL_CSS),
+        h(BgLayer, { st, bladeTex: b.tex, bladeId: b.id, game: null }),
+        ink ? h("div", { className: "x3o-washmid", style: { top: H * 0.124, bottom: H * 0.167 } }) : null,
+        h("div", { className: "x3f-bar t" }), h("div", { className: "x3f-bar b" }),
+        h("div", { className: "x3f-in" },
+          h("div", { className: "x3f-1", style: { position: "absolute", left: 176, right: 330, top: H * 0.091 - 21, lineHeight: "42px", fontSize: 31, color: "#fff", textShadow: "0 1px 3px rgba(0,0,0,.6)" } }, title),
+          h(DashStatus, { style: { right: 160, top: H * 0.091 - 12 } }),
+          typeof children === "function" ? children(H) : children,
+          hint("Y", hints.y, 0, "left"), hint("X", hints.x, 1, "left"), hint("B", hints.b, 0, "right"), hint("A", hints.a, 1, "right")))));
+}
+const cssArt = (g) => { const a = safe(() => artUrl(g), null); return a ? "url(\"" + String(a).replace(/"/g, "%22") + "\")" : undefined; };
+const Thumb360 = ({ game, size }) => h("span", { className: "x3f-th", style: { width: size, height: size, backgroundImage: cssArt(game) } });
+// linhas com a moldura do 360: { rows: [{ key, label, icon(size), sub, run }], on, at } em x, y, largura
+function List360({ rows, on, x, y, w, end, pick }) {
+  const RH = 46, BIG = 76, small = !rows.some((r) => r.icon), big = small ? RH : BIG, n = rows.findIndex((_, i) => i === on);
+  return h("div", null,
+    n > 0 ? h("div", { className: "x3f-line up", style: { left: x, width: w + 8, top: y, height: n * RH - 2 } }) : null,
+    n >= 0 ? h("div", { className: "x3f-line dn", style: { left: x, width: w + 8, top: y + n * RH + big, height: Math.max(26, end - (y + n * RH + big)) } }) : null,
+    h("div", { style: { position: "absolute", left: x, top: y, width: w } }, rows.map((r, i) => h("div", { key: r.key + (i === n ? "!" : ""), className: "x3f-row" + (i === n ? " on" : ""), onClick: () => pick(i), style: { height: i === n ? big : RH } },
+      r.icon ? r.icon(i === n ? 66 : 36) : null,
+      h("div", { style: { minWidth: 0, flex: 1, paddingTop: i === n && small ? 5 : 0 } }, h("div", { className: "x3f-1", style: { lineHeight: "30px" } }, r.label), i === n && r.sub ? h("div", { className: "x3f-1", style: { fontSize: 17, opacity: .74 } }, r.sub) : null)))));
+}
+// todas as conquistas de um jogo, com memoria curta para nao pedir de novo ao Steam
+const achMem = new Map();
+function achOf(id) {
+  if (achMem.has(id)) return achMem.get(id);
+  const p = Promise.resolve(safe(() => window.SteamClient.Apps.GetMyAchievementsForApp(String(id)), null)).then((r) => achSort((r && r.data && r.data.rgAchievements) || []), () => []);
+  achMem.set(id, p); setTimeout(() => achMem.delete(id), 120000);
+  return p;
+}
+function Achievements360({ closeModal, start, onBack }) {
+  const [order, setOrder] = R.useState(0), base = R.useMemo(achGames, []);
+  const games = R.useMemo(() => achOrderGames(base, ACH_SORTS.games[order][0]), [order]);
+  const [gi, setGi] = R.useState(() => Math.max(0, 1 + games.findIndex((g) => g.id === start))); // 0 = todos os jogos
+  const [ai, setAi] = R.useState(null); // conquista escolhida na grade (null = coluna dos jogos)
+  const [all, setAll] = R.useState([]), [one, setOne] = R.useState({ id: null, list: null }), [ready, setReady] = R.useState(false);
+  const game = gi ? games[gi - 1] : null;
+  R.useEffect(() => {
+    let alive = true;
+    // "Todos os jogos": vai somando jogo a jogo, como no original
+    (async () => { let acc = []; for (const g of base.filter((x) => x.unlocked).slice(0, 15)) { const l = await achOf(g.id); if (!alive) return; acc = acc.concat(l.filter((a) => a.bAchieved).map((a) => ({ ...a, g }))).sort((a, b) => b.rtUnlocked - a.rtUnlocked); setAll(acc); } if (alive) setReady(true); })();
+    return () => { alive = false; };
+  }, []);
+  R.useEffect(() => {
+    if (!game || one.id === game.id) return undefined;
+    let alive = true; setOne({ id: game.id, list: null });
+    const t = setTimeout(() => achOf(game.id).then((l) => { if (alive) setOne({ id: game.id, list: l.map((a) => ({ ...a, g: game })) }); }), 160);
+    return () => { alive = false; clearTimeout(t); };
+  }, [game && game.id]);
+  const list = game ? (one.id === game.id ? one.list : null) : (all.length || ready ? all : null), len = list ? list.length : 0;
+  const sel = ai === null ? null : Math.min(ai, len - 1), cur = sel === null || !len ? null : list[sel];
+  const sum = game ? { u: game.unlocked, t: game.total } : base.reduce((a, g) => ({ u: a.u + g.unlocked, t: a.t + g.total }), { u: 0, t: 0 });
+  const now = R.useRef({}); now.current = { gi, sel, len };
+  const pick = (n) => { now.current.sel = n; setAi(n); };
+  const col = (n) => { const v = Math.max(0, Math.min(games.length, n)); if (v !== now.current.gi) { now.current.gi = v; now.current.len = 0; setGi(v); sfxMove(); } else sfxEnd(); };
+  const openPage = () => { const g = (cur && cur.g) || game; if (!g) return; sfxOk(); closeModal(); setTimeout(() => go("/library/app/" + g.id), 160); };
+  const cancel = () => { if (ai !== null) { setAi(null); sfxBack(); return true; } if (onBack) { sfxBack(); onBack(); return true; } sfxMenuOut(); closeModal(); return true; };
+  const activate = () => { if (cur) openPage(); else if (len) { sfxOk(); setAi(0); } };
+  const GB = safe(() => window.DFL.GamepadButton, {});
+  const onDir = (e) => {
+    const b = e && e.detail && e.detail.button, d = b === GB.DIR_UP ? "u" : b === GB.DIR_DOWN ? "d" : b === GB.DIR_LEFT ? "l" : b === GB.DIR_RIGHT ? "r" : "";
+    if (!d) return; fullEat(e);
+    const { sel, len, gi } = now.current;
+    if (sel === null) { if (d === "u" || d === "d") col(gi + (d === "u" ? -1 : 1)); else if (d === "r" && len) { pick(0); sfxMove(); } return; }
+    if (d === "l" && sel % 6 === 0) { pick(null); sfxMove(); return; }
+    const n = d === "l" ? sel - 1 : d === "r" ? sel + 1 : d === "u" ? sel - 6 : Math.floor(sel / 6) < Math.floor((len - 1) / 6) ? Math.min(len - 1, sel + 6) : sel;
+    if (n >= 0 && n < len && n !== sel) { pick(n); sfxMove(); } else sfxEnd();
+  };
+  const onDown = (e) => { const b = e && e.detail && e.detail.button; if (b === GB.TRIGGER_LEFT || b === GB.BUMPER_LEFT) { fullEat(e); pick(null); col(now.current.gi - 1); } else if (b === GB.TRIGGER_RIGHT || b === GB.BUMPER_RIGHT) { fullEat(e); pick(null); col(now.current.gi + 1); } };
+  const reorder = () => { setOrder((o) => (o + 1) % ACH_SORTS.games.length); setGi(0); setAi(null); sfxMove(); };
+  const top = Math.max(0, Math.min(gi - 1, games.length - 2)), cells = [null].concat(games).slice(top, top + 3), on = gi - top;
+  const row0 = sel === null ? 0 : Math.max(0, Math.min(Math.floor(sel / 6) - 1, Math.ceil(len / 6) - 3)), CH = 108, CY = 206, CX = 184, CWD = 164;
+  return h(Full360, { title: "Conquistas", closeModal, cancel, activate, onDir, onDown, onX: openPage, onY: reorder,
+    hints: { a: cur ? "Ver jogo" : len ? "Selecionar" : "", b: "Voltar", x: cur || game ? "Página do jogo" : "", y: ACH_SORTS.games[order][1] } },
+    h("div", { className: "x3f-box", style: { left: 348, top: 106, width: 774, height: 84, padding: "8px 18px", fontSize: 22, lineHeight: "32px" } },
+      h("div", { className: "x3f-1" }, cur ? cur.strName : game ? game.name : "Todos os jogos"),
+      h("div", { style: { display: "flex", justifyContent: "space-between", gap: 18, fontSize: cur ? 19 : 22 } },
+        h("span", { className: "x3f-1" }, cur ? cur.strDescription || "Conquista secreta" : h(R.Fragment || "span", null, h(CountUp, { key: "u" + gi, to: sum.u }), sum.u === 1 ? " conquista" : " conquistas")),
+        h("span", { style: { whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", gap: 6 } }, cur ? (cur.bAchieved ? achDate(cur.rtUnlocked) : cur.flAchieved ? Math.round(cur.flAchieved) + L("% dos jogadores") : "Bloqueada") : [h(CountUp, { key: "c" + gi, to: sum.u }), " / " + fmtNum(sum.t), h("img", { key: "g", src: tex("x-gscore"), alt: "", style: { width: 24, height: 24 } })]))),
+    // coluna dos jogos
+    on > 0 ? h("div", { className: "x3f-line up", style: { left: CX, width: CWD - 4, top: CY, height: on * CH - 2 } }) : null,
+    h("div", { className: "x3f-line dn", style: { left: CX, width: CWD - 4, top: CY + (on + 1) * CH, height: Math.max(34, 3 * CH + 26 - (on + 1) * CH) } }),
+    h("div", { style: { position: "absolute", left: CX, top: CY, width: CWD - 12 } }, cells.map((g, i) => h("div", { key: g ? g.id : "all", className: "x3f-row" + (i === on ? " on" : ""), onClick: () => { setAi(null); col(top + i); }, style: { height: CH, padding: 0, gap: 0, alignItems: "center", justifyContent: "center" } },
+      g ? h(Thumb360, { game: g, size: 78 }) : h("img", { src: tex("x-games"), alt: "", style: { width: 76, height: 76, objectFit: "contain", filter: "drop-shadow(0 2px 2px rgba(0,0,0,.35))" } })))),
+    top > 0 ? h("div", { className: "x3f-ar u", style: { left: CX + 66, top: CY - 16 } }) : null, top + 3 <= games.length ? h("div", { className: "x3f-ar", style: { left: CX + 66, top: CY + 3 * CH + 14 } }) : null,
+    // grade 6 x 3: os quadros vazios aparecem antes e vao sendo preenchidos
+    list && !len ? h("div", { style: { position: "absolute", left: 372, top: 220, fontSize: 22 } }, "Nenhuma conquista ainda") : Array.from({ length: 18 }, (_, i) => { const n = row0 * 6 + i, a = list && list[n]; if (list && n >= Math.max(len, 0) && ready) return null;
+      return h("div", { key: i, className: "x3f-t" + (a && !a.bAchieved ? " lk" : "") + (a && n === sel ? " on" : ""), onClick: () => { if (a) { if (n === sel) openPage(); else { setAi(n); sfxMove(); } } }, style: { left: 368 + (i % 6) * 126, top: 212 + Math.floor(i / 6) * 111, width: 98, height: 94 } }, a && a.strImage ? h("img", { key: a.strImage, src: a.strImage, alt: "" }) : null); }),
+    row0 > 0 ? h("div", { className: "x3f-ar u", style: { left: 1086, top: 194 } }) : null, (row0 + 3) * 6 < len ? h("div", { className: "x3f-ar", style: { left: 1086, top: CY + 3 * CH + 14 } }) : null);
+}
+function openAch360() {
+  if (settingsNow.style !== "classic") { openGuide(0, "ach"); return; }
+  bladesOut(() => openFull(Achievements360, "Conquistas"));
+}
+function openMyGames() { openFull(MyGames, "Meus jogos"); }
+function openFull(Comp, title) {
   if (myGamesModal) return;
   safe(() => {
     const d = mainDoc();
     if (d && d.head && !d.getElementById("x3b-guide-css")) { const e = d.createElement("style"); e.id = "x3b-guide-css"; e.textContent = scaleCss(CSS + GUIDE_CSS); e.dataset.ts = String(textK()); d.head.appendChild(e); }
     sfxMenuIn();
-    myGamesModal = window.DFL.showModal(h(MyGames, { closeModal: closeMyGames }), window, { strTitle: L("Meus jogos") });
+    myGamesModal = window.DFL.showModal(h(Comp, { closeModal: closeMyGames }), window, { strTitle: L(title) });
   });
 }
 function gameItems(games) {
@@ -487,8 +801,8 @@ function gameItems(games) {
   // lista curta, como no 360: os atalhos primeiro e so os 3 ultimos jogos (todos os outros ficam em "Meus jogos")
   const items = [
     { key: "lib", label: "Biblioteca de jogos", sub: "A biblioteca completa do Steam", icon: "x-library", run: () => go("/library") },
-    { key: "mine", label: "Meus jogos", sub: games.length + " jogos: favoritos, recentes, todos e instalados", icon: "x-games", run: () => openMyGames() },
-    { key: "ach", label: "Conquistas", sub: "Progresso de conquistas", icon: "x-achievements", run: () => openGuide(0, "ach") },
+    { key: "mine", label: "Meus jogos", sub: games.length + " jogos: favoritos, recentes, todos e instalados", icon: "x-games", run: () => bladesOut(() => openMyGames()) },
+    { key: "ach", label: "Conquistas", sub: "Progresso de conquistas", icon: "x-achievements", run: () => openAch360() },
   ].concat(games.filter((g) => g.last).slice(0, 3).map((g) => ({ key: "g" + g.id, label: g.name, sub: ago(g.last), game: g, run: () => openGame(g) })));
   gamesCache = { src: games, items };
   return items;
@@ -515,7 +829,7 @@ function bladeItems(id, games) {
       { key: "friends", label: "Todos os amigos", sub: "Lista de amigos", icon: "x-friends", run: () => openFriends() },
       { key: "chat", label: "Conversas", sub: "Mensagens dos amigos", icon: "x-chat", run: () => openFriends() },
       { key: "invites", label: "Convites", sub: "Convites de jogo", icon: "x-mail", run: () => go("/invites") },
-      { key: "ach", label: "Conquistas", sub: "Progresso de conquistas dos seus jogos", icon: "x-achievements", run: () => openGuide(0, "ach") },
+      { key: "ach", label: "Conquistas", sub: "Progresso de conquistas dos seus jogos", icon: "x-achievements", run: () => openAch360() },
       { key: "comm", label: "Comunidade Steam", sub: "Grupos, guias e oficina", icon: "x-community", run: () => steamUrl("steam://url/CommunityHome") },
       { key: "profile", label: "Meu perfil", sub: "Seu perfil da Steam", icon: "icon-profile", run: () => steamUrl("steam://url/SteamIDMyProfile") },
       ...fr,
@@ -558,7 +872,7 @@ html:has(video[src*="deck_startup"]) :is(.x3b-root,#x3b-frame,#x3b-skin-bg){anim
   font-family:"X3B MC360",Tahoma,sans-serif;color:#39362d}
 .x3b-abs{position:absolute}
 .x3b-stage img{display:block}
-.x3b-tab{position:absolute;top:0;width:94px;transition:left .34s cubic-bezier(.22,.8,.25,1),opacity .34s ease}
+.x3b-tab{position:absolute;top:0;width:112px;transition:left .34s cubic-bezier(.22,.8,.25,1),opacity .34s ease}
 .x3b-tab-in{animation:x3b-tabin .62s cubic-bezier(.22,.8,.25,1) backwards;animation-delay:calc(var(--i,0) * 70ms + 120ms)}
 .x3b-vlabel{position:absolute;writing-mode:vertical-rl;font-size:17px;line-height:1;white-space:nowrap;color:#4c4c50;text-transform:lowercase}
 .x3b-item{position:absolute;box-sizing:border-box;display:flex;align-items:center;gap:14px;padding:0 13px;
@@ -569,6 +883,12 @@ html:has(video[src*="deck_startup"]) :is(.x3b-root,#x3b-frame,#x3b-skin-bg){anim
  .x3b-pane{position:absolute;inset:0;animation:x3b-in .36s cubic-bezier(.22,.8,.25,1)}
 @keyframes x3b-sheen{0%{background-position:135% 0}100%{background-position:-35% 0}}
 @keyframes x3b-glowp{from{opacity:.5}to{opacity:1}}
+.x3b-fl{display:inline-block;animation:x3b-float 5.2s ease-in-out infinite;will-change:transform}
+.x3b-flw{text-align:center;animation:x3b-flin .32s cubic-bezier(.22,.8,.25,1) backwards}
+.x3b-flsh{width:210px;height:12px;margin:5px auto 0;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.42),rgba(0,0,0,0));animation:x3b-flshk 5.2s ease-in-out infinite;will-change:transform,opacity}
+@keyframes x3b-float{0%,100%{transform:translateY(2px) rotate(-.5deg)}50%{transform:translateY(-7px) rotate(.5deg)}}
+@keyframes x3b-flshk{0%,100%{transform:scaleX(1);opacity:.95}50%{transform:scaleX(.82);opacity:.55}}
+@keyframes x3b-flin{from{opacity:0;transform:scale(.93)}to{opacity:1;transform:none}}
 .x3b-art::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.32) 0,rgba(255,255,255,.1) 22%,rgba(255,255,255,0) 40%),linear-gradient(0deg,rgba(0,0,0,.25) 0,rgba(0,0,0,0) 16%)}
 .x3b-item.sel::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,rgba(255,255,255,0) 38%,rgba(255,255,255,.9) 50%,rgba(255,255,255,0) 62%);background-size:260% 100%;background-repeat:no-repeat;mix-blend-mode:overlay;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);animation:x3b-sheen 2.6s ease-in-out infinite}
 .x3b-item.sel::before{content:"";position:absolute;left:3%;right:3%;top:-3px;bottom:-3px;pointer-events:none;background:linear-gradient(90deg,transparent,var(--glow,#fff),transparent) top/100% 2px no-repeat,linear-gradient(90deg,transparent,var(--glow,#fff),transparent) bottom/100% 2px no-repeat;filter:drop-shadow(0 0 5px var(--glow,#fff));animation:x3b-glowp 1.5s ease-in-out infinite alternate}
@@ -654,35 +974,44 @@ function getFogFrames() {
 
 // ---------- efeitos de fundo animados (por cima do fundo escolhido) e video de fundo ----------
 // cores dominantes da arte do jogo selecionado (para o fundo "Cores do jogo")
+// tres cores principais de uma imagem (guardadas por endereco)
+const artColCache = new Map();
+function artColors(url, cb) {
+  if (artColCache.has(url)) { cb(artColCache.get(url)); return; }
+  const im = new Image(); im.crossOrigin = "anonymous";
+  im.onload = () => {
+    let out = null;
+    safe(() => {
+      const cv = document.createElement("canvas"); cv.width = 24; cv.height = 24;
+      const x = cv.getContext("2d"); x.drawImage(im, 0, 0, 24, 24);
+      const d = x.getImageData(0, 0, 24, 24).data;
+      const bk = {};
+      for (let i = 0; i < d.length; i += 4) {
+        const r = d[i], g = d[i + 1], b = d[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b), sat = mx ? (mx - mn) / mx : 0;
+        if (mx < 40) continue;
+        let hue = 0; const df = mx - mn || 1;
+        if (mx === r) hue = ((g - b) / df + 6) % 6; else if (mx === g) hue = (b - r) / df + 2; else hue = (r - g) / df + 4;
+        const k = Math.floor(hue * 2), w = sat * sat * (mx / 255) + 0.02;
+        const e = bk[k] || (bk[k] = { w: 0, r: 0, g: 0, b: 0 });
+        e.w += w; e.r += r * w; e.g += g * w; e.b += b * w;
+      }
+      const top = Object.values(bk).sort((a, b) => b.w - a.w).slice(0, 3).map((e) => [Math.round(e.r / e.w), Math.round(e.g / e.w), Math.round(e.b / e.w)]);
+      while (top.length && top.length < 3) top.push(top[top.length - 1]);
+      const boost = (c0) => "rgb(" + c0.map((v) => Math.min(255, Math.round(v * 1.15 + 14))).join(",") + ")";
+      if (top.length) out = top.map(boost);
+    });
+    if (out) { if (artColCache.size > 80) artColCache.clear(); artColCache.set(url, out); }
+    cb(out);
+  };
+  im.onerror = () => cb(null);
+  im.src = url;
+}
 function useArtColors(url) {
   const [c, setC] = R.useState(null);
   R.useEffect(() => {
     if (!url) { setC(null); return undefined; }
     let alive = true;
-    const im = new Image(); im.crossOrigin = "anonymous";
-    im.onload = () => {
-      safe(() => {
-        const cv = document.createElement("canvas"); cv.width = 24; cv.height = 24;
-        const x = cv.getContext("2d"); x.drawImage(im, 0, 0, 24, 24);
-        const d = x.getImageData(0, 0, 24, 24).data;
-        const bk = {};
-        for (let i = 0; i < d.length; i += 4) {
-          const r = d[i], g = d[i + 1], b = d[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b), sat = mx ? (mx - mn) / mx : 0;
-          if (mx < 40) continue;
-          let hue = 0; const df = mx - mn || 1;
-          if (mx === r) hue = ((g - b) / df + 6) % 6; else if (mx === g) hue = (b - r) / df + 2; else hue = (r - g) / df + 4;
-          const k = Math.floor(hue * 2), w = sat * sat * (mx / 255) + 0.02;
-          const e = bk[k] || (bk[k] = { w: 0, r: 0, g: 0, b: 0 });
-          e.w += w; e.r += r * w; e.g += g * w; e.b += b * w;
-        }
-        const top = Object.values(bk).sort((a, b) => b.w - a.w).slice(0, 3).map((e) => [Math.round(e.r / e.w), Math.round(e.g / e.w), Math.round(e.b / e.w)]);
-        while (top.length && top.length < 3) top.push(top[top.length - 1]);
-        const boost = (c0) => "rgb(" + c0.map((v) => Math.min(255, Math.round(v * 1.15 + 14))).join(",") + ")";
-        if (alive && top.length) setC(top.map(boost));
-      });
-    };
-    im.onerror = () => { if (alive) setC(null); };
-    im.src = url;
+    artColors(url, (v) => { if (alive) setC(v); });
     return () => { alive = false; };
   }, [url]);
   return c;
@@ -707,7 +1036,7 @@ const videoUrl = (n) => VIDEO_BASE + encodeURIComponent(n);
 function videoHtml(st, bi) {
   const center = st.bgVideoFit === "center" && bi != null && bi >= 0;
   if (center) {
-    const N = BLADES.length, l = (64 + bi * TAB) / W * 100, r = (64 + (N - 1 - bi) * TAB) / W * 100;
+    const N = BLADES.length, l = sideL(bi) / W * 100, r = sideR(N - 1 - bi) / W * 100;
     return '<div style="position:absolute;left:' + l.toFixed(2) + '%;right:' + r.toFixed(2) + '%;top:0;bottom:0;background:#000;overflow:hidden;box-shadow:0 0 26px rgba(0,0,0,.55)"><video src="' + videoUrl(st.bgVideo) + '" autoplay loop muted playsinline disablepictureinpicture style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video>' +
       '<div style="position:absolute;inset:0;background:' + (st.style === "mica" ? "rgba(6,6,12,.3)" : "rgba(4,10,6,.18)") + '"></div></div>';
   }
@@ -866,9 +1195,9 @@ function GamerCardMica({ prof, st, accent, style, games, H }) {
     h("div", { style: { flex: 1, minWidth: 0, overflow: "hidden", display: "flex", flexDirection: "column", gap: 5 } },
       h("div", { style: { display: "flex", alignItems: "center", gap: 10, minWidth: 0 } },
         h("div", { style: { fontSize: 22, fontWeight: 700, lineHeight: 1.1, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis", flex: "0 1 auto", textShadow: "0 1px 4px rgba(0,0,0,.5)" } }, prof.name),
-        hasAch ? h("span", { style: { flex: "0 0 auto", display: "inline-flex", alignItems: "center", gap: 5, padding: "2px 10px 2px 3px", borderRadius: 14, fontSize: 15, fontWeight: 700, background: "rgba(0,0,0,.3)", border: "1px solid rgba(255,210,63,.6)", boxShadow: "0 0 10px rgba(255,210,63,.3)" } },
-          h("img", { src: tex("x-gscore"), alt: "", style: { width: 24, height: 24, imageRendering: "auto", filter: "invert(1) sepia(1) saturate(6) hue-rotate(-14deg) brightness(1.08) drop-shadow(0 0 5px rgba(255,200,60,.65)) drop-shadow(0 1px 2px rgba(0,0,0,.5))" } }),
-          fmtNum(prof.ach.unlocked)) : null),
+        hasAch ? h("span", { style: { flex: "0 0 auto", display: "inline-flex", alignItems: "center", gap: 5, padding: "2px 10px 2px 6px", borderRadius: 14, fontSize: 15, fontWeight: 700, background: "rgba(0,0,0,.3)", border: "1px solid rgba(255,210,63,.6)", boxShadow: "0 0 10px rgba(255,210,63,.3)" } },
+          h("svg", { width: 18, height: 18, viewBox: "0 0 24 24", fill: "none", stroke: "#ffd23f", strokeWidth: 2.3, strokeLinecap: "round", strokeLinejoin: "round" }, h("path", { d: GUIDE_ICON.trophy })),
+          fmtNum(prof.ach.unlocked) + " / " + fmtNum(prof.ach.total)) : null),
       st.motto ? h("div", { style: { fontSize: 13, lineHeight: 1.1, fontStyle: "italic", opacity: 0.8, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" } }, st.motto) : null,
       h("div", { style: { display: "grid", gridTemplateColumns: "auto auto", justifyContent: "space-between", columnGap: 8, rowGap: 6 } },
         cell("j", GUIDE_ICON.pad, fmtNum(games.length), "Jogos", "#4cd964"),
@@ -901,7 +1230,11 @@ function useStageSize(ref) {
   return s;
 }
 
-const TAB = 52;
+// blades encostadas uma na outra, como no 360 (antes ficavam a 52 px com 37 de desenho, e o fundo aparecia entre elas): TAB = passo, TABW = largura da peca
+const TAB = 44, TABW = 112;
+const tabL = (i) => 20 + i * TAB, tabR = (i) => 1280 - 110 - (BLADES.length - 1 - i) * TAB;
+const HEAD_DX = 75; // a blade ativa usa a mesma largura das outras: as curvas ficam iguais e encostam de cima a baixo
+const sideL = (n) => 98 + n * TAB, sideR = (n) => (n ? 74 + n * TAB : 64); // espaco tomado por n blades de cada lado (na esquerda conta a ativa)
 // pecas de topo e base originais em cada guia: [borda de fora (x1, x2), borda de dentro (x1, x2)], em px do palco de 1280
 const FOCUS_X = (() => {
   const t = { market: [[167, 1515, 185, 1497], [160, 1519, 184, 1492]], live: [[224, 1576, 242, 1559], [217, 1576, 241, 1549]], games: [[304, 1640, 321, 1624], [299, 1646, 323, 1620]],
@@ -909,7 +1242,7 @@ const FOCUS_X = (() => {
   const o = {}; Object.keys(t).forEach((k) => { o[k] = { top: t[k][0].map((v) => v / 1.5), bot: t[k][1].map((v) => v / 1.5) }; }); return o;
 })();
 // o nome da blade ativa fica no centro do entalhe da fita (a 44 ficava colado na borda direita do entalhe)
-const HEAD_LABEL_X = 33;
+const HEAD_LABEL_X = 51;
 // perfis (33 amostras de cima para baixo) medidos nas texturas: borda direita da fita ativa e borda esquerda das fitas da direita
 const HEADER_R = [78, 83, 87, 91, 94, 97, 100, 102, 105, 107, 108, 110, 111, 112, 113, 114, 114, 114, 113, 113, 112, 111, 110, 108, 106, 104, 101, 98, 95, 92, 88, 84, 78];
 const RIGHT_L = {
@@ -920,13 +1253,13 @@ const RIGHT_L = {
 };
 // moldura da pagina nativa: insets e recorte curvo que acompanham as fitas (unidades em px do palco de 1280)
 function pageFrame(bi) {
-  const N = BLADES.length, L0 = 64 + bi * TAB;
+  const N = BLADES.length, L0 = sideL(bi);
   const gap = 4;
   // borda esquerda reta no ponto mais largo da fita ativa (o webview da loja nao herda o recorte curvo da janela principal)
-  const left = L0 - 44 + Math.max.apply(null, HEADER_R) * 78 / 128 + gap;
+  const left = L0 - HEAD_DX + Math.max.apply(null, HEADER_R) * TABW / 128 + gap;
   const cutL = HEADER_R.map(() => 0);
   let rp, sc, x;
-  if (bi < N - 1) { rp = RIGHT_L[Math.min(3, N - (bi + 1))]; sc = 94 / 128; x = 1280 - 100 - (N - 1 - (bi + 1)) * TAB; }
+  if (bi < N - 1) { rp = RIGHT_L[Math.min(3, N - (bi + 1))]; sc = TABW / 128; x = tabR(bi + 1); }
   else { rp = RIGHT_L.runner; sc = 180 / 256; x = 1280 + 83 - 180; }
   const lmin = Math.min.apply(null, rp);
   const rightEdge = x + lmin * sc - gap;
@@ -965,7 +1298,7 @@ const PALETTES = {
 const CARD_BLADES = ["live", "games", "media"];
 function micaGeom(bi, H, id, home) {
   const N = BLADES.length;
-  const left = 64 + bi * TAB, right = 64 + (N - 1 - bi) * TAB;
+  const left = sideL(bi), right = sideR(N - 1 - bi);
   const bodyW = W - left - right;
   const top = CARD_BLADES.includes(id) ? Math.round(H * 0.35) + 30 : 112;
   const x0 = 36, areaW = bodyW - 72, y0 = top, areaH = H - top - 120, gap = 20;
@@ -1012,8 +1345,8 @@ function loadCollections(byId) {
 }
 function micaHomeItems(games, collections, openList) {
   const recents = games.filter((g) => g.last).slice(0, 12).map((g) => ({ key: "r" + g.id, label: g.name, sub: ago(g.last), game: g, run: () => openGame(g) }));
-  const tiles = [{ key: "all", label: "Meus jogos", sub: games.length + " jogos na biblioteca", icon: "x-games", run: () => openMyGames() },
-    { key: "ach", label: "Conquistas", sub: "Progresso de conquistas dos seus jogos", icon: "x-achievements", run: () => openGuide(0, "ach") }];
+  const tiles = [{ key: "all", label: "Meus jogos", sub: games.length + " jogos na biblioteca", icon: "x-games", run: () => bladesOut(() => openMyGames()) },
+    { key: "ach", label: "Conquistas", sub: "Progresso de conquistas dos seus jogos", icon: "x-achievements", run: () => openAch360() }];
   collections.forEach((c) => tiles.push({ key: "c" + c.id, label: c.name, sub: c.games.length + " jogos", icon: "icon-stack", run: () => openList(c.name, c.games) }));
   tiles.push({ key: "lib", label: "Biblioteca Steam", sub: "Abrir a biblioteca nativa do Steam", icon: "x-played", run: () => go("/library") });
   return { items: recents.concat(tiles), R: recents.length };
@@ -1060,13 +1393,11 @@ function StatusPill({ clock, style }) {
     h("path", { key: 3, d: "M9.2 16.1a4.8 4.8 0 0 1 5.6 0" }), h("circle", { key: 4, cx: 12, cy: 19.6, r: 1.1, fill: "currentColor", stroke: "none" })]);
   const vol = svg(22, [h("path", { key: 1, d: "M4 9.5h3.5L12 5.5v13l-4.5-4H4z", fill: "currentColor" }),
     h("path", { key: 2, d: "M15.5 9a4.2 4.2 0 0 1 0 6" }), h("path", { key: 3, d: "M18 6.5a8 8 0 0 1 0 11" })]);
-  const bat = s.bat ? svg(30, [h("rect", { key: 1, x: 2, y: 6, width: 22, height: 12, rx: 3 }),
-    h("rect", { key: 2, x: 25, y: 10, width: 3, height: 4, rx: 1, fill: "currentColor", stroke: "none" }),
-    h("rect", { key: 3, x: 4, y: 8, width: Math.max(1, 18 * Math.min(1, s.bat.level)), height: 8, rx: 1.5, fill: "currentColor", stroke: "none" })]) : null;
+  const bat = s.bat ? h("span", { style: { display: "inline-flex" }, dangerouslySetInnerHTML: { __html: batMica(s.bat.level, s.bat.charging, skinPal(settingsNow).accent || "#8fe030") } }) : null;
   return h("div", { className: "x3m-pill", style },
     h("span", { className: "x3m-ic", style: { opacity: s.online ? 1 : 0.35 } }, wifi),
     s.vol !== null ? h("span", { className: "x3m-ic" }, vol, h("span", null, Math.round(s.vol * 100) + "%")) : null,
-    s.bat ? h("span", { className: "x3m-ic" }, bat, h("span", null, (s.bat.charging ? "⚡" : "") + Math.round(s.bat.level * 100) + "%")) : null,
+    s.bat ? h("span", { className: "x3m-ic" }, bat, h("span", null, Math.round(s.bat.level * 100) + "%")) : null,
     h("span", { className: "x3m-sep" }),
     h("span", null, clockText(clock)));
 }
@@ -1110,15 +1441,15 @@ function ensureBladeTextures() {
         done();
       };
       im.onerror = done;
-      im.src = ASSET + n + sfx + ".png";
+      im.src = ASSET + n + sfx + ".webp";
     });
   });
 }
 function glassImg(src, style, op, extra) {
-  const m = /blades-.*-(blue|green|orange|purple|red|pink|magenta|neon|cyan|violet|yellow|flame|teal|gold)\.png$/.exec(src);
+  const m = /blades-.*-(blue|green|orange|purple|red|pink|magenta|neon|cyan|violet|yellow|flame|teal|gold)\.webp$/.exec(src);
   // blades pretas no Mica: vidro fume (o fundo aparece atraves), reflexo claro nas bordas e um brilho na cor do tema, so no formato da blade
-  if (/blades-.*-preto\.png$/.test(src)) {
-    const pal = skinPal(settingsNow), base = src.replace("-preto.png", ".png");
+  if (/blades-.*-preto\.webp$/.test(src)) {
+    const pal = skinPal(settingsNow), base = src.replace("-preto.webp", ".webp");
     const mask = (url) => ({ WebkitMaskImage: "url(" + url + ")", maskImage: "url(" + url + ")", WebkitMaskSize: "100% 100%", maskSize: "100% 100%", pointerEvents: "none" });
     const layer = (key, st) => h("div", { key, "aria-hidden": "true", style: { position: "absolute", ...style, ...mask(src), ...st, ...(extra || {}) } });
     return h(R.Fragment, null,
@@ -1133,13 +1464,13 @@ function glassImg(src, style, op, extra) {
   // Mica tem as proprias cores: a blade classica colorida NAO e usada; o vidro prateado original ganha um tom de vidro na cor do Mica (paleta), so no formato da blade
   if (m) {
     const mp = micaPal(settingsNow), pal = mp || PALETTES[TEX_PAL[m[1]]] || PALETTES.oceano;
-    const base = src.replace("-" + m[1] + ".png", ".png");
+    const base = src.replace("-" + m[1] + ".webp", ".webp");
     const shape = "url(" + base + ")";
     return h(R.Fragment, null,
       h("img", { src: base, "aria-hidden": "true", style: { position: "absolute", ...style, opacity: op, mixBlendMode: "screen", filter: "saturate(0) brightness(1.25) contrast(1.05)", ...(extra || {}) } }),
       h("div", { "aria-hidden": "true", style: { position: "absolute", ...style, background: "linear-gradient(180deg,color-mix(in srgb," + pal.accent + " 70%,#fff) 0,color-mix(in srgb," + pal.a + " 60%,transparent) 55%,color-mix(in srgb," + (mp ? mp.b + " 72%" : pal.c + " 55%") + ",transparent) 100%)", WebkitMaskImage: shape, maskImage: shape, WebkitMaskSize: "100% 100%", maskSize: "100% 100%", WebkitMaskRepeat: "no-repeat", maskRepeat: "no-repeat", opacity: Math.min(0.62, op * 1.9), mixBlendMode: "screen", ...(extra || {}) } }));
   }
-  const tinted = /blades-.*-glass\.png$/.test(src);
+  const tinted = /blades-.*-glass\.webp$/.test(src);
   return h("img", { src, "aria-hidden": "true", style: { position: "absolute", ...style, opacity: tinted ? Math.min(1, op * 1.9) : op, mixBlendMode: "screen", filter: tinted ? "brightness(1.1)" : "saturate(0) brightness(1.25) contrast(1.05)", ...(extra || {}) } });
 }
 // mini menu do botao Start, como o "Xbox Guide" do Xbox 360: painel central com abas laterais, lista com contadores e dicas de botoes
@@ -1274,12 +1605,46 @@ function bat360(level, charging) {
     '<rect x="1" y="1" width="31" height="18" rx="5" fill="url(#x3bat-s)"/><rect x="3.4" y="3.4" width="26.2" height="13.2" rx="3" fill="#1b2024"/><path d="M32 6h1.8a1.5 1.5 0 0 1 1.5 1.500v5a1.5 1.5 0 0 1-1.500 1.500H32z" fill="url(#x3bat-s)"/>' + bars +
     '<rect x="3.4" y="3.4" width="26.2" height="5.500" rx="2.500" fill="rgba(255,255,255,.22)"/>' + (charging ? '<path d="M19.500 1.500L11 11h5l-2.500 7.500L22.500 8.500h-5.2z" fill="#fff" stroke="#2b3136" stroke-width="1"/>' : "") + "</svg>";
 }
+// ---------- bateria do Mica (laminas de vidro que se acendem) e do Moderno (contorno com a curva da blade, cheio com o degrade) ----------
+// carga baixa fica vermelha; em tema vermelho ou laranja, amarela, para nao se confundir com a cor do tema
+const batLow = (c) => {
+  const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(c || "");
+  const [r, g, b] = m ? m.slice(1).map((x) => parseInt(x, 16)) : [0, 0, 0];
+  return r > 190 && g < 150 && b < 130 ? "#ffd23f" : "#ff4a4a";
+};
+const batMix = (c, p, o) => "color-mix(in srgb," + c + " " + p + "%," + o + ")";
+const batStop = (o, c) => '<stop offset="' + o + '" style="stop-color:' + c + '"/>';
+const batBolt = (x, k) => '<path transform="translate(' + x + " 11) scale(" + k + ')" d="M1.2-6L-4 1.2h3.2L-1.6 6 4-1.4H.7z" fill="#fff" stroke="rgba(0,0,0,.58)" stroke-width="1.4" stroke-linejoin="round" paint-order="stroke"/>';
+// pisca so tres vezes ao ficar fraca, para nao gastar bateria; o brilho de "carregando" obedece a economia de energia (nome x3...)
+const BAT_ANIM = "<style>@keyframes x3bat-run{0%{opacity:0;transform:none}40%{opacity:.8}100%{opacity:0;transform:translateX(var(--w))}}@keyframes x3bat-low{50%{opacity:.4}}.x3bat-run{animation:x3bat-run 1.8s ease-in-out infinite}.x3bat-low{animation:x3bat-low 1.2s ease-in-out 3}</style>";
+const batId = (...a) => "x3bat" + a.join("").replace(/[^\w]/g, "");
+function batMica(level, charging, accent) {
+  const v = Math.max(0, Math.min(1, level || 0)), low = v <= .2 && !charging, k = low ? batLow(accent) : accent, u = batId("m", k);
+  let s = "";
+  for (let i = 0; i < 4; i++) {
+    const f = Math.max(i === 0 && v > 0 ? .2 : 0, Math.min(1, v * 4 - i)), x = (1 + i * 8.6).toFixed(1);
+    const d = "M" + x + " 1.5h3.6c1.5 0 2.2 1.3 2.7 3.2 1.1 4.2 1.1 8.4 0 12.6-.5 1.9-1.2 3.2-2.7 3.2H" + x + "c1.2-1.4 1.7-2.6 2-4 .8-3.600.8-7.4 0-11-.3-1.4-.8-2.6-2-4z";
+    s += '<path d="' + d + '" fill="rgba(0,0,0,.25)" stroke="rgba(255,255,255,.42)" stroke-width=".8"/>' +
+      (f > .04 ? '<path d="' + d + '" fill="url(#' + u + ')" opacity="' + (low ? 1 : .35 + .65 * f).toFixed(2) + '" style="filter:drop-shadow(0 0 2px ' + k + ')"/>' : "");
+  }
+  return '<svg width="36" height="22" viewBox="0 0 36 22" role="img" aria-label="' + L("Bateria") + '" style="display:block;overflow:visible">' + BAT_ANIM + '<defs><linearGradient id="' + u + '" x1="0" y1="0" x2="0" y2="1">' +
+    batStop(0, batMix(k, 40, "#fff")) + batStop(.46, k) + batStop(1, batMix(k, 60, "#000")) + "</linearGradient></defs><g" + (low ? ' class="x3bat-low"' : "") + ">" + s + "</g>" + (charging ? batBolt(18, 1.15) : "") + "</svg>";
+}
+function batModern(level, charging, a, b) {
+  const v = Math.max(0, Math.min(1, level || 0)), low = v <= .2 && !charging, k = batLow(a), w = Math.max(3.5, 28.6 * v), X = (4.9 + w).toFixed(1), u = batId("d", low ? k : a + b);
+  const p = "M6 2h22c2.6 0 3.6 1.6 3.6 3.2 0 2.6 4.4 2.4 4.4 5v1.6c0 2.6-4.4 2.4-4.4 5 0 1.6-1 3.2-3.6 3.2H6a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4z";
+  return '<svg width="38" height="22" viewBox="0 0 38 22" role="img" aria-label="' + L("Bateria") + '" style="display:block;overflow:visible">' + BAT_ANIM + '<defs><linearGradient id="' + u + '" x1="0" y1="0" x2="1" y2="1">' +
+    (low ? batStop(0, batMix(k, 70, "#fff")) + batStop(1, k) : batStop(0, batMix(a, 80, "#fff")) + batStop(1, batMix(b, 86, "#fff"))) + '</linearGradient><clipPath id="' + u + 'c"><path d="' + p + '" transform="translate(3.3 3.08) scale(.827 .72)"/></clipPath></defs>' +
+    '<path d="' + p + '" fill="none" stroke="currentColor" stroke-width="1.7"/><g clip-path="url(#' + u + 'c)"><path d="M0 0H' + X + "c1.4 6 1.4 16 0 22H0z" + '" fill="url(#' + u + ')"' + (low ? ' class="x3bat-low"' : "") + "/>" +
+    (charging && w > 9 ? '<rect x="4" y="0" width="6" height="22" fill="#fff" opacity="0" class="x3bat-run" style="--w:' + (w - 7).toFixed(1) + 'px"/>' : "") + "</g>" + (charging ? batBolt(17, 1) : "") + "</svg>";
+}
+const batTheme = (st, level, charging) => (st.style === "modern" ? batModern(level, charging, mAccent(st), mAcc2(st)) : st.style === "mica" ? batMica(level, charging, skinPal(st).accent || "#8fe030") : bat360(level, charging));
 // bateria e hora no alto de cada blade
 function DashStatus({ style }) {
   const s = useStatus(), [now, setNow] = R.useState(new Date());
   R.useEffect(() => { const iv = setInterval(() => setNow(new Date()), 15000); return () => clearInterval(iv); }, []);
   return h("div", { className: "x3b-abs", style: { display: "flex", alignItems: "center", gap: 12, fontSize: 20, color: "#f7ede1", textShadow: "0 1px 2px rgba(0,0,0,.6)", ...style } },
-    s.bat ? h("span", { dangerouslySetInnerHTML: { __html: bat360(s.bat.level, s.bat.charging) } }) : null,
+    s.bat ? h("span", { dangerouslySetInnerHTML: { __html: batTheme(settingsNow, s.bat.level, s.bat.charging) } }) : null,
     h("span", null, clockText(now)));
 }
 // blade Comunidade: grade dos amigos online (quem esta jogando primeiro)
@@ -1416,7 +1781,7 @@ function achCss() {
     A + ".classic .orbw{filter:drop-shadow(0 5px 8px rgba(0,0,0,.6))}" +
     // Mica: mesma coreografia em vidro, na cor do tema
     A + ".mica{color:#f6f7fb}" +
-    A + ".mica .pill{background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.04) 48%,rgba(255,255,255,.02) 52%,rgba(255,255,255,.09)),rgba(18,20,36,.7);backdrop-filter:blur(22px) saturate(1.3);border:1.5px solid color-mix(in srgb,var(--acc) 55%,rgba(255,255,255,.45));box-shadow:0 0 22px color-mix(in srgb,var(--acc) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.35)}" +
+    A + ".mica .pill{background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.04) 48%,rgba(255,255,255,.02) 52%,rgba(255,255,255,.09)),rgba(18,20,36,.93);backdrop-filter:blur(22px) saturate(1.3);border:1.5px solid color-mix(in srgb,var(--acc) 55%,rgba(255,255,255,.45));box-shadow:0 0 22px color-mix(in srgb,var(--acc) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.35)}" +
     A + ".mica .txt{text-shadow:0 1px 6px rgba(0,0,0,.6)}" +
     A + ".mica .txt span{color:rgba(246,247,251,.82)}" +
     A + ".mica .shine{background:linear-gradient(90deg,transparent,rgba(255,255,255,.32),transparent)}" +
@@ -1622,7 +1987,8 @@ function fitNotice(w, root, width, height) {
   root.style.transformOrigin = "50% 50%";
   root.style.transform = "scale(" + k.toFixed(3) + ")";
 }
-const GAME_TOAST_CSS = ".x3b-gametoast{background:transparent !important;border:0 !important;box-shadow:none !important}.x3b-gametoast *{visibility:hidden !important}";
+// mais forte que as regras do tema para os avisos do Steam: sem isto a caixa do Steam aparecia atras do nosso aviso, como se fossem dois
+const GAME_TOAST_CSS = "html body .x3b-gametoast.x3b-gametoast.x3b-gametoast{background:transparent !important;border:0 !important;box-shadow:none !important;backdrop-filter:none !important;outline:0 !important}html body .x3b-gametoast.x3b-gametoast::before,html body .x3b-gametoast.x3b-gametoast::after{display:none !important}html body .x3b-gametoast.x3b-gametoast *{visibility:hidden !important}\n";
 function GameNotice({ o }) {
   const ref = R.useRef(null);
   R.useEffect(() => {
@@ -1684,7 +2050,7 @@ function holdNotice(o) {
   }, 2000);
 }
 function showAchievement(o) {
-  if (isEn()) o = { ...o, title: L(o.title), name: L(o.name), sub: L(o.sub), title2: L(o.title2), sub2: L(o.sub2) };
+  if (LANG !== "pt") o = { ...o, title: L(o.title), name: L(o.name), sub: L(o.sub), title2: L(o.title2), sub2: L(o.sub2) };
   if (runningApps().length) {
     // conquista: no centro (como no dashboard); amigos, bateria e download: no canto, como os avisos do Steam
     const center = settingsNow.inGame !== false && useComposition && !o.person && !o.battery && !o.download;
@@ -1705,7 +2071,7 @@ function showAchievement(o) {
     const ok = safe(() => {
       const d = mainDoc(); if (!d || !d.body) return false;
       // Classico (conquista e amigo online) = aviso do 360; Mica = aviso em vidro
-      const modern = settingsNow.style === "modern", original = !it.mica && !modern;
+      const modern = settingsNow.style === "modern" && !it.rare, original = !it.mica && !modern;
       const node = modern ? achModern(d, it) : original ? achClassic(d, { ...it, font: ASSET + "x360-convection.ttf", onStart: () => sfx(it.sound || SND("x360-achievement"), 0.7) }) : achPopup(d, it);
       if (!original) sfx(it.sound || "Achievement.ogg", 0.7);
       if (it.center) centerSize(node);
@@ -1799,20 +2165,20 @@ function startAch() {
     const g = app ? safe(() => String(window.appStore.GetAppOverviewByAppID(app).display_name || ""), "") : "";
     const name = a.strName || a.name || a.strDisplayName || "Conquista";
     const img = !a.strImage ? "" : /^https?:/i.test(a.strImage) ? a.strImage : "https://cdn.cloudflare.steamstatic.com/steamcommunity/public/images/apps/" + app + "/" + a.strImage;
-    const col = (settingsNow.style === "mica" ? skinPal(settingsNow).accent : CLASSIC_ACCENTS[themeKey(settingsNow, "green")]) || "#7ab800";
+    const col = (settingsNow.style === "modern" ? mAccent(settingsNow) : settingsNow.style === "mica" ? skinPal(settingsNow).accent : CLASSIC_ACCENTS[themeKey(settingsNow, "green")]) || "#7ab800";
     const sub = name + (g ? "  ·  " + g : "");
     if (settingsNow.achAnim === false) showToast({ title: "Conquista desbloqueada", sub, image: img, accent: col });
     else {
-      const mica = settingsNow.style === "mica";
+      const mica = settingsNow.style === "mica", canRare = mica || settingsNow.style === "modern";
       const base = { mica, accent: col, title: "Conquista desbloqueada", sub, name, image: img, orb: tex("x-orb"), gicon: tex("x-gscore") };
-      // conquista rara (so no Mica; no 360 da epoca nao existia)
-      const finish = (pct) => showAchievement(mica && settingsNow.achRare !== false && pct > 0 && pct < RARE_PCT ? { ...base, ...rareOpts(name, pct, g) } : base);
+      // conquista rara (Mica e Moderno; no 360 da epoca nao existia)
+      const finish = (pct) => showAchievement(canRare && settingsNow.achRare !== false && pct > 0 && pct < RARE_PCT ? { ...base, mica: true, ...rareOpts(name, pct, g) } : base);
       const now = Number(a.flAchieved);
-      if (!mica || settingsNow.achRare === false || now > 0) finish(now);
+      if (!canRare || settingsNow.achRare === false || now > 0) finish(now);
       else achGlobalPct(app, a).then(finish, () => finish(0));
     }
   }), null);
-  safe(() => { window.__x3bOpenGuide = openGuide; window.__x3bOpenColors = openColors; window.__x3bOpenSaver = openSaver; window.__x3bCloseSaver = closeSaver; window.__x3bNotice = showAchievement; window.__x3bThemeIcon = themeIcon; window.__x3bPower = () => powerMenu(); window.__x3bSkinCss = skinCss; window.__x3bMyGames = openMyGames; window.__x3bCloseMyGames = closeMyGames; window.__x3bCfgBars = syncCfgBars; window.__x3bDiscDemo = () => { const g = lastGameOf(loadGames()); if (g) spinDisc(g, () => {}); }; window.__x3bOpenVisual = openVisual; window.__x3bSet = setSetting; window.__x3bL = (t, lang) => { const o = LANG; LANG = lang || "en"; const r = L(t); LANG = o; return r; }; window.__x3bLookCss = (o) => kbLookCss(effSettings({ ...settingsRaw, ...o })) + cfgLookCss(effSettings({ ...settingsRaw, ...o })); window.__x3bKbCss = (o) => { const e = effSettings({ ...settingsRaw, ...o }); return skinCss(e, "main") + kbLookCss(e); }; window.__x3bCfgShot = (o) => { const e = effSettings({ ...settingsRaw, ...o }); return { css: skinCss(e, "main") + kbLookCss(e) + cfgLookCss(e), bg: skinBgHtml(e, 4, null) }; }; }); // ganchos de apoio para testes
+  safe(() => { window.__x3bOpenGuide = openGuide; window.__x3bOpenColors = openColors; window.__x3bOpenSaver = openSaver; window.__x3bCloseSaver = closeSaver; window.__x3bHud = showHud; window.__x3bOnGame = onGameScreen; window.__x3bLaunch = { open: launchOpen, close: launchClose, now: () => launchFx }; window.__x3bNotice = showAchievement; window.__x3bThemeIcon = themeIcon; window.__x3bPower = () => powerMenu(); window.__x3bSkinCss = skinCss; window.__x3bMyGames = openMyGames; window.__x3bCloseMyGames = closeMyGames; window.__x3bCfgBars = syncCfgBars; window.__x3bDiscDemo = () => { const g = lastGameOf(loadGames()); if (g) spinDisc(g, () => {}); }; window.__x3bOpenVisual = openVisual; window.__x3bSet = setSetting; window.__x3bL = (t, lang) => { const o = LANG; if (lang) LANG = lang; L_CACHE.clear(); const r = L(t); LANG = o; L_CACHE.clear(); return r; }; window.__x3bLookCss = (o) => kbLookCss(effSettings({ ...settingsRaw, ...o })) + cfgLookCss(effSettings({ ...settingsRaw, ...o })); window.__x3bKbCss = (o) => { const e = effSettings({ ...settingsRaw, ...o }); return skinCss(e, "main") + kbLookCss(e); }; window.__x3bCfgShot = (o) => { const e = effSettings({ ...settingsRaw, ...o }); return { css: skinCss(e, "main") + kbLookCss(e) + cfgLookCss(e), bg: skinBgHtml(e, 4, null) }; }; }); // ganchos de apoio para testes
   return () => safe(() => reg && reg.unregister && reg.unregister());
 }
 function guideItems(close) {
@@ -1853,11 +2219,14 @@ function guidePlugins() {
   const list = safe(() => (L.plugins || []).filter((p) => !hidden.includes(p.name) && p.name !== "Xbox 360 Blades"), []);
   return list;
 }
+// opcoes que nao existem no Moderno (cartao Silver / Gold, barra do CD, cores das texturas do 360)
+const M_NOT_HERE = /^Cartão do perfil|^Destaque do jogo|^Barra Continuar|^Cor do fundo|^Cor das blades|^Uma cor por blade|^Estilo do teclado/;
 function GuideModal({ closeModal, initialTab, mode, side }) {
   const [sel, setSel] = R.useState(0);
   const [tab, setTab] = R.useState(initialTab || 0);
   const [plug, setPlug] = R.useState(null);
   const [sub, setSub] = R.useState(null);
+  const subBack = R.useRef(0);
   const st = useSettings();
   const vids = useVideos();
   const steamItems = R.useMemo(() => guideItems(closeModal), []);
@@ -1901,20 +2270,22 @@ function GuideModal({ closeModal, initialTab, mode, side }) {
       { label: "Moderno: Jogos em vitrine", icon: "shelf", valueText: st.modernShelf === false ? "Desligado" : "Ligado", run: () => { setSetting("modernShelf", st.modernShelf === false); sfxMove(); } },
       { label: "Moderno: efeito Mica", icon: "layers", valueText: st.modernMica === false ? "Desligado" : "Ligado", run: () => { setSetting("modernMica", st.modernMica === false); sfxMove(); } },
       { label: "Moderno: modo escuro", icon: "moon", valueText: st.modernDark ? "Ligado" : "Desligado", run: () => { setSetting("modernDark", !st.modernDark); sfxMove(); } },
-      { label: "Moderno: cor do tema", iconEl: h("span", { style: { width: 18, height: 18, borderRadius: 4, flex: "none", background: mColors(st).b ? "linear-gradient(135deg," + mColors(st).a + "," + mColors(st).b + ")" : mColors(st).a, border: "1px solid rgba(0,0,0,.35)" } }), valueText: mColors(st).name + "  ›", run: () => { sfxOk(); closeGuide(); setTimeout(openColors, 200); } },
+      { label: "Moderno: uma cor por blade", icon: "columns", valueText: st.modernPerBlade ? "Ligado" : "Desligado", run: () => { setSetting("modernPerBlade", !st.modernPerBlade); sfxMove(); } },
+      { label: "Moderno: cor do tema", iconEl: h("span", { style: { width: 18, height: 18, borderRadius: 4, flex: "none", background: mColors(st).b ? "linear-gradient(135deg," + mColors(st).a + "," + mColors(st).b + ")" : mColors(st).a, border: "1px solid rgba(0,0,0,.35)" } }), valueText: (st.modernPerBlade ? "Por blade" : mColors(st).name) + "  ›", run: () => { sfxOk(); closeGuide(); setTimeout(openColors, 200); } },
     ] : []),
     { label: "Cor do fundo", iconEl: swatch(curTheme), valueText: (st.perBlade ? "Por blade" : CN[curTheme] || "") + "  ›", run: () => { setSub("bg"); setSel(0); sfxMove(); if (st.perBlade) showNotice("“Uma cor por blade” está ligada. Escolher uma cor aqui vai desligá-la."); } },
     { label: "Cor das blades", icon: "columns", iconEl: curBlade === "silver" ? null : swatch(curBlade === "auto" ? curTheme : curBlade), valueText: (st.perBlade ? "Por blade" : curBlade === "auto" ? "Igual ao fundo" : curBlade === "silver" ? "Prata" : CN[curBlade]) + "  ›", run: () => { setSub("blades"); setSel(0); sfxMove(); } },
     { label: "Vídeo: onde aparece", icon: "expand", valueText: st.bgVideoFit === "center" ? "Só no centro" : "Tela toda", run: () => { setSetting("bgVideoFit", st.bgVideoFit === "center" ? "full" : "center"); sfxMove(); } },
-    { label: "Vídeo de fundo", icon: "video", valueText: (st.bg === "video" && st.bgVideo ? vidName(st.bgVideo) : "Desligado") + "  ›", run: () => { setSub("video"); setSel(0); sfxMove(); } },
+    { label: "Vídeo de fundo", icon: "video", valueText: (st.bg === "video" && st.bgVideo ? vidName(st.bgVideo) : "Desligado") + "  ›", run: () => { subBack.current = sel; setSub("video"); setSel(0); sfxMove(); } },
     { label: "Fundo reage ao jogo", icon: "spark", valueText: st.bg === "gameglow" ? "Ligado" : "Desligado", run: () => { setSetting("bg", st.bg === "gameglow" ? "auto" : "gameglow"); sfxMove(); } },
     { label: "Textura das blades", icon: "texture", valueText: (BLADE_PATTERNS.find((o) => o[0] === (st.bladePattern || "none")) || BLADE_PATTERNS[0])[1], run: () => { const i = BLADE_PATTERNS.findIndex((o) => o[0] === (st.bladePattern || "none")); setSetting("bladePattern", BLADE_PATTERNS[(i + 1) % BLADE_PATTERNS.length][0]); sfxMove(); } },
     { label: "Cartão do perfil (Clássico)", icon: "card", valueText: st.cardTier === "gold" ? "Gold" : "Silver", run: () => { setSetting("cardTier", st.cardTier === "gold" ? "silver" : "gold"); sfxMove(); } },
     { label: "Barra Continuar jogo", icon: "disc", valueText: st.contBar === false ? "Desligada" : "Ligada", run: () => { setSetting("contBar", st.contBar === false); sfxMove(); } },
     { label: "Relógio", icon: "sun", valueText: st.clock12 === true ? "12 horas" : "24 horas", run: () => { setSetting("clock12", st.clock12 !== true); sfxMove(); } },
-    { label: "Vídeo de abertura", icon: "video", valueText: (bootOpts().find((o) => o[0] === boot.current) || [0, boot.current])[1], run: () => { const o = bootOpts(); setBoot(o[(o.findIndex((x) => x[0] === boot.current) + 1) % o.length][0]); refreshBoot(); sfxMove(); if (boot.ac) showNotice(BOOT_AC); } },
     { label: "Sons do tema", icon: "bell", valueText: st.sounds === false ? "Desligados" : "Ligados", run: () => { const on = st.sounds === false; setSetting("sounds", on); if (on) sfxMove(); } },
     { label: "Tamanho do texto", icon: "expand", valueText: (TEXT_OPTS.find((o) => o[0] === (Number(st.textScale) || 100)) || TEXT_OPTS[1])[1], run: () => { const i = TEXT_OPTS.findIndex((o) => o[0] === (Number(st.textScale) || 100)); setSetting("textScale", TEXT_OPTS[(i + 1) % TEXT_OPTS.length][0]); sfxMove(); } },
+    { label: "Capas da biblioteca", icon: "layers", valueText: coverOpt(st)[1], run: () => { setSetting("libCovers", COVER_OPTS[(COVER_OPTS.indexOf(coverOpt(st)) + 1) % COVER_OPTS.length][0]); sfxMove(); if (/^\/library(\/(tab|collection)|\/?$)/.test(String(safe(() => curPath(), "")))) showNotice("O novo tamanho aparece quando você abrir a Biblioteca de novo."); } },
+    { label: "Arte no topo da biblioteca (Moderno)", icon: "star", valueText: st.libArt === false ? "Desligada" : "Ligada", run: () => { setSetting("libArt", st.libArt === false); sfxMove(); if (/^\/library(\/(tab|collection)|\/?$)/.test(String(safe(() => curPath(), "")))) showNotice("O novo tamanho aparece quando você abrir a Biblioteca de novo."); } },
     { label: "Teclado", icon: "keys", valueText: "›", run: () => { sfxOk(); closeGuide(); setTimeout(openVisual, 200); } },
     { label: "Toque duplo abre o menu rápido", icon: "tap", valueText: st.dblQuick === false ? "Desligado" : "Ligado", run: () => { setSetting("dblQuick", st.dblQuick === false); sfxMove(); } },
     { label: "Avisos durante o jogo", icon: "bell", valueText: st.inGame === false ? "Desligado" : "Ligado", run: () => { setSetting("inGame", st.inGame === false); sfxMove(); } },
@@ -1949,7 +2320,7 @@ function GuideModal({ closeModal, initialTab, mode, side }) {
     const iv = setInterval(() => { if (safe(() => curPath(), from) !== from) { clearInterval(iv); closeModal(); } }, 250);
     return () => clearInterval(iv);
   }, [plug]);
-  const cancel = () => { if (sub === "bg" || sub === "blades" || sub === "video") { setSub("themes"); setSel({ bg: 2, blades: 3, video: 4 }[sub]); sfxBack(); return true; } if (sub) { setSub(null); setSel(0); sfxBack(); return true; } if (plug) { setPlug(null); sfxBack(); return true; } sfxMenuOut(); closeModal(); return true; };
+  const cancel = () => { if (sub === "bg" || sub === "blades" || sub === "video") { setSub("themes"); setSel(sub === "video" ? subBack.current : { bg: 2, blades: 3 }[sub]); sfxBack(); return true; } if (sub) { setSub(null); setSel(0); sfxBack(); return true; } if (plug) { setPlug(null); sfxBack(); return true; } sfxMenuOut(); closeModal(); return true; };
   const prof = R.useMemo(() => readProfile(), []);
   const mica = st.style === "mica";
   const bTex = (BLADES.find((b) => b.id === skinBladeId()) || BLADES[2]).tex;
@@ -1961,8 +2332,8 @@ function GuideModal({ closeModal, initialTab, mode, side }) {
   const running = rid && rid.length ? safe(() => String(window.appStore.GetAppOverviewByAppID(Array.from(rid)[0]).display_name || ""), "") : "";
   const modern = st.style === "modern";
   if (modern && !achList) {
-    if (sub === "themes") items = items.filter((it) => !/\(Mica\)|\(Clássico\)|^Cor do fundo|^Cor das blades|^Vídeo|^Fundo reage|^Textura das blades|^Uma cor por blade|^Estilo do teclado/.test(it.label))
-      .map((it) => ({ ...it, label: it.label.replace("Animação de conquista (360)", "Animação de conquista").replace("Indicador de volume Xbox", "Indicador de volume").replace("Teclado estilo Xbox", "Teclado do tema") }));
+    if (sub === "themes") items = items.filter((it) => !M_NOT_HERE.test(it.label))
+      .map((it) => ({ ...it, label: it.label.replace("Animação de conquista (360)", "Animação de conquista").replace("Indicador de volume Xbox", "Indicador de volume").replace("Teclado estilo Xbox", "Teclado do tema").replace("Conquista rara (Mica)", "Conquista rara") }));
     else if (!sub && tab === 0) items = [{ label: st.modernDark ? "Mudar para o modo claro" : "Mudar para o modo escuro", icon: "sun", run: () => { sfxMove(); mModeSwitch(); } }, ...items];
   }
   const menu = {
@@ -2091,11 +2462,11 @@ function achViewMica(v) {
       h("div", { style: { display: "flex", gap: 22 } }, orb("#2e9b25", "A", game ? "Selecionar" : "Ver conquistas"), orb("#c2312b", "B", "Voltar")),
       h("div", { style: { display: "flex", gap: 22 } }, orb("#d8b418", "Y", "Mudar ordem"), orb("#2a6fc4", "X", "Página do jogo"))),
     // blades de vidro, como no dashboard Mica
-    blade("blades-size1-left-nf", PL - 96, 94, 3, 0.32), vlabel(PL - 96 + 44, "guia", H * 0.275),
-    blade("blades-size4-header", PL - 44, 78, 4, 0.5), vlabel(PL - 44 + HEAD_LABEL_X, "conquistas", H * 0.225, { fontWeight: 600 }),
-    blade("blades-size1-right-nf", RX, 94, 5, 0.32),
-    h("div", { style: { position: "absolute", left: RX + 25, top: H * 0.17, width: 36, height: 36, zIndex: 6, borderRadius: "50%", overflow: "hidden", border: "2px solid " + accent, boxShadow: "0 0 12px " + accent } }, v.avatar ? h("img", { src: v.avatar, alt: "", style: { width: "100%", height: "100%", objectFit: "cover" } }) : null),
-    vlabel(RX + 30, gamertag, H * 0.275));
+    blade("blades-size1-left-nf", PL - 119, TABW, 3, 0.32), vlabel(PL - 119 + 54, "guia", H * 0.275),
+    blade("blades-size4-header", PL - 72, TABW, 4, 0.5), vlabel(PL - 72 + HEAD_LABEL_X, "conquistas", H * 0.225, { fontWeight: 600 }),
+    blade("blades-size1-right-nf", RX - 3, TABW, 5, 0.32),
+    h("div", { style: { position: "absolute", left: RX + 28, top: H * 0.17, width: 36, height: 36, zIndex: 6, borderRadius: "50%", overflow: "hidden", border: "2px solid " + accent, boxShadow: "0 0 12px " + accent } }, v.avatar ? h("img", { src: v.avatar, alt: "", style: { width: "100%", height: "100%", objectFit: "cover" } }) : null),
+    vlabel(RX + 33, gamertag, H * 0.275));
 }
 // ---------- Classico: a tela de conquistas do Guia do 360 (referencia enviada pelo usuario): painel prata com cabecalho cinza, linhas de duas linhas com o icone a direita, aba vertical com o nome e rodape escuro ----------
 const ACH_SORTS = { games: [["recent", "Jogos por último acesso"], ["name", "Jogos por nome"], ["done", "Jogos por progresso"]], list: [["date", "Conquistas por data"], ["name", "Conquistas por nome"], ["locked", "Bloqueadas primeiro"]] };
@@ -2151,7 +2522,7 @@ function achViewClassic(v) {
   }
   const orb = (col, key, size, dim) => btn360(key, Math.round(size * 1.12), dim);
   const hint = (col, key, label, rev, size) => h("div", { style: { display: "flex", alignItems: "center", gap: 9, flexDirection: rev ? "row-reverse" : "row", fontSize: 22 } }, orb(col, key, size || 27), label);
-  const edgeL = (j) => PL - 44 + SIL.h[j] * 78 + 1, edgeR = (j) => RX + SIL.s1[j] * 94 + 3;
+  const edgeL = (j) => PL - 72 + SIL.h[j] * TABW + 1, edgeR = (j) => RX - 3 + SIL.s1[j] * TABW + 3;
   const clip = "polygon(" + [0, 1, 2, 3, 4, 5].map((j) => (edgeL(j) - PX).toFixed(1) + "px " + (SIL_Y[j] * H).toFixed(1) + "px").concat([5, 4, 3, 2, 1, 0].map((j) => (edgeR(j) - PX).toFixed(1) + "px " + (SIL_Y[j] * H).toFixed(1) + "px")).join(",") + ")";
   const blade = (name, x, w, z, extra) => h("img", { src: bladeUrl(name), alt: "", style: { position: "absolute", left: x, top: 0, width: w, height: H, zIndex: z, ...extra } });
   const vlabel = (x, t, y) => h("div", { style: { position: "absolute", left: x, top: y, height: H * 0.45, width: 24, writingMode: "vertical-rl", fontSize: 20, whiteSpace: "nowrap", overflow: "hidden", color: darkBlade ? "#eef1f3" : "#3c4246", textShadow: darkBlade ? "0 1px 3px rgba(0,0,0,.85)" : "none", zIndex: 6 } }, t);
@@ -2174,11 +2545,11 @@ function achViewClassic(v) {
       h("div", { style: { position: "absolute", left: 112, bottom: 14, display: "flex", flexDirection: "column", gap: 4, color: "#fff", textShadow: "0 1px 2px rgba(0,0,0,.7)" } }, hint("#d8b418", "Y", "Mudar ordem"), hint("#2a6fc4", "X", "Página do jogo")),
       h("div", { style: { position: "absolute", right: 92, bottom: 14, display: "flex", flexDirection: "column", gap: 4, alignItems: "flex-end", color: "#fff", textShadow: "0 1px 2px rgba(0,0,0,.7)" } }, hint("#c2312b", "B", "Voltar", true), hint("#2e9b25", "A", "Selecionar", true))),
     // laminas: a esquerda a aba "guia" e o cabecalho da blade; a direita a aba com o nome do jogador e o anel de luz
-    blade("blades-size1-left-nf", PL - 96, 94, 3), vlabel(PL - 96 + 44, "guia", H * 0.275),
-    blade("blades-size4-header", PL - 44, 78, 4), vlabel(PL - 44 + HEAD_LABEL_X, "conquistas", H * 0.225),
-    blade("blades-size1-right-nf", RX, 94, 5),
-    h("div", { style: { position: "absolute", left: RX + 31, top: H * 0.205, width: 22, height: 22, borderRadius: "50%", zIndex: 6, background: "conic-gradient(from -90deg,#63c723 0 25%,#7f878c 0 100%)", WebkitMask: "radial-gradient(circle,transparent 38%,#000 42%)" } }),
-    vlabel(RX + 30, gamertag, H * 0.285));
+    blade("blades-size1-left-nf", PL - 119, TABW, 3), vlabel(PL - 119 + 54, "guia", H * 0.275),
+    blade("blades-size4-header", PL - 72, TABW, 4), vlabel(PL - 72 + HEAD_LABEL_X, "conquistas", H * 0.225),
+    blade("blades-size1-right-nf", RX - 3, TABW, 5),
+    h("div", { style: { position: "absolute", left: RX + 35, top: H * 0.205, width: 22, height: 22, borderRadius: "50%", zIndex: 6, background: "conic-gradient(from -90deg,#63c723 0 25%,#7f878c 0 100%)", WebkitMask: "radial-gradient(circle,transparent 38%,#000 42%)" } }),
+    vlabel(RX + 33, gamertag, H * 0.285));
 }
 function AchScreen({ closeModal }) {
   const st = useSettings();
@@ -2328,18 +2699,170 @@ function MicaSpot({ game, label, accent, style }) {
         h("div", { style: { display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 5 } },
           chip(ago(game.last), "a"), hours ? chip(hours, "h") : null, pct !== null ? chip("Conquistas " + pct + "%", "c") : null))));
 }
+// ---------- vitrine da Loja no Mica e no Classico: os mesmos jogos (capa, preco e desconto) que o Moderno mostra ----------
+const storeList = (data, cat) => (data && data.ok && data.cats && data.cats[M_STORE_TABS[cat][0]]) || [];
+const storePrice = (d, soon) => (soon ? h("b", null, "Em breve") : d.price ? [d.off ? h("s", { key: "o" }, mMoney(d.old, d.cur)) : null, h("b", { key: "p" }, mMoney(d.price, d.cur))] : h("b", null, "Grátis"));
+const storePic = (d) => [h("img", { key: d.img, className: "pc", src: d.img, alt: "", decoding: "async", onError: (e) => { e.currentTarget.style.visibility = "hidden"; } }), d.off ? h("em", { key: "of" }, "-" + d.off + "%") : null];
+// Mica: dois destaques, categorias, fileira que rola e atalhos, numa lista so; Z guarda quantos ha em cada faixa. null = sem dados (ficam os botoes de antes)
+function storeShelf(data, games) {
+  const cats = M_STORE_TABS.map((t, i) => i).filter((i) => storeList(data, i).length >= 3);
+  if (!cats.length) return null;
+  const cat = cats.includes(memory.storeCat) ? memory.storeCat : cats[0], soon = M_STORE_TABS[cat][0] === "coming_soon";
+  const deals = storeList(data, cat).map((d) => ({ key: "deal" + d.id, label: d.name, sub: soon ? "Em breve" : d.price ? mMoney(d.price, d.cur) + (d.off ? "  (-" + d.off + "%)" : "") : "Grátis", deal: d, soon, run: () => steamUrl("steam://store/" + d.id) }));
+  const by = new Map(bladeItems("market", games).map((i) => [i.key, i])), subOf = ["deals", "top", "new", "soon"];
+  const tabs = cats.map((i) => ({ key: "cat" + i, cat: i, label: M_STORE_TABS[i][1], sub: (by.get(subOf[i]) || {}).sub, run: () => web(M_STORE_TABS[i][2]) }));
+  const chips = ["store", "wish", "pts", "dl", "demo", "free"].map((k) => ({ ...by.get(k), chip: true, label: k === "wish" ? "Desejos" : k === "free" ? "Gratuitos" : k === "pts" ? "Pontos" : by.get(k).label }));
+  return { items: deals.slice(0, 2).concat(tabs, deals.slice(2), chips), cat, sel: cats.indexOf(cat), cats, a: 2, c: cats.length, r: deals.length - 2, t: chips.length };
+}
+function storeNav(d, cur, Z) {
+  const c0 = Z.a, r0 = c0 + Z.c, t0 = r0 + Z.r, off = Math.max(0, Math.min(memory.storeOff || 0, Math.max(0, Z.r - 4))), row = (x) => r0 + Math.min(Z.r - 1, off + x);
+  if (cur < c0) return d === "left" ? 0 : d === "right" ? 1 : d === "down" ? c0 + Z.sel : cur;
+  if (cur < r0) return d === "left" ? Math.max(c0, cur - 1) : d === "right" ? Math.min(r0 - 1, cur + 1) : d === "up" ? (cur - c0 < Z.c / 2 ? 0 : 1) : row(cur - c0);
+  if (cur < t0) return d === "left" ? Math.max(r0, cur - 1) : d === "right" ? Math.min(t0 - 1, cur + 1) : d === "up" ? c0 + Z.sel : t0 + Math.min(Z.t - 1, Math.round((cur - r0 - off) * (Z.t - 1) / 3));
+  return d === "left" ? Math.max(t0, cur - 1) : d === "right" ? Math.min(t0 + Z.t - 1, cur + 1) : d === "up" ? row(Math.round((cur - t0) * 3 / (Z.t - 1))) : cur;
+}
+// Classico: qual categoria o painel da direita mostra para cada linha da lista
+const STORE_ROW = { store: 0, deals: 0, top: 1, new: 2, soon: 3 };
+const STORE_CSS = `
+.x3st-in{position:absolute;inset:0;overflow:hidden}.x3st-in .pc{width:100%;height:100%;object-fit:cover;display:block}
+.x3st-in em,.x3st-c em{position:absolute;right:8px;top:8px;font-style:normal;font-weight:700;font-size:15px;line-height:1;padding:5px 8px;border-radius:7px;color:#fff;background:linear-gradient(180deg,#62b522,#3c8410);box-shadow:0 2px 6px rgba(0,0,0,.4);z-index:3}
+.x3st-in .t{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 10px;background:linear-gradient(0deg,rgba(8,9,16,.94) 35%,rgba(8,9,16,0))}
+.x3st-in .t>span,.x3st-c .t>span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.x3st-in .t>span{font-size:15px;font-weight:600}.x3st-in.big .t>span{font-size:20px;font-weight:700}
+.x3st-in s,.x3st-c s{opacity:.62;margin-right:8px;font-size:.86em}.x3st-in .t div{font-size:15px;margin-top:2px}.x3st-in.big .t div{font-size:17px}
+.x3st-l{width:100%;height:100%;display:flex;align-items:center;justify-content:center;gap:9px;padding:0 8px;box-sizing:border-box;font-size:16px;font-weight:600;white-space:nowrap}
+.x3st-l img{width:22px;height:22px;object-fit:contain;filter:grayscale(1) brightness(1.7)}
+.x3st-g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.x3st-c{position:relative;min-width:0;border-radius:8px;overflow:hidden;cursor:pointer;pointer-events:auto;border:2px solid rgba(255,255,255,.88);background:linear-gradient(180deg,#fbfbf8,#d9dbd6);box-shadow:0 3px 8px rgba(0,0,0,.35);color:#2a2619;text-shadow:none;transition:transform .12s ease,box-shadow .12s ease;animation:x3st-in .28s cubic-bezier(.22,.8,.25,1) backwards}
+.x3st-c .p{position:relative;overflow:hidden;background:#20242a}.x3st-c .pc{width:100%;height:100%;object-fit:cover;display:block}
+.x3st-c .p::after{content:"";position:absolute;inset:0 0 52% 0;background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,.04))}
+.x3st-c .t{padding:5px 9px 6px;line-height:1.22;font-size:16px}.x3st-c.on{transform:scale(1.045);border-color:#fff;box-shadow:0 0 0 3px #7fc416,0 0 18px rgba(255,255,255,.75),0 6px 14px rgba(0,0,0,.45);z-index:2}
+@keyframes x3st-in{from{opacity:0;transform:translateY(8px)}}
+`;
+function StorePanel({ list, cat, off, sel, H, pick, style }) {
+  const soon = M_STORE_TABS[cat][0] === "coming_soon", ph = Math.round(H * 0.158);
+  return h("div", { className: "x3b-abs", style }, h("style", null, STORE_CSS),
+    h("div", { style: { display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 9 } },
+      h("span", { className: "x3b-prev-t", style: { fontSize: 25 } }, M_STORE_TABS[cat][1]),
+      list.length > 4 ? h("span", { className: "x3b-sub", style: { fontSize: 16, color: "#5a5744" } }, (off + 1) + "–" + Math.min(list.length, off + 4) + " de " + list.length) : null),
+    h("div", { className: "x3st-g" }, list.slice(off, off + 4).map((d, n) => h("div", { key: cat + "-" + d.id, className: "x3st-c" + (sel === off + n ? " on" : ""), style: { animationDelay: n * 35 + "ms" }, onClick: () => pick(d) },
+      h("div", { className: "p", style: { height: ph } }, storePic(d)), h("div", { className: "t" }, h("span", null, d.name), h("div", null, storePrice(d, soon)))))));
+}
+// ---------- Classico: painel da direita de Jogos, Midia e Sistema (no lugar do logo da Steam), conforme a linha escolhida ----------
+const PANEL_CSS = `
+.x3pn{animation:x3st-in .26s cubic-bezier(.22,.8,.25,1) backwards}
+.x3pn-c{position:relative;border-radius:8px;overflow:hidden;cursor:pointer;pointer-events:auto;border:2px solid rgba(255,255,255,.88);background:#20242a;box-shadow:0 3px 8px rgba(0,0,0,.35);transition:transform .12s ease,box-shadow .12s ease;box-sizing:border-box}
+.x3pn-c>img{width:100%;height:100%;object-fit:cover;display:block}
+.x3pn-c.on,.x3pn-r.on{transform:scale(1.05);border-color:#fff;box-shadow:0 0 0 3px #7fc416,0 0 18px rgba(255,255,255,.75),0 6px 14px rgba(0,0,0,.45);z-index:2}.x3pn-r.on{transform:scale(1.02)}
+.x3pn-n{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;box-sizing:border-box;color:#fff;font-size:16px;line-height:1.15;text-shadow:0 1px 3px rgba(0,0,0,.7);overflow:hidden;background:radial-gradient(90% 50% at 50% 0,rgba(255,255,255,.5),rgba(255,255,255,.06) 70%,transparent),linear-gradient(180deg,color-mix(in srgb,var(--ac) 80%,#fff),color-mix(in srgb,var(--ac) 70%,#000) 55%,color-mix(in srgb,var(--ac) 40%,#000))}
+.x3pn-r{position:relative;display:flex;align-items:center;gap:12px;padding:7px 12px 7px 8px;border-radius:9px;cursor:pointer;pointer-events:auto;border:2px solid rgba(255,255,255,.88);background:linear-gradient(180deg,#fbfbf8,#d9dbd6);box-shadow:0 3px 8px rgba(0,0,0,.3);color:#2a2619;text-shadow:none;transition:transform .12s ease,box-shadow .12s ease;box-sizing:border-box}
+.x3pn-r .m{flex:1;min-width:0}.x3pn-r .m b{display:block;font-weight:400;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.x3pn-r .v{font-size:16px;opacity:.8;white-space:nowrap}
+.x3pn-b{height:9px;border-radius:5px;margin-top:5px;background:rgba(0,0,0,.2);box-shadow:inset 0 1px 2px rgba(0,0,0,.35);overflow:hidden}.x3pn-b i{display:block;height:100%;border-radius:5px;background:linear-gradient(180deg,#b5e84c,#6fae12 55%,#5b9a08)}
+.x3pn-k{border-radius:11px;border:2px solid rgba(255,255,255,.88);overflow:hidden;background:linear-gradient(180deg,#fbfbf8,#d5d8d2);box-shadow:0 3px 9px rgba(0,0,0,.35);color:#2a2619;text-shadow:none}
+.x3pn-k .h{padding:9px 16px;font-size:20px;background:linear-gradient(180deg,rgba(176,180,182,.9),rgba(212,215,216,.82));border-bottom:1px solid rgba(70,74,76,.45)}
+.x3pn-k .l{display:flex;justify-content:space-between;gap:14px;padding:9px 16px;font-size:18px;border-top:1px solid rgba(0,0,0,.1)}.x3pn-k .l:first-of-type{border-top:0}.x3pn-k .l span:last-child{opacity:.82;text-align:right}.x3pn-k .w{padding:0 16px 13px}.x3pn-k .x3pn-b{height:16px;border-radius:8px;margin-top:0}.x3pn-k .x3pn-b i{border-radius:8px}
+.x3pn-i{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:26px 24px}.x3pn-i .o{width:112px;height:112px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.4),inset 0 -10px 22px rgba(0,0,0,.25);background:radial-gradient(70% 45% at 50% 16%,rgba(255,255,255,.85),rgba(255,255,255,0)),radial-gradient(circle at 50% 60%,color-mix(in srgb,var(--ac) 85%,#fff),color-mix(in srgb,var(--ac) 65%,#000))}
+.x3pn-i .o img{width:56px;height:56px;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}.x3pn-i b{font-size:25px;font-weight:400}.x3pn-i span{font-size:18px;opacity:.82}
+`;
+function PanelArt({ src, name }) {
+  const [bad, setBad] = R.useState(null);
+  return src && bad !== src ? h("img", { src, alt: "", decoding: "async", onError: () => setBad(src) }) : h("div", { className: "x3pn-n" }, name);
+}
+const gb = (b) => { const v = b / 1e9; return v >= 1000 ? (v / 1000).toFixed(2).replace(".", DSEP()) + " TB" : Math.round(v) + " GB"; };
+// valores do sistema, lidos so enquanto a blade Sistema do Classico esta aberta
+function useSysPanel(active) {
+  const [v, setV] = R.useState({});
+  R.useEffect(() => {
+    if (!active) return undefined;
+    let alive = true; const regs = [], put = (o) => { if (alive) setV((p) => ({ ...p, ...o })); };
+    const read = async () => {
+      try { put({ disks: ((await window.SteamClient.InstallFolder.GetInstallFolders()) || []).filter((d) => d && d.nCapacity > 0) }); } catch (e) { /* sem discos */ }
+      try { const g = await window.SteamClient.System.Audio.GetDevices(), d = (g.vecDevices || []).find((x) => x.id === g.activeOutputDeviceId); if (d) put({ vol: d.flOutputVolume, out: String(d.sName || "") }); } catch (e) { /* sem audio */ }
+    };
+    read(); const iv = setInterval(read, 5000);
+    safe(() => regs.push(window.SteamClient.System.Display.RegisterForBrightnessChanges((b) => { if (b && typeof b.flBrightness === "number") put({ bri: b.flBrightness }); })));
+    safe(() => regs.push(window.SteamClient.System.RegisterForBatteryStateChanges((b) => { if (b && b.bHasBattery) put({ bat: { level: b.flLevel, charging: b.eACState === 2, secs: Number(b.nSecondsRemaining) || 0 } }); })));
+    return () => { alive = false; clearInterval(iv); regs.forEach((r) => safe(() => r && r.unregister && r.unregister())); };
+  }, [active]);
+  return v;
+}
+function useShots(active) {
+  const [v, setV] = R.useState([]);
+  R.useEffect(() => {
+    if (!active) return undefined;
+    let alive = true;
+    Promise.resolve(safe(() => window.SteamClient.Screenshots.GetAllAppsLocalScreenshots(), [])).then((r) => { if (alive && Array.isArray(r)) setV(r.filter((x) => x && x.strUrl).sort((a, b) => (b.nCreated || 0) - (a.nCreated || 0)).slice(0, 8)); }).catch(() => {});
+    return () => { alive = false; };
+  }, [active]);
+  return v;
+}
+const albumUrl = (a) => safe(() => { const ap = window.appStore, ov = ap.GetAppOverviewByAppID(a.id); return [].concat(ap.GetCachedAlbumCoverURLs(ov) || [], ap.GetAlbumCoverURLsForApp(ov) || [])[0]; }, null) || artUrl(a);
+function achPanel(byId) {
+  return safe(() => [...window.appAchievementProgressCache.m_achievementProgress.mapCache.values()].filter((v) => v && v.total && v.unlocked && byId.get(v.appid))
+    .sort((a, b) => b.percentage - a.percentage).slice(0, 10).map((v) => ({ key: "a" + v.appid, game: byId.get(v.appid), done: v.unlocked, total: v.total, pct: Math.round(v.percentage), run: () => openGame(byId.get(v.appid)) })), []);
+}
+// o que mostrar em cada linha: { kind, title, cols, per, list } (so listas podem ser percorridas com X) ou null (fica a previa de antes)
+function classicPanel(blade, it, c) {
+  if (!it || it.game) return null;
+  const covers = (title, gs, max) => (gs.length ? { kind: "covers", title, cols: 4, per: 8, list: gs.slice(0, max || 16).map((g) => ({ key: "g" + g.id, game: g, run: () => openGame(g) })) } : null);
+  const info = { kind: "info", list: [], item: it }, k = it.key;
+  if (blade === "games") {
+    if (k === "lib") return covers("Jogados recentemente", c.games);
+    if (k === "mine") { const f = c.collections.find((x) => x.id === "favorite"); return f ? covers("Favoritos", f.games) : covers("Jogados recentemente", c.games); }
+    if (k === "ach") { const l = achPanel(c.byId); return l.length ? { kind: "ach", title: "Conquistas", cols: 1, per: 5, list: l } : info; }
+  }
+  if (blade === "media") {
+    if (k === "shots") return c.shots.length ? { kind: "shots", title: "Capturas de tela", cols: 2, per: 4, list: c.shots.map((x, n) => ({ key: "s" + (x.hHandle || n), src: /^https?:/.test(x.strUrl) ? x.strUrl : "https://steamloopback.host/" + x.strUrl, run: () => go("/media/grid") })) } : { ...info, note: "Nenhuma captura ainda" };
+    if (k === "colls" && c.col.current) { const o = c.collections.find((x) => x.id === c.col.current.id); if (o) return covers(o.id === "favorite" ? "Favoritos" : o.name, o.games, 1e4); }
+    if (k === "colls") return c.collections.length ? { kind: "colls", title: "Coleções", cols: 1, per: 5, list: c.collections.map((x, n) => ({ key: "c" + x.id, col: x, run: () => c.openCol(x.id, n) })) } : info;
+    if (k === "music") { const l = mAppList(M_APP_TABS.find((t) => t[0] === "music"), c.games); return l.length ? { kind: "music", title: "Trilhas sonoras", cols: 3, per: 6, list: l.slice(0, 12).map((g) => ({ key: "m" + g.id, game: g, run: () => openGame(g) })) } : info; }
+  }
+  if (blade === "system") {
+    const v = c.sys, pc = (x) => Math.round(x * 100) + "%", on = navigator.onLine, even = (x) => 2 * Math.floor(Math.round(x) / 2);
+    const wifi = safe(() => window.SystemNetworkStore.m_bWifiEnabled, undefined), d0 = (v.disks || []).reduce((a, d) => [a[0] + d.nCapacity, a[1] + d.nFreeSpace], [0, 0]);
+    const batTxt = v.bat ? pc(v.bat.level) + (v.bat.charging ? L("  ·  carregando") : "") : "—";
+    const card = (title, rows) => ({ kind: "card", list: [], cards: [{ title, rows }] });
+    if (k === "settings") return card("Este aparelho", [["Bateria", batTxt], ["Rede", on ? "Conectado" : "Sem conexão"], ["Espaço livre", d0[0] ? gb(d0[1]) + L(" de ") + gb(d0[0]) : "—"], ["Volume", v.vol === undefined ? "—" : pc(v.vol)], ["Brilho", v.bri === undefined ? "—" : pc(v.bri)]]);
+    if (k === "net") return card("Rede", [["Internet", on ? "Conectado" : "Sem conexão"], ["Wi-Fi", wifi === undefined ? "—" : wifi ? "Ligado" : "Desligado"], ["Amigos online", String(safe(() => window.friendStore.m_FriendsUIFriendStore.online_friends.length, 0))]]);
+    if (k === "mem" && d0[0]) return { kind: "card", list: [], cards: v.disks.slice(0, 2).map((d) => ({ title: d.strUserLabel || (d.bIsFixed === false ? "Cartão ou disco externo" : "Disco interno"), bar: 1 - d.nFreeSpace / d.nCapacity, rows: [["Espaço livre", gb(d.nFreeSpace)], ["Itens instalados", String((d.vecApps || []).length)], ["Usado", gb(d.nCapacity - d.nFreeSpace) + L(" de ") + gb(d.nCapacity)]] })) };
+    if (k === "disp") { const w = safe(() => mainDoc().defaultView, window); return { kind: "card", list: [], cards: [{ title: "Exibição", bar: v.bri, rows: [["Resolução", even(w.innerWidth * w.devicePixelRatio) + " × " + even(w.innerHeight * w.devicePixelRatio)], ["Brilho", v.bri === undefined ? "—" : pc(v.bri)]] }] }; }
+    if (k === "snd" && v.vol !== undefined) return { kind: "card", list: [], cards: [{ title: "Áudio", bar: v.vol, rows: (v.out ? [["Saída", v.out]] : []).concat([["Volume", pc(v.vol)]]) }] };
+    if (k === "bat" && v.bat) return { kind: "card", list: [], cards: [{ title: "Bateria e energia", bar: v.bat.level, rows: [["Estado", v.bat.charging ? "Carregando" : v.bat.level > .99 ? "Carregada" : "Na bateria"]].concat(!v.bat.charging && v.bat.secs > 60 ? [["Tempo restante", Math.floor(v.bat.secs / 3600) + " h " + String(Math.floor(v.bat.secs % 3600 / 60)).padStart(2, "0") + " min"]] : [], [["Carga", pc(v.bat.level)]]) }] };
+  }
+  return info;
+}
+function ClassicPanel({ p, off, sel, H, accent, pick, style }) {
+  const list = p.list.slice(off, off + p.per), on = (n) => (sel === off + n ? " on" : ""), g = 12, iw = 932;
+  const cur = p.list[sel === null ? off : sel];
+  const head = p.title ? h("div", { style: { display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 9 } }, h("span", { className: "x3b-prev-t", style: { fontSize: 25 } }, p.title),
+    p.list.length > p.per ? h("span", { className: "x3b-sub", style: { fontSize: 16, color: "#5a5744" } }, (off + 1) + "–" + Math.min(p.list.length, off + p.per) + " de " + p.list.length) : null) : null;
+  const w = iw - (iw * 0.45 + 58) - 34, cw = (w - g * (p.cols - 1)) / p.cols, grid = { display: "grid", gridTemplateColumns: "repeat(" + p.cols + ",1fr)", gap: g };
+  let body = null;
+  if (p.kind === "covers" || p.kind === "music" || p.kind === "shots") body = [h("div", { key: "g", style: grid }, list.map((x, n) => h("div", { key: x.key, className: "x3pn-c" + on(n), style: { height: Math.round(cw * (p.kind === "covers" ? 1.5 : p.kind === "music" ? 1 : 0.625)) }, onClick: () => pick(x) },
+    h(PanelArt, { src: x.src || (p.kind === "music" ? albumUrl(x.game) : artUrl(x.game)), name: x.game ? x.game.name : "" })))),
+    cur && cur.game ? h("div", { key: "t", className: "x3b-prev-t", style: { marginTop: 14, fontSize: 21, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, sel === null ? "" : cur.game.name, sel === null || p.kind === "music" ? null : h("span", { className: "x3b-sub", style: { fontSize: 16, marginLeft: 12, color: "#5a5744" } }, ago(cur.game.last))) : null];
+  else if (p.kind === "ach") body = h("div", { style: { display: "grid", gap: 9 } }, list.map((x, n) => h("div", { key: x.key, className: "x3pn-r" + on(n), onClick: () => pick(x) },
+    h("div", { style: { position: "relative", width: 34, height: 48, borderRadius: 5, overflow: "hidden", flex: "0 0 auto" }, className: "x3pn-t" }, h(PanelArt, { src: artUrl(x.game), name: "" })),
+    h("div", { className: "m" }, h("b", null, x.game.name), h("div", { className: "x3pn-b" }, h("i", { style: { width: x.pct + "%" } }))), h("span", { className: "v" }, x.done + " / " + x.total))));
+  else if (p.kind === "colls") body = h("div", { style: { display: "grid", gap: 9 } }, list.map((x, n) => h("div", { key: x.key, className: "x3pn-r" + on(n), onClick: () => pick(x) },
+    h("div", { style: { display: "flex", flex: "0 0 auto" } }, x.col.games.slice(0, 3).map((q, i) => h("div", { key: q.id, className: "x3pn-t", style: { position: "relative", width: 34, height: 48, borderRadius: 5, overflow: "hidden", marginLeft: i ? -12 : 0, border: "1px solid #fff", boxShadow: "0 1px 4px rgba(0,0,0,.4)", zIndex: 3 - i } }, h(PanelArt, { src: artUrl(q), name: "" })))),
+    h("div", { className: "m" }, h("b", null, x.col.id === "favorite" ? "Favoritos" : x.col.name)), h("span", { className: "v" }, x.col.games.length === 1 ? "1 jogo" : x.col.games.length + " jogos"))));
+  else if (p.kind === "card") body = h("div", { style: { display: "grid", gap: 14 } }, p.cards.map((c, n) => h("div", { key: n, className: "x3pn-k" }, h("div", { className: "h" }, c.title), c.rows.map((r) => h("div", { key: r[0], className: "l" }, h("span", null, r[0]), h("span", null, r[1]))), c.bar === undefined ? null : h("div", { className: "w" }, h("div", { className: "x3pn-b" }, h("i", { style: { width: Math.round(c.bar * 100) + "%" } }))))));
+  else body = h("div", { className: "x3pn-k x3pn-i" }, h("div", { className: "o" }, h("img", { src: tex(p.item.icon || "icon-games"), alt: "" })), h("b", null, p.item.label), h("span", null, p.note || p.item.sub));
+  return h("div", { className: "x3b-abs", style: { ...style, "--ac": accent } }, h("style", null, STORE_CSS + PANEL_CSS + ".x3pn-t img{width:100%;height:100%;object-fit:cover;display:block}"), h("div", { className: "x3pn", key: (p.item ? p.item.key : p.title || p.cards[0].title) + p.kind }, head, body));
+}
 function micaStage(c) {
-  const { H, k, bi, blade, items, cur, menu, dir, mg, pal, games, view, home, nRow, st, prof, barOn } = c;
+  const { H, k, bi, blade, items, cur, menu, dir, mg, pal, games, view, home, nRow, st, prof, barOn, shelf } = c;
   const N = BLADES.length;
   const { left, bodyW } = mg;
   const tabs = BLADES.map((bl, i) => {
     if (i === bi) return null;
     const isLeft = i < bi;
-    const x = isLeft ? 26 + i * TAB : W - 100 - (N - 1 - i) * TAB;
+    const x = isLeft ? tabL(i) : tabR(i);
     const size = Math.min(3, isLeft ? i + 1 : N - i);
     return h("div", { key: bl.id, className: "x3b-tab" + (st.intro === false ? "" : " x3b-tab-in"), style: { left: x, height: H, zIndex: 20 + (isLeft ? i + 1 : N - i), "--i": isLeft ? i : N - 1 - i, transitionDelay: Math.abs(i - bi) * 22 + "ms", "--x3b-from": (isLeft ? -80 : 80) + "px" } },
       glassImg(tex("blades-size" + size + "-" + (isLeft ? "left" : "right") + "-nf"), { inset: 0, width: "100%", height: "100%" }, 0.32),
-      h("span", { className: "x3b-vlabel x3m-vl", style: { top: H * 0.275, left: isLeft ? 44 : 29 } }, bl.label));
+      h("span", { className: "x3b-vlabel x3m-vl", style: { top: H * 0.275, left: isLeft ? 54 : 36 } }, bl.label));
   });
   const card = (it, on, st, small) => {
     const art = it.game ? artUrl(it.game) : null;
@@ -2350,7 +2873,13 @@ function micaStage(c) {
       "--acc": pal.accent, animation: "x3m-cardin .38s cubic-bezier(.22,.8,.25,1) backwards" + (on ? ", x3m-breathe 2.2s ease-in-out infinite alternate" : ""), animationDelay: Math.round(((st.left || 0) / W + (st.top || 0) / 720) * 170 + 80) + "ms" + (on ? ", 0ms" : ""),
     };
     let inner;
-    if (it.game) {
+    if (it.deal || it.cat !== undefined || it.chip) {
+      style.transform = on ? "scale(" + (it.deal ? 1.03 : 1.05) + ")" : "scale(1)"; // blocos largos: crescem menos para nao encostar nos vizinhos
+      if (it.cat !== undefined) { style.borderRadius = 999; if (shelf && it.cat === shelf.cat) { style.background = "color-mix(in srgb," + pal.accent + " 52%,rgba(20,20,30,.5))"; style.opacity = 1; } }
+      if (it.deal) style.opacity = 1;
+      inner = it.deal ? h("div", { className: "x3st-in" + (small ? "" : " big") }, storePic(it.deal), h("div", { className: "t" }, h("span", null, it.label), h("div", null, storePrice(it.deal, it.soon))))
+        : h("div", { className: "x3st-l" }, it.chip ? h("img", { src: tex(it.icon || "icon-games"), alt: "" }) : null, it.label);
+    } else if (it.game) {
       inner = art
         ? h("img", { src: art, style: { width: "100%", height: "100%", objectFit: "cover", display: "block" } })
         : h("div", { className: "x3m-noart" }, it.game.name);
@@ -2364,7 +2893,17 @@ function micaStage(c) {
     return h("div", { key: it.key, className: "x3m-card" + (on ? " sel" : ""), style }, inner);
   };
   let cells, sections = null;
-  if (home) {
+  if (shelf) {
+    const g = 14, x = mg.x0, w = mg.areaW, tabH = 38, chipH = 50, room = H - 122 - 108 - tabH - chipH - g * 3, h1 = Math.round(room * 0.54), h2 = room - h1;
+    const r0 = shelf.a + shelf.c, t0 = r0 + shelf.r, off = Math.max(0, Math.min(memory.storeOff || 0, Math.max(0, shelf.r - 4)));
+    const at = (i, n, cnt, top, height, small) => { const cw = (w - g * (cnt - 1)) / cnt; return card(items[i], !barOn && i === cur, { left: x + n * (cw + g), top, width: cw, height }, small); };
+    const y2 = 108 + h1 + g, y3 = y2 + tabH + g, y4 = y3 + h2 + g;
+    cells = [h("style", { key: "stc" }, STORE_CSS)];
+    for (let i = 0; i < shelf.a; i++) cells.push(at(i, i, 2, 108, h1));
+    for (let i = 0; i < shelf.c; i++) cells.push(at(shelf.a + i, i, shelf.c, y2, tabH, true));
+    for (let i = 0; i < Math.min(4, shelf.r); i++) cells.push(at(r0 + off + i, i, 4, y3, h2, true));
+    for (let i = 0; i < shelf.t; i++) cells.push(at(t0 + i, i, shelf.t, y4, chipH, true));
+  } else if (home) {
     const visRow = mg.cols, gap = mg.gap, cw = mg.cw, ch = mg.ch, tc = mg.tc;
     const gridW = visRow * cw + (visRow - 1) * gap;
     const ox = mg.x0 + Math.max(0, (mg.areaW - gridW) / 2);
@@ -2393,7 +2932,7 @@ function micaStage(c) {
   }
   const curItem = items[cur];
   const title = view ? view.title : blade.label;
-  const counter = view || blade.id !== "games" ? "   ·   " + (cur + 1) + " / " + items.length : "";
+  const counter = shelf ? "" : view || blade.id !== "games" ? "   ·   " + (cur + 1) + " / " + items.length : "";
   const menuW = 380;
   const menuEl = menu && menu.guide ? h(GuideBox, { menu, st: c.st, accent: pal.accent, bi, prof, H }) : menu
     ? h("div", { className: "x3b-abs", style: { inset: 0, zIndex: 60, background: "rgba(0,0,0,.45)" } },
@@ -2410,7 +2949,7 @@ function micaStage(c) {
     glassImg(tex("blades-runner-left"), { left: -83, top: 0, width: 180, height: H, zIndex: 1, animation: st.intro === false ? undefined : "x3b-runl .8s cubic-bezier(.22,.8,.25,1) backwards" }, 0.16),
     glassImg(tex("blades-runner-right"), { right: -83, top: 0, width: 180, height: H, zIndex: 1, animation: st.intro === false ? undefined : "x3b-runr .8s cubic-bezier(.22,.8,.25,1) backwards" }, 0.16),
     tabs,
-    h("div", { className: "x3b-abs", style: { left: left - 44, top: 0, width: 78, height: H, zIndex: 40, transition: "left .34s cubic-bezier(.22,.8,.25,1)", pointerEvents: "none" } },
+    h("div", { className: "x3b-abs", style: { left: left - HEAD_DX, top: 0, width: TABW, height: H, zIndex: 40, transition: "left .34s cubic-bezier(.22,.8,.25,1)", pointerEvents: "none" } },
       glassImg(tex("blades-size4-header"), { inset: 0, width: "100%", height: "100%" }, 0.5),
       h("span", { className: "x3b-vlabel x3m-vl", style: { left: HEAD_LABEL_X, top: H * 0.225, fontWeight: 600 } }, blade.label)),
     h("div", { className: "x3b-abs", style: { left, top: 0, width: bodyW, height: H, zIndex: 10, overflow: "hidden", transition: "left .34s cubic-bezier(.22,.8,.25,1)" } },
@@ -2435,29 +2974,139 @@ function watchMainMenu() {
   const open = safe(() => window.DFL.Router.WindowStore.GamepadUIMainWindowInstance.m_MenuStore.GetOpenSideMenu() === window.DFL.EOpenSideMenu.Main, false);
   if (open !== mainMenuWasOpen) { mainMenuWasOpen = open; sfx(SND(open ? "blades-menu-open" : "blades-guide-close"), 0.6); }
 }
+// liga a blade do fundo (janela principal) ao conteudo do menu rapido (janela do Steam): os dois deslizam com a mesma animacao, no mesmo instante
+let qamHook = null;
+// tamanho das capas na Biblioteca: a grade do Steam recebe a largura e o espaco menores no momento em que e criada, e ela mesma refaz
+// colunas, linhas, rolagem e foco. So a grade da Biblioteca (nem colecoes, nem prateleiras) tem estes campos juntos
+const COVER_OPTS = [["small", "Pequenas (mais jogos)", 0.7, 0.62], ["medium", "Médias", 0.87, 0.8], ["steam", "Grandes (do Steam)", 1, 1]];
+const coverOpt = (st) => COVER_OPTS.find((o) => o[0] === st.libCovers) || COVER_OPTS[0];
+// Moderno com a arte no topo: 6, 7 ou 8 capas por linha (Grandes, Medias, Pequenas), enchendo o espaco entre as blades (medidas do desenho de 1280)
+const LIB_COLS = { small: 8, medium: 7, steam: 6 };
+const libArtOn = (st) => isLive() && enabledNow && st.style === "modern" && st.libArt !== false && st.skin !== false && st.frame !== false;
+function libGrid() {
+  return safe(() => {
+    if (!libArtOn(settingsNow)) return null;
+    const u = mainDoc().defaultView.innerWidth / 1280, g = modPageFrame("/library"), n = LIB_COLS[coverOpt(settingsNow)[0]], gx = Math.round(20 * u), gy = Math.round(22 * u);
+    return { w: Math.floor((u * 12.8 * (100 - g.left - g.right) - 48 * u - 2 - (n - 1) * gx) / n), gx, gy };
+  }, null);
+}
+function coverProps(p) {
+  if (!p || typeof p !== "object") return p;
+  if (Array.isArray(p.childSections)) {
+    const o = coverOpt(settingsNow), on = isLive() && enabledNow && settingsNow.skin !== false;
+    const lg = on ? libGrid() : null;
+    // a rolagem rapida por letra usa a altura guardada em cada secao: muda junto com a grade
+    p.childSections.forEach((c) => {
+      if (!c || !c.childWidth || !c.childHeight) return;
+      if (!c.x3bCover) c.x3bCover = { h: c.childHeight, g: c.nGridRowGap };
+      c.childHeight = on ? (lg ? lg.w : Math.round(c.childWidth * o[2])) * c.x3bCover.h / c.childWidth : c.x3bCover.h;
+      c.nGridRowGap = lg ? lg.gy : on ? Math.round(c.x3bCover.g * o[3]) : c.x3bCover.g;
+    });
+    return p;
+  }
+  // a grade repassa os mesmos campos para a peca interna (ja com iItemsPerRow): so a de fora e reduzida
+  if (p.iItemsPerRow === undefined && p.refItemsPerRow && p.gridClassName && p.childWidth && p.paddingLeft === 8 && isLive() && enabledNow && settingsNow.skin !== false) { const lg = libGrid(); return lg ? { ...p, childWidth: lg.w, gridColumnGap: lg.gx } : { ...p, childWidth: Math.round(p.childWidth * coverOpt(settingsNow)[2]) }; }
+  return p;
+}
+let coverUndo = null;
+function hookCovers() {
+  const J = window.SP_JSX;
+  if (coverUndo || !J || typeof J.jsx !== "function") return;
+  const orig = J.jsx, mine = function (t, p, k) { return orig.call(this, t, p && (p.childSections || p.refItemsPerRow) ? safe(() => coverProps(p), p) : p, k); };
+  J.jsx = mine;
+  coverUndo = () => { if (J.jsx === mine) J.jsx = orig; coverUndo = null; };
+}
+let qamScaled = false;
+function qamHookOk() { return !!(qamHook && qamHook.box.isConnected && qamHook.slide.isConnected && qamHook.slide.ownerDocument.defaultView); }
+function qamUnhook() { if (qamHook) safe(() => qamHook.obs.disconnect()); qamHook = null; }
+function qamHookUp() {
+  if (qamHookOk()) return true;
+  qamUnhook();
+  return safe(() => {
+    const doc = mainDoc(), box = doc && doc.querySelector(".vAH3wKorak0-");
+    if (!box) return false;
+    // a janela do menu so e alcancavel pelo portal do React que a preenche
+    let f = box[Object.keys(box).find((k) => k.startsWith("__reactFiber"))], qd = null;
+    for (let up = 0; f && !qd && up < 12; up++) {
+      f = f.return;
+      const todo = [f && f.child];
+      for (let n = 0; todo.length && n < 3000; n++) {
+        const x = todo.pop();
+        if (!x) continue;
+        const d = x.tag === 4 && x.stateNode && x.stateNode.containerInfo && x.stateNode.containerInfo.ownerDocument;
+        if (d && d.getElementById("QuickAccess-NA")) { qd = d; break; }
+        todo.push(x.sibling, x.child);
+      }
+    }
+    const na = qd && qd.getElementById("QuickAccess-NA"), slide = na && na.closest(".nYSRqsISvko-");
+    if (!slide) return false;
+    const obs = new (doc.defaultView.MutationObserver)(() => { if (!isLive()) { obs.disconnect(); return; } qamFollow(); });
+    [box, slide].forEach((e) => obs.observe(e, { attributes: true, attributeFilter: ["class"] }));
+    qamHook = { box, slide, obs };
+    return true;
+  }, false);
+}
+function qamHookLeft() {
+  const r = qamHook.box.getBoundingClientRect(), sw = qamHook.box.ownerDocument.defaultView.innerWidth;
+  return r.width && r.x <= sw - 360 ? Math.max(0, Math.round(r.x)) : null;
+}
+function qamFollow() {
+  if (!qamHookOk()) return;
+  safe(() => {
+    const slide = qamHook.slide, open = slide.classList.contains("K5gxAOC-Crk-");
+    if (open) { qamLeftNow = qamHookLeft(); syncQamStrip(true); }
+    const el = mainDoc().getElementById("x3b-qamstrip");
+    if (!el) return;
+    const a = slide.getAnimations().find((x) => x.transitionProperty === "transform");
+    if (!a) { if (open && el.__x3bA) { el.__x3bA.cancel(); el.__x3bA = null; } return; }
+    if (el.__x3bSrc === a) return;
+    const t = a.effect.getTiming(), win = slide.ownerDocument.defaultView;
+    const kf = a.effect.getKeyframes().map((k) => ({ x: new win.DOMMatrix(k.transform).e, easing: k.easing, offset: k.offset }));
+    // o navegador devolve estes valores em pixels da tela (ja multiplicados pela escala da interface), e nao em px do CSS
+    if (Math.max(...kf.map((k) => Math.abs(k.x))) > (slide.classList.contains("Zvt57afU2Ro-") ? 854 : 348) + QL.peek + 2) qamScaled = true;
+    const div = qamScaled ? win.devicePixelRatio || 1 : 1;
+    kf.forEach((k) => { k.transform = "translateX(" + k.x / div + "px)"; delete k.x; });
+    const b = el.animate(kf, { duration: t.duration, delay: t.delay, easing: t.easing, fill: "both" });
+    b.currentTime = a.currentTime;
+    // as duas janelas tem relogios proprios: acerta o inicio pelo mesmo instante real
+    a.ready.then(() => safe(() => { if (el.__x3bA === b && a.startTime !== null) b.startTime = a.startTime + win.performance.timeOrigin - el.ownerDocument.defaultView.performance.timeOrigin; }), () => {});
+    if (el.__x3bA) el.__x3bA.cancel();
+    el.__x3bA = b; el.__x3bSrc = a;
+  });
+}
 function QamWatch() {
   const v = safe(() => window.DFL.useQuickAccessVisible(), false);
   R.useEffect(() => {
     if (!isLive()) return undefined;
     const doc = mainDoc();
     if (doc && doc.documentElement) doc.documentElement.classList.toggle("x3b-qam", !!v);
-    qamLeftNow = null;
+    qamLeftNow = v && qamHookUp() ? qamHookLeft() : null;
     if (qamSoundArmed) sfx(SND(v ? "blades-guide-open" : "blades-guide-close"), 0.6);
     qamSoundArmed = true;
     syncQamStrip(!!v);
-    return () => { const d = mainDoc(); if (d && d.documentElement) d.documentElement.classList.remove("x3b-qam"); syncQamStrip(false); };
+    if (v) qamFollow();
+    return () => { const d = mainDoc(); if (d && d.documentElement) d.documentElement.classList.remove("x3b-qam"); if (v) syncQamStrip(false); };
   }, [v]);
-  // acompanha a posicao real da janela do menu rapido
+  R.useEffect(() => {
+    qamHookUp();
+    const iv = setInterval(() => { if (!isLive()) { clearInterval(iv); qamUnhook(); return; } qamHookUp(); }, 1500);
+    return () => clearInterval(iv);
+  }, []);
+  // acompanha a posicao real da janela do menu rapido (a consulta ao backend so vale quando a ligacao direta nao existe)
   R.useEffect(() => {
     if (!v || !isLive()) return undefined;
     const fn = callBackend("qam_left");
     if (!fn) return undefined;
     let live = true;
     const tick = async () => {
+      if (qamHookOk()) { const n = qamHookLeft(); if (n !== qamLeftNow) { qamLeftNow = n; syncQamStrip(true); } return; }
       const x = await safe(() => fn(), -1);
+      if (qamHookOk()) return;
       const sw = (safe(() => mainDoc().defaultView.innerWidth, 0)) || 1431;
       // so o modo largo (chat/perfil de amigo, janela inteira de 855 px na tela) muda a posicao; o estreito usa sempre a borda direita
-      const nx = typeof x === "number" && x >= 200 && x <= sw - 360 ? x : null;
+      // com a interface ampliada a janela larga e maior que a tela e comeca antes dela (x negativo): o painel comeca na borda. -1 = sem resposta
+      if (x === -1) return;
+      const nx = typeof x === "number" && x > -400 && x <= sw - 360 ? Math.max(0, x) : null;
       if (live && nx !== qamLeftNow) { qamLeftNow = nx; syncQamStrip(true); }
     };
     tick();
@@ -2478,34 +3127,30 @@ function syncQamStrip(open) {
     const doc = mainDoc();
     if (!doc || !doc.body) return;
     const st = settingsNow;
-    const want = open && enabledNow && st.skin !== false && st.footer === false && !onGameScreen();
+    const want = open && enabledNow && st.skin !== false && st.footer === false && !onGameScreen() && effMode(st, curPath()) !== "menu";
     let el = doc.getElementById("x3b-qamstrip");
     if (!want) { if (el) el.remove(); return; }
     const T = qamTotal(st);
     // vidro e fita num so elemento, do topo ao fim da tela, atras da janela do menu (que fica transparente): sem emenda
     const blur = st.style === "mica" ? ";backdrop-filter:blur(20px) saturate(1.25);-webkit-backdrop-filter:blur(20px) saturate(1.25)" : "";
-    const mp = mPal(st);
+    const mp = mPal(st), wide = qamLeftNow !== null && safe(() => doc.defaultView.innerWidth, 0) - qamLeftNow > 420;
     // atras do menu: o dashboard desfocado (para nada vazar pelo vidro); abaixo da janela: o mesmo fundo, coluna e borda do menu
-    // altura real da faixa abaixo da barra de cima: a janela do menu acaba 40 px antes do fim da tela (no Big Picture
-    // no Desktop a tela e mais baixa que os 800 do modo Jogo)
-    const tall = st.style === "modern" && st.modernTopBar !== false ? Math.min(766, safe(() => doc.defaultView.innerHeight, 805) - 39) : 766;
-    const rest = "inset(" + (tall - 40) + "px 0 0 0)";
-    const under = !mMica(st) ? '<div style="position:absolute;left:0;top:0;width:100%;height:' + tall + 'px;clip-path:' + rest + ';background:' + mp.page + '"></div>'
-      : '<div style="position:absolute;left:0;top:0;width:100%;height:' + tall + 'px;backdrop-filter:blur(26px) saturate(1.15);-webkit-backdrop-filter:blur(26px) saturate(1.15)"></div><div style="position:absolute;left:0;top:0;width:100%;height:' + tall + 'px;clip-path:' + rest + ';background:' + mQend(mp.dark, mp.acc, 0.97) + '"></div>';
-    const column = '<div style="position:absolute;left:0;top:0;width:72px;height:' + tall + 'px;clip-path:' + rest + ';background:' + modQamEdge(mp).replace(/"/g, "&quot;") + ',' + (mMica(st) ? (mp.dark ? "rgba(255,255,255,.05)" : "rgba(255,255,255,.5)") : mp.panel) + '"></div>';
-    const html = st.style === "modern" ? '<div style="position:absolute;inset:0;clip-path:' + modQamClip(726 * tall / (tall - 40)) + '">' + under + column + "</div>" : '<div style="position:absolute;inset:0;background:' + qamPanelBg(st, "full").replace(/"/g, "'") + ';clip-path:' + qamClip(T, T) + blur + '"></div>' +
-      '<div style="position:absolute;left:0;top:0;width:72px;height:' + T + 'px;background:url(' + tex("blades-size1-right-nf") + ') 0 0/100% ' + T + 'px no-repeat"></div>';
-    // sem a barra de cima sobra uma faixa acima do menu: completa com o mesmo fundo e a borda da blade
-    let out = html, top = "calc(100vh - 766px)";
-    if (st.style === "modern" && st.modernTopBar !== false) {
-      const mp2 = mPal(st), mica2 = mMica(st);
-      const base = !mica2 ? mp2.page : mMix(mp2.acc, mp2.dark ? 20 : 16, "rgba(" + (mp2.dark ? "18,20,23," : "242,243,245,") + "0.97)");
-      const tint = mica2 ? (mp2.dark ? "rgba(255,255,255,.05)" : "rgba(255,255,255,.5)") : mp2.panel;
-      // a curva da blade continua para cima (no topo da tela ela esta 4 px mais para dentro que no topo da janela)
-      const cap = '<div style="position:absolute;left:0;right:0;top:0;height:41px;clip-path:polygon(22px 0,100% 0,100% 100%,18px 100%);background:linear-gradient(90deg,' + tint + " 0 72px,transparent 72px),linear-gradient(" + base + "," + base + ')"></div>' +
-        '<svg width="34" height="41" viewBox="0 0 34 41" style="position:absolute;left:0;top:0;overflow:visible"><path d="M 29 0 L 25 41" stroke="' + (mica2 ? (mp2.dark ? "#3a3d42" : "#e3e4e6") : mp2.line) + '" stroke-width="5" fill="none"/><path d="M 23 0 L 19 41" stroke="' + (mica2 ? mp2.acc : mp2.line) + '" stroke-width="2" fill="none"/></svg>';
-      out = cap + '<div style="position:absolute;left:0;right:0;top:39px;bottom:0">' + html + "</div>";
-      top = "0px";
+    const html = '<div style="position:absolute;inset:0;background:' + (st.style === "mica" ? qamPanelBg(st, "full") : menuBody(st, wide ? "50% 0/100% 100% no-repeat" : "-210px 0/830px 100% no-repeat")).replace(/"/g, "'") + ';clip-path:' + qamClip(QL.w, QL.x) + blur + '"></div>' +
+      '<div style="position:absolute;left:' + QL.x + 'px;top:0;width:' + QL.w + 'px;height:' + T + 'px;background:url(' + tex("blades-size1-right-nf") + ') 0 0/100% ' + T + 'px no-repeat"></div>';
+    let out = html, top = "calc(100vh - 766px)", peek = QL.peek;
+    if (st.style === "modern") {
+      // a blade inteira, do topo (ou de baixo da barra de cima) ao fim da tela: so aparece onde a janela do menu nao cobre
+      const mica = mMica(st), cap = qamTop(st), full = safe(() => doc.defaultView.innerHeight, 805) - (39 - cap);
+      const q = (x) => x.replace(/"/g, "&quot;"), box = (y, hgt, inner) => '<div style="position:absolute;left:0;right:0;top:' + y + "px;height:" + hgt + 'px;overflow:hidden">' + inner + "</div>";
+      const base = !mica ? mp.page : mMix(mp.acc, mp.dark ? 20 : 16, "rgba(" + (mp.dark ? "18,20,23," : "242,243,245,") + "0.97)"), end = !mica ? mp.page : mQend(mp.dark, mp.acc, 0.97);
+      const col = (y) => '<div style="position:absolute;left:0;top:' + -y + "px;width:72px;height:" + full + "px;background:" + q(qamBladeSvg(mp)) + ' 0 0/72px 100% no-repeat"></div>';
+      const glass = mica ? '<div style="position:absolute;inset:0;backdrop-filter:blur(26px) saturate(1.15);-webkit-backdrop-filter:blur(26px) saturate(1.15)"></div>' : "";
+      peek = QAM_PEEK;
+      out = '<div style="position:absolute;left:0;top:0;width:72px;height:' + full + "px;background:" + q(qamPeekSvg(mp)) + ' 0 0/72px 100% no-repeat"></div>' +
+        '<div style="position:absolute;left:' + peek + "px;right:0;top:0;height:" + full + "px;clip-path:" + modQamClip(full + "px", 0) + '">' + glass +
+        (cap ? box(0, cap + 1, '<div style="position:absolute;inset:0;background:' + base + '"></div>' + col(0)) : "") +
+        box(full - 41, 41, '<div style="position:absolute;inset:0;background:' + end + '"></div>' + col(full - 41)) + "</div>";
+      top = 39 - cap + "px";
     }
     if (st.style !== "modern" && st.modernTopBar !== false) {
       // sem a barra de cima o menu vai ate o alto da tela: a mesma peca (fundo e fita da blade) e esticada do topo ao fim, sem emenda
@@ -2519,7 +3164,7 @@ function syncQamStrip(open) {
       el.style.cssText = "position:fixed;right:0;bottom:0;top:calc(100vh - 766px);overflow:hidden;z-index:2147483600;pointer-events:none";
       doc.body.appendChild(el);
     }
-    el.style.left = qamLeftNow !== null ? qamLeftNow + "px" : "calc(100vw - 348px)";
+    el.style.left = qamLeftNow !== null ? qamLeftNow - peek + "px" : "calc(100vw - " + (348 + peek) + "px)";
     el.style.top = top;
     if (el.dataset.k !== out) { el.innerHTML = out; el.dataset.k = out; }
   });
@@ -2539,8 +3184,40 @@ function Dashboard() {
   const openList = (title, list) => { memory.pos = { ...memory.pos, "games:v": 0 }; setPosState(memory.pos); setView({ title, games: list }); };
   const home = R.useMemo(() => micaHomeItems(games, collections, openList), [games, collections]);
   const pk = (v, id) => (id === "games" && v ? "games:v" : id);
+  // Loja com jogos de verdade: no Mica vira a propria grade; no Classico ocupa o painel da direita (X entra nele, B volta para a lista)
+  const storeData = useStoreData(BLADES[bi].id === "market");
+  const [, storeTick] = R.useState(0);
+  const shelf = isMica && BLADES[bi].id === "market" ? storeShelf(storeData, games) : null;
+  const panelRef = R.useRef(null); // Classico: indice do jogo escolhido no painel
+  // varredura entre blades (so no Classico): guarda de qual blade se veio
+  const swRef = R.useRef({ bi, prev: null, dir: 1, n: 0 }), bootRef = R.useRef(null);
+  if (swRef.current.bi !== bi) swRef.current = { bi, prev: calmMotion() ? null : swRef.current.bi, dir: bi > swRef.current.bi ? 1 : -1, n: swRef.current.n + 1 };
+  if (bootRef.current === null) { bootRef.current = !isMica && bootOpen && st.intro !== false && !calmMotion(); if (!isMica) bootOpen = false; }
+  R.useEffect(() => { const t = setTimeout(() => { if (swRef.current.prev !== null) { swRef.current.prev = null; storeTick((n) => n + 1); } }, 420); return () => clearTimeout(t); }, [bi]);
+  R.useEffect(() => {
+    if (!bootRef.current) return undefined;
+    // as portas da abertura saem da tela depois de abertas (com o video do Steam na frente, a abertura espera ele acabar)
+    const iv = setInterval(() => { if (safe(() => mainDoc().querySelector("video[src*=deck_startup]"), null)) return; clearInterval(iv); setTimeout(() => { bootRef.current = false; storeTick((n) => n + 1); }, 1700); }, 200);
+    return () => clearInterval(iv);
+  }, []);
+  const colRef = R.useRef(null); // colecao aberta dentro do painel: { id, at } (at = linha para onde o B volta)
+  const setPanel = (v) => { if (v === null) colRef.current = null; panelRef.current = v; storeTick((n) => n + 1); };
+  const openCol = (id, at) => { colRef.current = { id, at }; setPanel(0); };
+  const leavePanel = () => { const c = colRef.current; colRef.current = null; setPanel(c ? c.at : null); sfxBack(); };
+  const panelCtx = { games, collections, byId: gameById, col: colRef, openCol, shots: useShots(!isMica && BLADES[bi].id === "media"), sys: useSysPanel(!isMica && BLADES[bi].id === "system") };
+  const panelList = () => {
+    const s = stateRef.current;
+    if (s.style === "mica" || barRef.current || !BLADES[s.bi] || BLADES[s.bi].id === "live") return null;
+    const id = BLADES[s.bi].id, it = bladeItems(id, s.games)[s.pos[id] || 0];
+    if (id === "market") {
+      const cat = it ? STORE_ROW[it.key] : undefined, list = cat === undefined ? [] : storeList(s.storeData, cat).slice(0, 8);
+      if (list.length) return { store: true, cat, cols: 2, per: 4, list: list.map((d) => ({ ...d, run: () => steamUrl("steam://store/" + d.id) })) };
+    }
+    return s.view ? null : classicPanel(id, it, s.panelCtx);
+  };
   const itemsFor = (id) => {
     const s = stateRef.current;
+    if (id === "market" && s.style === "mica" && s.shelf) return s.shelf.items;
     if (id === "games" && s.style === "mica") return s.view ? listItems(s.view.games) : s.home.items;
     return bladeItems(id, s.games);
   };
@@ -2550,7 +3227,7 @@ function Dashboard() {
   const setBi = (v) => { memory.bi = v; setBiState(v); };
   const setPos = (v) => { memory.pos = v; setPosState(v); };
   const stateRef = R.useRef({});
-  stateRef.current = { bi, pos, games, style: st.style, view, home, layout: stateRef.current.layout, visible: stateRef.current.visible };
+  stateRef.current = { bi, pos, games, style: st.style, view, home, shelf, storeData, panelCtx, layout: stateRef.current.layout, visible: stateRef.current.visible };
   const fitRef = R.useRef(null);
   const { H, k } = useStageSize(fitRef);
   const N = BLADES.length;
@@ -2582,6 +3259,16 @@ function Dashboard() {
       }
       return;
     }
+    if (panelRef.current !== null) {
+      const p = panelList(), i = panelRef.current;
+      if (!p || !p.list.length || d === "bprev" || d === "bnext") { panelRef.current = null; colRef.current = null; } // troca de blade: sai do painel e segue
+      else {
+        const co = p.cols, n = d === "left" ? (i % co ? i - 1 : -1) : d === "right" ? (i % co === co - 1 ? i : i + 1) : d === "up" ? i - co : d === "down" ? i + co : d === "pageup" ? Math.max(0, i - p.per) : Math.min(p.list.length - 1, i + p.per);
+        if (d === "left" && n < 0) { leavePanel(); return; }
+        if (n < 0 || n >= p.list.length || n === i) { sfxEnd(); return; }
+        setPanel(n); sfxMove(); return;
+      }
+    }
     if (d === "bprev" || d === "bnext" || (s.style !== "mica" && (d === "left" || d === "right"))) {
       const step = d === "left" || d === "bprev" ? -1 : 1;
       const n = Math.max(0, Math.min(N - 1, s.bi + step));
@@ -2598,6 +3285,16 @@ function Dashboard() {
       const n0 = homeNav(d, cur, R0, items.length - R0, tc0, tc0);
       if (n0 !== cur) { setPos({ ...s.pos, [key]: n0 }); sfxMove(); } else if (d === "down" && barGame()) { setBar(true); sfxMove(); } else sfxEnd();
       return;
+    }
+    if (id === "market" && s.style === "mica" && s.shelf) {
+      const Z = s.shelf, r0 = Z.a + Z.c;
+      const c0 = Math.min(cur, items.length - 1);
+      // L2/R2 trocam de categoria; andar sobre as categorias tambem ja mostra cada uma
+      const page0 = d === "pageup" || d === "pagedown", n0 = page0 ? Z.a + Math.max(0, Math.min(Z.c - 1, Z.sel + (d === "pageup" ? -1 : 1))) : storeNav(d, c0, Z);
+      if (n0 === c0) { if (d === "down" && barGame()) { setBar(true); sfxMove(); } else sfxEnd(); return; }
+      if (n0 >= Z.a && n0 < r0 && Z.cats[n0 - Z.a] !== Z.cat) { memory.storeCat = Z.cats[n0 - Z.a]; memory.storeOff = 0; }
+      else if (n0 >= r0 && n0 < r0 + Z.r) memory.storeOff = Math.min(Math.max(memory.storeOff || 0, n0 - r0 - 3), n0 - r0);
+      setPos({ ...s.pos, [key]: n0 }); sfxMove(); return;
     }
     const cols = s.style === "mica" && s.layout ? s.layout.cols : 1;
     const delta = d === "up" ? -cols : d === "down" ? cols : d === "left" ? -1 : d === "right" ? 1 : d === "pageup" ? -page : page;
@@ -2646,11 +3343,14 @@ function Dashboard() {
   };
   const closeMenu = () => {
     if (menuRef.current) { setMenu(null); sfxMenuOut(); return; }
+    if (panelRef.current !== null) { leavePanel(); return; }
     if (barRef.current) { setBar(false); sfxBack(); return; }
     if (stateRef.current.view) { setView(null); sfxBack(); }
   };
   const quickPlay = () => {
     if (menuRef.current) return;
+    if (panelRef.current !== null) { leavePanel(); return; }
+    if ((panelList() || { list: [] }).list.length) { setPanel(0); sfxOk(); return; }
     const g = barRef.current ? barGame() : currentGame();
     if (g) { sfxOk(); playGame(g); }
   };
@@ -2663,6 +3363,7 @@ function Dashboard() {
       if (it) { sfxOk(); it.run(); }
       return;
     }
+    if (panelRef.current !== null) { const p = panelList(), d = p && p.list[panelRef.current]; if (d) { sfxOk(); d.run(); return; } panelRef.current = null; colRef.current = null; }
     if (barRef.current) { const g = barGame(); if (g) { sfxOk(); playGame(g); } return; }
     const id = BLADES[s.bi].id;
     const it = itemsFor(id)[s.pos[pk(s.view, id)] || 0];
@@ -2688,8 +3389,8 @@ function Dashboard() {
   // geometria
   const blade = BLADES[bi];
   dashBladeId = blade.id;
-  const left = 64 + bi * TAB;
-  const right = 64 + (N - 1 - bi) * TAB;
+  const left = sideL(bi);
+  const right = sideR(N - 1 - bi);
   const bodyW = W - left - right;
   const column = bodyW * 0.45;
   const rowH = isMica ? 49 : 53;
@@ -2708,27 +3409,32 @@ function Dashboard() {
 
   const ctex = themeKey(st, blade.tex);
   // abas: todas ficam montadas; a aba que vira ativa DESLIZA ate o lado esquerdo (e a que deixa de ser ativa desliza ate a direita), como no 360 original
+  const sw = swRef.current, swept = sw.n > 0, moving = sw.prev === null ? -1 : sw.dir > 0 ? bi : sw.prev;
+  const tabX = (i, isLeft) => (isLeft ? tabL(i) : tabR(i));
   const tabs = BLADES.map((bl, i) => {
-    const on = i === bi, isLeft = i <= bi;
-    const x = isLeft ? 26 + i * TAB : W - 100 - (N - 1 - i) * TAB;
-    const size = Math.min(3, isLeft ? i + 1 : N - i);
-    return h("div", { key: bl.id, className: "x3b-tab" + (st.intro === false ? "" : " x3b-tab-in"), style: { left: x, height: H, opacity: on ? 0 : 1, pointerEvents: "none", zIndex: 20 + (isLeft ? i + 1 : N - i), "--i": isLeft ? i : N - 1 - i, "--x3b-from": (isLeft ? -80 : 80) + "px" } },
-      h("img", { src: tex("blades-size" + size + "-" + (isLeft ? "left" : "right") + "-nf"), style: { position: "absolute", inset: 0, width: "100%", height: "100%" } }),
-      h("span", { className: "x3b-vlabel", style: { top: H * 0.275, left: isLeft ? 44 : 29 } }, bl.label));
+    const on = i === bi, isLeft = i <= bi, mv = i === moving, x = tabX(i, isLeft);
+    const pic = (l) => tex("blades-size" + Math.min(3, l ? i + 1 : N - i) + "-" + (l ? "left" : "right") + "-nf"), src = pic(isLeft);
+    return h("div", { key: bl.id, className: "x3b-tab " + (isLeft ? "x3o-l" : "x3o-r") + (st.intro === false ? "" : " x3b-tab-in"), style: { left: x, height: H, opacity: on ? 0 : 1, pointerEvents: "none", zIndex: mv ? 35 : 20 + (isLeft ? i + 1 : N - i), "--i": isLeft ? i : N - 1 - i, "--x3b-from": (isLeft ? -80 : 80) + "px",
+      transition: "left " + SWEEP + "ms " + SWEEP_EASE + ",opacity 0s linear " + (on ? SWEEP : 0) + "ms" } },
+      h("img", { src, style: { position: "absolute", inset: 0, width: "100%", height: "100%", animation: mv ? "x3o-swin " + SWEEP + "ms linear" : undefined } }),
+      mv ? h("img", { key: "o" + sw.n, src: pic(!isLeft), style: { position: "absolute", inset: 0, width: "100%", height: "100%", animation: "x3o-swout " + SWEEP + "ms linear forwards" } }) : null,
+      // reflexo da cor da blade no pe das laminas
+      h("div", { style: { position: "absolute", inset: 0, background: "linear-gradient(0deg,color-mix(in srgb," + (CLASSIC_ACCENTS[themeKey(st, blade.tex)] || "#7ab800") + " 34%,transparent),transparent 40%)", WebkitMaskImage: "url(" + src + ")", WebkitMaskSize: "100% 100%", mixBlendMode: "multiply" } }),
+      mv ? null : h("span", { className: "x3b-vlabel", style: { top: H * 0.275, left: isLeft ? 54 : 36 } }, bl.label));
   });
 
   const ribAc = CLASSIC_ACCENTS[themeKey(st, blade.tex)] || "#7ab800";
   // topo e base originais do 360 (pecas FocusedOverlays, uma por guia): recorte pela propria imagem, na cor da blade; deslizam junto com o painel
   // a peca e alargada ate encostar nas blades (as pontas entram por baixo delas), mantendo o desenho original
-  const ribL = left + 12, silR = bi < N - 1 ? { k: "s" + Math.min(3, N - 1 - bi), e: W - 100 - (N - 2 - bi) * TAB, w: 94 } : { k: "rr", e: W - 97, w: 180 };
+  const ribL = left + 12, silR = bi < N - 1 ? { k: "s" + Math.min(3, N - 1 - bi), e: tabR(bi + 1), w: TABW } : { k: "rr", e: W - 97, w: 180 };
   const ribR = bi < N - 1 ? silR.e + (SIL[silR.k][2] + SIL[silR.k][3]) / 2 * silR.w + 3 - 6 : W - 60;
   const glass = ["top", "bottom"].map((edge) => {
     const top = edge === "top", hb = Math.ceil(H * (top ? 129 : 183) / 1080) + 1, dk = (n) => "color-mix(in srgb,color-mix(in srgb," + ribAc + ",#000 " + n + "%),transparent 68%)";
     const [o1, o2, i1, i2] = FOCUS_X[blade.id][top ? "top" : "bot"], A = ribL - 7, C = ribR + 7, sx = (C - A) / (i2 - i1);
     const x = Math.floor(A + (o1 - i1) * sx) - 1, w = Math.ceil(C + (o2 - i2) * sx) + 1 - x;
-    const url = "url(" + ASSET + "x-focus-" + blade.id + "-" + (top ? "top" : "bot") + ".png)", size = (W * sx).toFixed(1) + "px " + H + "px", at = (A - i1 * sx - x).toFixed(1) + "px " + (top ? 0 : hb - H) + "px";
+    const url = "url(" + ASSET + "x-focus-" + blade.id + "-" + (top ? "top" : "bot") + ".webp)", size = (W * sx).toFixed(1) + "px " + H + "px", at = (A - i1 * sx - x).toFixed(1) + "px " + (top ? 0 : hb - H) + "px";
     const ease = " .34s cubic-bezier(.22,.8,.25,1)";
-    return h("div", { key: edge, "aria-hidden": "true", className: "x3b-abs", style: { left: 0, width: W, [edge]: 0, height: hb, zIndex: 1, pointerEvents: "none",
+    return h("div", { key: edge + bi, "aria-hidden": "true", className: "x3b-abs", style: { animation: swept ? "x3b-fadein .06s linear " + SWEEP + "ms backwards" : undefined, left: 0, width: W, [edge]: 0, height: hb, zIndex: 1, pointerEvents: "none",
       filter: "drop-shadow(0 " + (top ? "1.5px" : "-1.5px") + " 0 rgba(255,255,255,.42)) drop-shadow(0 " + (top ? "4px" : "-4px") + " 6px rgba(0,0,0,.28))" } },
       h("div", { className: "x3b-abs x3b-ribbon", style: { left: x, width: w, top: 0, height: hb, overflow: "hidden",
         WebkitMaskImage: url, WebkitMaskSize: size, WebkitMaskRepeat: "no-repeat", WebkitMaskPosition: at,
@@ -2738,7 +3444,7 @@ function Dashboard() {
         h("div", { style: { position: "absolute", inset: 0, backgroundImage: "linear-gradient(100deg,transparent 15%,rgba(255,255,255,.055) 35%,transparent 52%,rgba(255,255,255,.035) 72%,transparent 90%)" } })));
   });
 
-  const lightBg0 = !["glow", "none", "video", "gameglow"].includes(bgMode(st)) && !(bgMode(st) === "game" && curItem && curItem.game) && LIGHT_BG_COLORS.includes(st.perBlade ? blade.tex : fogColor(st, blade.tex));
+  const lightBg0 = !["glow", "none", "video", "gameglow"].includes(bgMode(st)) && !(bgMode(st) === "game" && curItem && curItem.game) && CLASSIC_INK.includes(st.perBlade ? blade.tex : fogColor(st, blade.tex));
   const rowGlow = CLASSIC_ACCENTS[themeKey(st, blade.tex)] || "#9be34a";
   const rows = items.slice(first, first + visible).map((it, n) => {
     const i = first + n, on = i === cur && !barOn;
@@ -2754,22 +3460,33 @@ function Dashboard() {
       h("span", null, it.label));
   });
 
+  const selN = barOn || panelRef.current !== null ? -1 : cur - first;
+  const rowTop = (i) => H * 0.355 + items.slice(first, i).reduce((t, x) => t + rowOf(x), 0);
+  const listFrame = selN < 0 || selN >= visible || !lightBg0 ? null : h("div", { key: "lf", className: "x3o-frame", style: { left: 38, width: column + 4, top: rowTop(cur + 1) - 5, height: Math.max(40, H * 0.725 - rowTop(cur + 1)) } });
+  const listFrameUp = !listFrame || selN < 1 ? null : h("div", { key: "lu", className: "x3o-up", style: { left: 38, width: column + 4, top: rowTop(first), height: rowTop(cur) - rowTop(first) + 2 } });
   const counter = items.length > visible
-    ? h("div", { className: "x3b-abs", style: { right: 42, top: H * 0.092, fontSize: 15, opacity: .85, color: "#f7ede1", textShadow: "0 1px 2px rgba(0,0,0,.55)" } },
+    ? h("div", { className: "x3b-abs", style: { left: 42, top: H * 0.7, display: "none", fontSize: 15, opacity: .85, color: "#f7ede1", textShadow: "0 1px 2px rgba(0,0,0,.55)" } },
         (blade.id === "games" ? Math.min(cur + 1, games.length) + " de " + games.length : (cur + 1) + " de " + items.length))
     : null;
   const previewArt = curItem && curItem.game ? artUrl(curItem.game) : (curItem && curItem.avatar) || null;
   const descLines = (curItem && curItem.game && settingsNow.gameInfo !== false ? (safe(() => gameInfoData(curItem.game.id), []) || []) : []).reduce((a, it) => { const t = it[0] + ": " + it[1]; const last = a[a.length - 1]; if (last && last.length + t.length < 46) a[a.length - 1] = last + "  ·  " + t; else if (a.length < 2) a.push(t); return a; }, []);
-  const preview = h("div", { className: "x3b-abs", style: { left: column + 65, right: 32, top: H * 0.18 } },
-    previewArt ? h("div", { className: "x3b-art", style: { position: "relative", display: "inline-block", borderRadius: 6, overflow: "hidden", padding: 5, background: "rgba(0,0,0,.3)", border: "2px solid rgba(255,255,255,.8)", boxShadow: "0 4px 12px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.35)" } },
-      h("img", { src: previewArt, style: { height: H * (descLines.length ? 0.315 : 0.355), maxWidth: "100%", objectFit: "contain", display: "block" } }))
+  // cartaz do jogo: grande, no centro da area da direita, flutuando de leve com a sombra embaixo
+  const isGameArt = !!(curItem && curItem.game), artH = H * (descLines.length ? 0.37 : 0.445);
+  const floating = (k2, el) => (isGameArt ? h("div", { key: "fl" + k2, className: "x3b-flw" }, h("div", { className: "x3b-fl" }, el), h("div", { className: "x3b-flsh" })) : el);
+  const preview = h("div", { className: "x3b-abs", style: { left: column + 65, right: 32, top: H * (isGameArt ? 0.135 : 0.18), textAlign: isGameArt ? "center" : undefined } },
+    previewArt ? floating(previewArt, h("div", { className: "x3b-art", style: { position: "relative", display: "inline-block", borderRadius: 6, overflow: "hidden", padding: 5, background: "rgba(0,0,0,.3)", border: "2px solid rgba(255,255,255,.8)", boxShadow: "0 4px 12px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.35)" } },
+      h("img", { src: previewArt, style: { height: isGameArt ? artH : H * 0.355, maxWidth: "100%", objectFit: "contain", display: "block" } })))
+      : curItem && curItem.game ? floating(curItem.game.id, h("div", { className: "x3b-art", style: { "--ac": CLASSIC_ACCENTS[themeKey(st, blade.tex)] || CLASSIC_ACCENTS.green, position: "relative", width: artH * 0.667, height: artH, borderRadius: 8, overflow: "hidden", border: "2px solid rgba(255,255,255,.85)", boxShadow: "0 4px 12px rgba(0,0,0,.55)", boxSizing: "border-box" } }, h("style", null, PANEL_CSS), h("div", { className: "x3pn-n", style: { fontSize: 24, padding: 14 } }, curItem.game.name)))
       : h("div", { style: { height: H * 0.24, display: "flex", alignItems: "center", justifyContent: "center" } }, h("img", { src: tex("x-steamlogo"), alt: "Steam", style: { width: "78%", maxWidth: 360, objectFit: "contain", filter: "drop-shadow(0 3px 4px rgba(0,0,0,.4))" } })),
-    h("div", { style: { height: 1, marginTop: previewArt ? 16 : 6, background: "linear-gradient(90deg,rgba(255,255,255,.65),rgba(255,255,255,.05))" } }),
-    h("div", { className: "x3b-prev-t", style: { fontSize: 25, marginTop: 8, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, curItem ? curItem.label : ""),
-    h("div", { className: "x3b-sub", style: { fontSize: 19, marginTop: 6, color: "#5a5744" } }, curItem && curItem.sub ? curItem.sub : ""),
-    descLines.length ? h("div", { style: { marginTop: 10, fontSize: 18, lineHeight: 1.35, color: "inherit", opacity: .92, textShadow: "0 1px 2px rgba(0,0,0,.35)" } }, descLines.map((l, i) => h("div", { key: i }, l))) : null);
+    h("div", { style: { height: 1, marginTop: isGameArt ? 4 : previewArt ? 16 : 6, background: isGameArt ? "linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.65),rgba(255,255,255,0))" : "linear-gradient(90deg,rgba(255,255,255,.65),rgba(255,255,255,.05))" } }),
+    h("div", { className: "x3b-prev-t", style: { fontSize: 25, marginTop: isGameArt ? 5 : 8, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, curItem ? curItem.label : ""),
+    h("div", { className: "x3b-sub", style: { fontSize: 19, marginTop: isGameArt ? 2 : 6, color: "#5a5744" } }, curItem && curItem.sub ? curItem.sub : ""),
+    descLines.length ? h("div", { style: { marginTop: 5, fontSize: 17, lineHeight: 1.3, color: "inherit", opacity: .92, textShadow: "0 1px 2px rgba(0,0,0,.35)" } }, descLines.map((l, i) => h("div", { key: i }, l))) : null);
 
   const cAccent = CLASSIC_ACCENTS[themeKey(st, blade.tex)] || CLASSIC_ACCENTS.green;
+  const panel = panelList(), panelSel = panel ? panelRef.current : null;
+  const pOff = panel && panelSel !== null ? Math.floor(panelSel / panel.per) * panel.per : 0;
+  const storeEl = panel && !panel.store ? h(ClassicPanel, { p: panel, off: pOff, sel: panelSel, H, accent: cAccent, pick: (x) => { sfxOk(); x.run(); }, style: { left: column + 58, right: 34, top: H * 0.135 } }) : panel ? h(StorePanel, { list: panel.list, cat: panel.cat, off: pOff, sel: panelSel, H, pick: (d) => { sfxOk(); d.run(); }, style: { left: column + 58, right: 34, top: H * 0.135 } }) : null;
   // gamercard do Classico no formato do 360 original: cartao creme com faixa do nome no topo, foto e linhas "rotulo ... valor" (estrelas de reputacao e moeda G do gamerscore)
   const hasAchC = !!(prof.ach && prof.ach.total);
   const gcRow = (k2, v2) => h("div", { key: k2, style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 } }, h("span", null, k2), h("span", { style: { display: "inline-flex", alignItems: "center", gap: 5 } }, v2));
@@ -2786,8 +3503,8 @@ function Dashboard() {
       h("div", { style: { flex: "0 0 auto", border: "3px solid " + T.avatarB, boxShadow: "0 0 0 1px " + T.inner + ",0 1px 3px rgba(0,0,0,.35)", lineHeight: 0, background: "#222" } }, h("img", { src: prof.avatar || tex("icon-profile"), alt: "", style: { width: Math.min(66, H * 0.118), height: Math.min(66, H * 0.118), objectFit: prof.avatar ? "cover" : "contain", display: "block", borderRadius: 0 } })),
       h("div", { style: { flex: 1, minWidth: 0, fontSize: 21, lineHeight: 1.2 } },
         gcRow("Jogos", fmtNum(games.length)),
-        gcRow(h("span", { style: { display: "inline-flex", alignItems: "center", gap: 3 } }, h("img", { src: tex("x-gscore"), alt: "", style: { width: 21, height: 21 } }), "Pontuação"), hasAchC ? fmtNum(prof.ach.unlocked) : "0"),
-        gcRow("Conquistas", hasAchC ? prof.ach.unlocked + "/" + fmtNum(prof.ach.total) : "0")))
+        gcRow("Conquistas", hasAchC ? fmtNum(prof.ach.unlocked) + " / " + fmtNum(prof.ach.total) : "0"),
+        gcRow("Progresso", hasAchC ? Math.round(prof.ach.unlocked / prof.ach.total * 100) + "%" : "—")))
   );
   const live = blade.id === "live";
   const installed = live ? safe(() => window.collectionStore.localGamesCollection.allApps.length, 0) : 0;
@@ -2811,8 +3528,8 @@ function Dashboard() {
   // barra longa do rodape da blade (o "Open Tray" do 360): aqui continua o ultimo jogo (toque/clique)
   const lastG = lastGameOf(games);
   const contBar = lastG && settingsNow.contBar !== false ? h("div", { className: "x3b-abs", onClick: () => { sfxOk(); playGame(lastG); }, style: { left: 36, right: 32, top: H * 0.745, height: 38, borderRadius: 20, display: "flex", alignItems: "center", gap: 14, padding: "0 20px 0 0", boxSizing: "border-box", cursor: "pointer", pointerEvents: "auto", zIndex: 5,
-      background: "linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.12) 55%,rgba(255,255,255,.2))", border: "1px solid rgba(255,255,255,.5)", boxShadow: "0 0 0 1px rgba(0,0,0,.16),inset 0 1px 3px rgba(0,0,0,.14)", color: lightBg0 ? "#2a2619" : "#fff", textShadow: lightBg0 ? "none" : "0 1px 2px rgba(0,0,0,.55)", ...(barOn ? { background: "linear-gradient(90deg,rgba(255,255,255,.72),#fff 40%,rgba(255,255,255,.7))", border: "1px solid #fff", boxShadow: "0 0 9px rgba(255,255,255,.55),0 2px 5px rgba(0,0,0,.22)", color: "#20260f", textShadow: "none" } : {}) } },
-    h("span", { style: { margin: "-8px 0 -8px -2px", flex: "0 0 auto", display: "block" } }, h(GameDisc, { game: lastG, size: 50 })),
+      background: "linear-gradient(180deg,rgba(0,0,0,.05),rgba(255,255,255,.12))", border: "1.5px solid rgba(12,18,8,.34)", boxShadow: "0 0 0 1px rgba(255,255,255,.2),inset 0 1px 2px rgba(0,0,0,.12)", color: lightBg0 ? "#2a2619" : "#fff", textShadow: lightBg0 ? "none" : "0 1px 2px rgba(0,0,0,.55)", ...(barOn ? { background: "linear-gradient(90deg,rgba(255,255,255,.72),#fff 40%,rgba(255,255,255,.7))", border: "1px solid #fff", boxShadow: "0 0 9px rgba(255,255,255,.55),0 2px 5px rgba(0,0,0,.22)", color: "#20260f", textShadow: "none" } : {}) } },
+    h("span", { style: { margin: "-12px 0 -12px -8px", padding: 6, borderRadius: "50%", border: "1.5px solid rgba(12,18,8,.4)", background: "rgba(255,255,255,.16)", boxShadow: "0 0 0 1px rgba(255,255,255,.25),inset 0 0 0 1px rgba(255,255,255,.2)", flex: "0 0 auto", display: "block" } }, h(GameDisc, { game: lastG, size: 46 })),
     h("span", { style: { fontSize: 20, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", flex: 1 } }, "Continuar: " + lastG.name),
     h("span", { style: { fontSize: 15, opacity: .75, whiteSpace: "nowrap" } }, ago(lastG.last))) : null;
   // rodape do 360 original: orbes X (jogar) e A (selecionar) nos cantos, com Y e B pequenos acima (so no dashboard Classico; opcao dashHints)
@@ -2820,8 +3537,8 @@ function Dashboard() {
   const hintBox = (left, side) => h("div", { style: { position: "absolute", bottom: Math.round(H * 0.02), [side]: 36, display: "flex", flexDirection: "column", alignItems: side === "left" ? "flex-start" : "flex-end", gap: 2, zIndex: 6 } },
     h("span", { style: { marginLeft: side === "left" ? 18 : 0, marginRight: side === "left" ? 0 : 18, display: "inline-flex", alignItems: "center", gap: 8 } }, orb(left.col2, left.k2, 20, left.off2), left.label2 ? h("span", { style: { fontSize: 17, color: "#fff", textShadow: "0 1px 3px rgba(0,0,0,.7)" } }, left.label2) : null),
     h("span", { style: { display: "inline-flex", alignItems: "center", gap: 10, flexDirection: side === "left" ? "row" : "row-reverse" } }, orb(left.col, left.k, 32, left.off), h("span", { style: { fontSize: 22, color: "#fff", textShadow: "0 1px 3px rgba(0,0,0,.7)" } }, left.off ? "" : left.label)));
-  const canPlay = !menu && !!(curItem && curItem.game), canBack = !!(menu || barOn || view);
-  const dashHintsEl = settingsNow.dashHints !== false ? h("div", { className: "x3b-dhints", style: { display: "contents" } }, hintBox({ col: "#2a6fc4", k: "X", label: "Jogar", off: !canPlay, col2: "#d6b320", k2: "Y", label2: settingsNow.contBar !== false && lastG ? "Continuar" : "" }, "left"), hintBox({ col: "#2e9b25", k: "A", label: "Selecionar", col2: "#c2312b", k2: "B", off2: !canBack }, "right")) : null;
+  const canPlay = !menu && !!(curItem && curItem.game), canBack = !!(menu || barOn || view || panelSel !== null), canPick = !menu && !!panel && panel.list.length > 0 && panelSel === null;
+  const dashHintsEl = settingsNow.dashHints !== false ? h("div", { className: "x3b-dhints", style: { display: "contents" } }, hintBox({ col: "#2a6fc4", k: "X", label: canPick ? (panel.kind === "colls" ? "Escolher coleção" : panel.kind === "shots" ? "Ver capturas" : panel.kind === "music" ? "Escolher trilha" : "Escolher jogo") : "Jogar", off: !canPlay && !canPick, col2: "#d6b320", k2: "Y", label2: settingsNow.contBar !== false && lastG ? "Continuar" : "" }, "left"), hintBox({ col: "#2e9b25", k: "A", label: "Selecionar", col2: "#c2312b", k2: "B", off2: !canBack }, "right")) : null;
   const menuW = 380;
   const menuEl = menu && menu.guide ? h(GuideBox, { menu, st, accent: cAccent, bi, prof, H }) : menu
     ? h("div", { className: "x3b-abs", style: { inset: 0, zIndex: 60, background: "rgba(0,0,0,.38)" } },
@@ -2837,24 +3554,31 @@ function Dashboard() {
     : null;
   const bgm = bgMode(st);
   const darkBg = ["glow", "none", "video", "gameglow"].includes(bgm) || (bgm === "game" && !!(curItem && curItem.game));
-  const stage = h("div", { className: "x3b-stage" + (darkBg ? " x3b-dark" : "") + (!darkBg && !LIGHT_BG_COLORS.includes(st.perBlade ? blade.tex : fogColor(st, blade.tex)) ? " x3b-lt" : ""), style: { width: W, height: H, transform: "scale(" + k + ")" } },
+  const stage = h("div", { className: "x3b-stage" + (darkBg ? " x3b-dark" : "") + (!darkBg && lightBg0 ? " x3o" : darkBg ? "" : " x3b-lt") + (bootRef.current ? " x3o-boot" : ""), style: { width: W, height: H, transform: "scale(" + k + ")", "--open": bootRef.current ? "620ms" : "0ms" } },
+    h("style", null, ORIG_CSS),
     h(BgLayer, { st, bladeTex: blade.tex, bladeId: blade.id, game: curItem && curItem.game }),
+    sw.prev === null ? null : h("div", { key: "wash" + sw.n, className: "x3b-abs", style: { inset: 0, zIndex: 0, background: "linear-gradient(180deg,#fff,rgba(255,255,255,.5) 70%,rgba(0,0,0,.4))", opacity: 0, animation: "x3o-wash " + SWEEP + "ms linear" } }),
+    // a blade antiga fica por cima e e recortada junto com a borda prateada
+    sw.prev === null ? null : h("div", { key: "old" + sw.n, className: "x3b-abs", style: { inset: 0, zIndex: 1, ...(sw.dir > 0 ? { "--c0": W - tabX(bi, false) - 47 + "px", "--c1": W - tabX(bi, true) - 47 + "px" } : { "--c0": tabX(sw.prev, true) + 47 + "px", "--c1": tabX(sw.prev, false) + 47 + "px" }), animation: (sw.dir > 0 ? "x3o-cr " : "x3o-cl ") + SWEEP + "ms " + SWEEP_EASE + " forwards" } }, h(BgLayer, { st, bladeTex: BLADES[sw.prev].tex, bladeId: BLADES[sw.prev].id, game: null })),
+    darkBg || !lightBg0 ? null : h("div", { key: "mid" + bi, className: "x3o-washmid", style: { top: Math.ceil(H * 129 / 1080), bottom: Math.ceil(H * 183 / 1080), animation: swept ? "x3b-fadein .06s linear " + SWEEP + "ms backwards" : undefined } }),
+    bootRef.current ? [h("div", { key: "f", className: "x3o-flash" }), h("div", { key: "a", className: "x3o-door a" }), h("div", { key: "b", className: "x3o-door b" })] : null,
     glass,
-    h("img", { src: tex("blades-runner-left"), style: { position: "absolute", left: -83, top: 0, width: 180, height: H, zIndex: 1, animation: st.intro === false ? undefined : "x3b-runl .8s cubic-bezier(.22,.8,.25,1) backwards" } }),
-    h("img", { src: tex("blades-runner-right"), style: { position: "absolute", right: -83, top: 0, width: 180, height: H, zIndex: 1, animation: st.intro === false ? undefined : "x3b-runr .8s cubic-bezier(.22,.8,.25,1) backwards" } }),
+    h("img", { className: "x3o-l", src: tex("blades-runner-left"), style: { position: "absolute", left: -83, top: 0, width: 180, height: H, zIndex: 1, animation: st.intro === false ? undefined : "x3b-runl .8s cubic-bezier(.22,.8,.25,1) backwards" } }),
+    h("img", { className: "x3o-r", src: tex("blades-runner-right"), style: { position: "absolute", right: -83, top: 0, width: 180, height: H, zIndex: 1, animation: st.intro === false ? undefined : "x3b-runr .8s cubic-bezier(.22,.8,.25,1) backwards" } }),
     tabs,
-    h("div", { className: "x3b-abs", style: { left: left - 44, top: 0, width: 78, height: H, zIndex: 40, transition: "left .34s cubic-bezier(.22,.8,.25,1)", pointerEvents: "none" } },
+    h("div", { key: "hd" + bi, className: "x3b-abs x3o-l", style: { left: left - HEAD_DX, top: 0, width: TABW, height: H, zIndex: 40, pointerEvents: "none", animation: swept ? "x3b-fadein 1ms linear " + SWEEP + "ms backwards" : st.intro === false ? undefined : "x3b-tabin .34s cubic-bezier(.22,.8,.25,1) calc(" + bi * 40 + "ms + var(--open,0ms)) backwards" } },
       h("img", { src: tex("blades-size4-header"), style: { width: "100%", height: "100%" } }),
       h("span", { className: "x3b-vlabel", style: { left: HEAD_LABEL_X, top: H * 0.225 } }, blade.label)),
-    h("div", { className: "x3b-abs", style: { left, top: 0, width: bodyW, height: H, zIndex: 10, overflow: "hidden", transition: "left .34s cubic-bezier(.22,.8,.25,1)" } },
-      h("div", { key: blade.id, className: "x3b-pane", style: { "--x3b-enter": dir * 70 * W / 720 + "px" } },
-        h("div", { className: "x3b-abs", style: { left: 39, top: H * 0.028, fontSize: 36, color: "#f7ede1", textShadow: "0 1px 2px #663d17" } }, blade.label),
-        live ? liveCard : profile, rows, counter, grid || preview, contBar, dashHintsEl,
-        h(DashStatus, { style: { right: 42, top: H * 0.036 } }))),
+    h("div", { className: "x3b-abs", style: { left, top: 0, width: bodyW, height: H, zIndex: 10, overflow: "hidden" } },
+      h("div", { key: blade.id, className: "x3b-pane", style: { animation: swept ? "x3b-fadein .09s linear " + (SWEEP + 65) + "ms backwards" : "x3b-fadein .12s linear calc(.36s + var(--open,0ms)) backwards" } },
+        h("div", { className: "x3b-abs", style: { left: 45, top: H * 0.089 - 21, lineHeight: "42px", fontSize: 32, color: "#f7ede1", textShadow: "0 1px 2px #663d17" } }, blade.label),
+        live ? liveCard : profile, rows, listFrame, listFrameUp, counter, grid || storeEl || preview, contBar, dashHintsEl,
+        h("img", { className: "x3b-abs", src: tex("x-steamlogo"), alt: "Steam", style: { left: "50%", bottom: Math.round(H * 0.03), height: 38, width: "auto", transform: "translateX(-50%)", pointerEvents: "none", filter: "drop-shadow(0 2px 3px rgba(0,0,0,.45))" } }),
+        h(DashStatus, { style: { right: 42, top: H * 0.089 - 12 } }))),
     menuEl);
 
   const pal = bladePal(st, blade.id);
-  const stageEl = isMica ? micaStage({ H, k, bi, blade, items, cur, menu, dir, mg, pal, games, view, home: isHome, nRow: home.R, st, prof, barOn }) : stage;
+  const stageEl = isMica ? micaStage({ H, k, bi, blade, items, cur, menu, dir, mg, pal, games, view, home: isHome, nRow: home.R, st, prof, barOn, shelf }) : stage;
   const fit = h("div", { className: "x3b-fit", ref: fitRef, style: isMica ? { background: "#0a0a0f" } : undefined }, stageEl, h(QamWatch, null));
   const Focusable = safe(() => window.DFL.Focusable, null);
   const styleEl = h("style", { key: "css" }, CSS + FX_CSS);
@@ -2883,7 +3607,15 @@ const M_GRAD = [["nebula", "Nebula", "#4d55ea", "#bd2780"], ["galaxy", "Galáxia
   ["aurora", "Aurora", "#12d18e", "#7a3cff"], ["ocean", "Oceano", "#00c6ff", "#2447e0"], ["sunset", "Pôr do sol", "#ff7e29", "#e8247a"], ["lava", "Lava", "#ff1f2f", "#ff9d00"],
   ["ember", "Brasa", "#d8002c", "#5a0f9c"], ["emerald", "Esmeralda", "#2fd66b", "#0a8fa8"], ["frost", "Gelo", "#35d6f5", "#8f7bff"], ["candy", "Algodão-doce", "#ff6fcf", "#6fa8ff"]];
 const M_COLORS = Object.fromEntries(M_SOLID.map((c) => [c[0], { name: c[1], a: c[2], b: null }]).concat(M_GRAD.map((c) => [c[0], { name: c[1], a: c[2], b: c[3] }])));
+const M_BLADE_COL = { store: "orange", games: "green", apps: "electric", system: "violet" };
+const mBladeCol = (id) => M_COLORS[M_BLADE_COL[id]] || M_COLORS.green;
+function mBladeNow() {
+  const path = curPath();
+  const n = !path || path === "/" || path === "/library/home" ? (memory.mbi === undefined ? 1 : memory.mbi) : modFrameBlade(path);
+  return (M_BLADES[n] || M_BLADES[1]).id;
+}
 function mColors(st) {
+  if (st.modernPerBlade) return mBladeCol(mBladeNow());
   const v = String(st.modernAccent || "green"), m = /^(#[0-9a-f]{6})(?:,(#[0-9a-f]{6}))?$/i.exec(v);
   if (m) return { name: "Personalizada", a: m[1], b: m[2] || null };
   return M_COLORS[v] || M_COLORS.green;
@@ -2893,6 +3625,10 @@ const mAcc2 = (st) => mColors(st).b || mColors(st).a;
 const mGrad = (a, b) => "linear-gradient(135deg,color-mix(in srgb," + a + " 78%,#000),color-mix(in srgb," + b + " 74%,#000))";
 // variaveis extras das telas do Moderno: a segunda cor e, so nos degrades, o preenchimento das selecoes
 const mVars = (st) => { const c = mColors(st); return c.b ? { "--acc2": c.b, "--grad": mGrad(c.a, c.b) } : { "--acc2": c.a }; };
+// ---- icones com vida nos menus do Moderno: o selecionado da um pulinho e fica flutuando de leve
+const M_ICO_CSS = "@keyframes x3mi-pop{0%{transform:scale(.78) rotate(-12deg)}38%{transform:scale(1.36) rotate(9deg)}68%{transform:scale(1.07) rotate(-4deg)}100%{transform:scale(1.14) rotate(0)}}\n@keyframes x3mi-bob{0%,100%{transform:translateY(0) scale(1.14)}50%{transform:translateY(-2px) scale(1.2)}}\n";
+const M_ICO_ON = "animation:x3mi-pop .46s cubic-bezier(.3,.7,.3,1) both,x3mi-bob 2.6s ease-in-out .46s infinite !important";
+const M_GO = "cubic-bezier(.32,1.42,.5,1)";
 const MOD_CSS = `
 .x3md{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;font-family:"Motiva Sans","Open Sans",Arial,sans-serif;color:#fff;background:#07090d}
 .x3md.lightpage{color:#33363c;background:#e9eaec}
@@ -2998,6 +3734,13 @@ const MOD_CSS = `
 .x3md.anim .x3md-page.intro>.x3md-top{animation:x3md-drop .5s .52s cubic-bezier(.22,.8,.25,1) backwards}
 .x3md.anim.intro>.x3md-hints{animation:x3md-fade .5s 1.05s ease backwards}
 @keyframes x3md-drop{from{opacity:0;translate:0 -16px}to{opacity:1;translate:0 0}}
+.x3md .x3md-page.vid{background:transparent}
+.x3md.mica .x3md-page.vid:not(.lightpage) .x3md-cat:not(.sel),.x3md.mica .x3md-page.glow:not(.lightpage) .x3md-cat:not(.sel){background:rgba(14,16,26,.52)}
+.x3md .x3md-page.vid:not(.lightpage) .x3md-top{text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.x3md .x3md-page.vid .x3md-veil{background:linear-gradient(180deg,rgba(8,10,18,.5),rgba(8,10,18,.2) 34%,rgba(8,9,16,.6))}
+.x3md .x3md-page.lightpage.vid .x3md-veil{background:linear-gradient(180deg,rgba(236,238,242,.68),rgba(236,238,242,.34) 38%,rgba(233,234,238,.7))}
+.x3md .x3md-page.glow .x3md-veil{background:linear-gradient(180deg,rgba(8,10,18,.4),rgba(8,10,18,.12) 40%,rgba(8,9,16,.42))}
+.x3md .x3md-page.lightpage.glow .x3md-veil{background:linear-gradient(180deg,rgba(240,242,246,.5),rgba(240,242,246,.24) 40%,rgba(238,239,243,.52))}
 .x3md-veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,12,20,.5),rgba(10,12,20,.34) 40%,rgba(8,9,16,.66))}
 .lightpage .x3md-veil{background:linear-gradient(180deg,rgba(236,238,242,.74),rgba(236,238,242,.46) 40%,rgba(233,234,238,.78))}
 .x3md-card.glass{border:1px solid rgba(255,255,255,.24)}
@@ -3201,8 +3944,17 @@ function mPlatePath(H, sx) {
   for (let i = 24; i >= 0; i--) d += " L " + X(i / 24, 0);
   return d + " Z";
 }
-function ModernBlade({ H, x, left, z, label, active, dark, intro, onClick, sx, solid, delay, guide }) {
-  const mica = mMica(settingsNow), acc = mAccent(settingsNow), c2 = mColors(settingsNow).b, gid = c2 ? "x3mgr" + acc.slice(1) + c2.slice(1) : null;
+// textura das blades (a mesma escolha do Classico e do Mica), como trama repetida dentro do desenho
+const mPatCache = {};
+function mPattern(id) {
+  const kind = settingsNow.bladePattern || "none";
+  if (kind === "none") return null;
+  const t = mPatCache[kind] || (mPatCache[kind] = safe(() => { const c = patternTile(kind); return { u: c.toDataURL("image/png"), w: c.width, h: c.height }; }, null));
+  return t ? h("pattern", { id, width: t.w, height: t.h, patternUnits: "userSpaceOnUse" }, h("image", { href: t.u, width: t.w, height: t.h })) : null;
+}
+function ModernBlade({ H, x, left, z, label, active, dark, intro, onClick, sx, solid, delay, guide, col }) {
+  const pid = "x3mpat" + (settingsNow.bladePattern || "none"), pattern = mPattern(pid);
+  const mica = mMica(settingsNow), acc = col || mAccent(settingsNow), c2 = col ? null : mColors(settingsNow).b, gid = c2 ? "x3mgr" + acc.slice(1) + c2.slice(1) : null;
   // vidro: cada blade e translucida; onde se sobrepoem ficam mais densas, o que da profundidade
   const G = !mica ? null : dark
     ? { body: solid ? "rgba(20,24,40,.06)" : mMix(acc, 9, "rgba(20,24,40,.46)"), line: "rgba(255,255,255,.3)", plate: "rgba(255,255,255,.08)", on: mMix(acc, 58, "rgba(20,24,40,.3)"), text: "#dfe2ee", textOn: "#fff" }
@@ -3225,6 +3977,7 @@ function ModernBlade({ H, x, left, z, label, active, dark, intro, onClick, sx, s
       guide ? h("path", { d: "M " + (-M_B - 62) + " 0 L " + -M_B + " 0 Q " + M_B + " " + H / 2 + " " + -M_B + " " + H + " L " + (-M_B - 62) + " " + H + " Q " + (M_B - 62) + " " + H / 2 + " " + (-M_B - 62) + " 0 Z",
         fill: mica ? (dark ? "rgba(255,255,255,.07)" : "rgba(255,255,255,.46)") : dark ? "#20233a" : "#fbfbfc", stroke: C.line, strokeWidth: 1.2 }) : null,
       label || guide ? h("path", { d: mPlatePath(H, sx), fill: gid && (guide || (active && mica)) ? "url(#" + gid + ")" : guide ? (mica ? C.on : "color-mix(in srgb," + acc + " 72%,#000)") : active ? C.on : C.plate, fillOpacity: gid && mica && (guide || active) ? 0.7 : 1, stroke: C.line, strokeWidth: 1.2 }) : null,
+      pattern ? h("g", { opacity: dark ? 0.7 : 0.26 }, h("defs", null, pattern), h("path", { d: guide ? "M " + (-M_B - 62) + " 0 L " + -M_B + " 0 Q " + M_B + " " + H / 2 + " " + -M_B + " " + H + " L " + (-M_B - 62) + " " + H + " Q " + (M_B - 62) + " " + H / 2 + " " + (-M_B - 62) + " 0 Z" : body, fill: "url(#" + pid + ")" })) : null,
       // logo do menu gravado na aba: sombra por cima e luz por baixo (baixo-relevo), tinta quase branca com um toque da cor; desvirado no lado direito
       guide ? h("g", { className: "x3mg-logo", transform: "translate(-25 " + (H * 0.445).toFixed(1) + ")" + (left ? "" : " scale(-1 1)") + " scale(1.42) translate(-12 -12)" },
         h("path", { d: STEAM_PATH, fill: "rgba(0,0,0,.38)", transform: "translate(0 -.75)" }),
@@ -3242,9 +3995,8 @@ function ModernHeader({ x0, prof, st }) {
   const wifi = h("svg", { width: 24, height: 22, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.2, strokeLinecap: "round", style: { opacity: s.online ? 1 : 0.35 } },
     h("path", { d: "M2.5 9a14 14 0 0 1 19 0" }), h("path", { d: "M5.8 12.6a9.4 9.4 0 0 1 12.4 0" }), h("path", { d: "M9.2 16.1a4.8 4.8 0 0 1 5.6 0" }), h("circle", { cx: 12, cy: 19.6, r: 1.2, fill: "currentColor", stroke: "none" }));
   const bat = s.bat ? h("span", { style: { display: "inline-flex", alignItems: "center", gap: 6 } },
-    h("svg", { width: 27, height: 18, viewBox: "0 0 30 20" }, h("rect", { x: 1, y: 3, width: 24, height: 14, rx: 3, fill: "none", stroke: "currentColor", strokeWidth: 1.8 }), h("rect", { x: 26.5, y: 7.5, width: 3, height: 5, rx: 1, fill: "currentColor" }),
-      h("rect", { x: 3.5, y: 5.5, width: Math.max(1, 19 * Math.min(1, s.bat.level)), height: 9, rx: 1.5, fill: "currentColor" })),
-    h("span", { style: { fontSize: 15 } }, (s.bat.charging ? "⚡" : "") + Math.round(s.bat.level * 100) + "%")) : null;
+    h("span", { style: { display: "inline-flex" }, dangerouslySetInnerHTML: { __html: batModern(s.bat.level, s.bat.charging, mAccent(settingsNow), mAcc2(settingsNow)) } }),
+    h("span", { style: { fontSize: 15 } }, Math.round(s.bat.level * 100) + "%")) : null;
   const ink = "currentColor";
   return h("div", { className: "x3md-top", style: { left: x0, top: 34, width: M_CW } },
     h("div", { style: { display: "flex", alignItems: "center", gap: 10, maxWidth: 340 } },
@@ -3252,9 +4004,8 @@ function ModernHeader({ x0, prof, st }) {
       h("div", { style: { minWidth: 0 } },
         h("div", { style: { fontSize: 19, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, prof.name),
         h("div", { style: { display: "flex", alignItems: "center", gap: 7, fontSize: 16, opacity: .85 } },
-          h("span", { style: { width: 16, height: 16, borderRadius: "50%", background: ink, display: "inline-flex", alignItems: "center", justifyContent: "center" } },
-            h("span", { style: { fontSize: 11, fontWeight: 800, color: st.page === "light" ? "#fff" : "#111" } }, "G")),
-          h("span", null, prof.ach && prof.ach.total ? fmtNum(prof.ach.unlocked) : "0")))),
+          h("svg", { width: 16, height: 16, viewBox: "0 0 24 24", fill: "none", stroke: ink, strokeWidth: 2.3, strokeLinecap: "round", strokeLinejoin: "round" }, h("path", { d: GUIDE_ICON.trophy })),
+          h("span", null, prof.ach && prof.ach.total ? fmtNum(prof.ach.unlocked) + " / " + fmtNum(prof.ach.total) : "0")))),
     // logo do centro: sempre branco e maior; a sombra e o brilho na cor de destaque o mantem visivel nas telas claras
     h("svg", { width: 46, height: 46, viewBox: "0 0 24 24", "aria-label": "Steam", style: { position: "absolute", left: M_CW / 2 - 23, top: 2, filter: "drop-shadow(0 0 7px " + mAccent(settingsNow) + ") drop-shadow(0 2px 4px rgba(0,0,0,.55))" } }, h("path", { fill: "#fff", d: STEAM_PATH })),
     h("div", { style: { display: "flex", alignItems: "center", gap: 20, fontSize: 18 } }, wifi, bat, h("span", null, clockText(clock))));
@@ -3287,12 +4038,20 @@ function useStoreData(active) {
     let alive = true;
     const fn = callBackend("store_featured");
     const done = (r) => { mStoreCache = { at: Date.now(), data: r && r.ok ? r : { ok: false }, busy: false, lang: LANG }; if (alive) setData(mStoreCache.data); };
-    Promise.resolve(fn ? fn(isEn() ? "english" : "brazilian") : null).then(done, () => done(null));
+    Promise.resolve(fn ? fn(isEn() ? "english" : LANG === "es" ? (steamLang === "spanish" ? "spanish" : "latam") : "brazilian") : null).then(done, () => done(null));
     return () => { alive = false; };
   }, [active]);
   return data;
 }
-const mMoney = (cents, cur) => { const v = (cents / 100).toFixed(2).replace(".", DSEP()).replace(/\B(?=(\d{3})+(?!\d))/g, TSEP()); return cur === "BRL" ? "R$ " + v : cur + " " + v; };
+// moedas que nao usam centavos (a loja manda todas multiplicadas por 100)
+const NO_CENTS = /^(JPY|KRW|CLP|COP|CRC|VND|IDR|INR|KZT|TWD|UYU|UAH)$/;
+const mMoney = (cents, cur) => {
+  const v = (cents / 100).toFixed(NO_CENTS.test(cur) && cents % 100 === 0 ? 0 : 2).replace(".", DSEP()).replace(/\B(?=(\d{3})+(?!\d))/g, TSEP());
+  if (!cur) return v;
+  const en = LANG === "en", s = cur === "USD" ? (en ? "$" : "US$") : safe(() => new Intl.NumberFormat("en-US", { style: "currency", currency: cur, currencyDisplay: "narrowSymbol" }).formatToParts(0).find((p) => p.type === "currency").value, cur);
+  if (cur === "EUR" && !en) return v + " €";
+  return s + (cur !== "BRL" && en && !/[a-z]$/i.test(s) ? "" : " ") + v;
+};
 function mStore(games, H, cat, data, off) {
   const by = new Map(bladeItems("market", games).map((i) => [i.key, i])), G = mShelfGeo(H), { h1, tabY, chipY } = G;
   const tab = M_STORE_TABS[cat] || M_STORE_TABS[0];
@@ -3534,6 +4293,11 @@ function ModernDash() {
   // imagem de um item da vitrine: a primeira que carregar
   const pick = (q) => (q && q.type === "deal" ? (q.imgs || [q.deal.img]).find((u) => u && !badArt[u]) || null : null);
   if (isShelf(id) && free) art = pick(curItem) || pick(free.cells.find((q) => q.type === "deal")) || art;
+  const bgKind = mBgKind(st), video = bgKind === "video", glowing = bgKind === "gameglow";
+  const glowCols = useArtColors(glowing ? art : null);
+  // o mesmo objeto entre desenhos: um novo faria o video e os brilhos recomecarem
+  const vidHtml = R.useMemo(() => ({ __html: video ? mVideoTag(st) : "" }), [video, st.bgVideo]), glowHtml = R.useMemo(() => ({ __html: mGlowHtml() }), []);
+  R.useEffect(() => { if (!st.modernPerBlade) return undefined; const t = setTimeout(() => applySkin(), 640); return () => clearTimeout(t); }, [bi]);
   const hasFeat = !!(rows[0] && rows[0].feature);
   const clickCell = (it) => { if (it.type === "cat" && !(isShelf(id) && cur.cat === it.cat)) { sfxMove(); const s = navRef.current; const bid = M_BLADES[s.bi].id; setNav({ ...s, pos: { ...s.pos, [bid]: { r: 0, c: it.cat, cat: it.cat } } }); } else { sfxOk(); runPressed(it); } };
   const top0 = (hasFeat ? (rows[0].title ? 108 : 148) : 118) + Math.round(Math.max(0, H - 718) * 0.2);
@@ -3596,7 +4360,7 @@ function ModernDash() {
     if (id === "system") els.push(h("div", { key: "me", className: "x3md-me", style: { left: x0, top: 44 + Math.round(Math.max(0, H - 718) * 0.2), width: M_CW } },
       h("img", { src: prof.avatar || tex("icon-profile"), alt: "" }),
       h("div", null, h("b", null, prof.name),
-        h("span", null, h("i", null, "G"), (prof.ach && prof.ach.total ? fmtNum(prof.ach.unlocked) : "0") + " conquistas"),
+        h("span", null, (prof.ach && prof.ach.total ? fmtNum(prof.ach.unlocked) + " / " + fmtNum(prof.ach.total) : "0") + " conquistas"),
         h("em", null, games.length + " jogos na biblioteca  ·  " + (prof.online || 0) + " amigos online"))));
   } else
   for (const i of shown) {
@@ -3624,19 +4388,20 @@ function ModernDash() {
     const left = i <= bi;
     const delay = 80 + (left ? bi - i : i - bi - 1) * 70;
     const x = left ? M_OUT + (i + 1) * M_STEP : 1280 - M_OUT - (N - i) * M_STEP;
-    return h(ModernBlade, { key: b.id, H, x, left, z: left ? 30 - i : 20 + i, label: b.label, active: i === bi, dark, intro: intro.current, delay, onClick: () => goBlade(i) });
+    return h(ModernBlade, { key: b.id, H, x, left, z: left ? 30 - i : 20 + i, label: b.label, active: i === bi, dark, intro: intro.current, delay, col: st.modernPerBlade ? mBladeCol(b.id).a : undefined, onClick: () => goBlade(i) });
   });
   const outer = [true, false].map((left) => h(ModernBlade, { key: left ? "ol" : "or", H, x: left ? M_OUT : 1280 - M_OUT, left, z: 45, dark, intro: intro.current }));
   const hint = (col, key, text, fn) => h("span", { onClick: fn }, h("i", { style: { color: col, borderColor: col } }, key), text);
-  const pageEl = h("div", { className: "x3md-page" + (pageLight ? " lightpage" : id === "system" || id === "store" ? " darkpage" : "") + (popIn ? " intro" : "") },
-    art ? h("img", { key: art, className: "x3md-bg", src: art, alt: "", decoding: "async", onError: () => setBadArt((b) => ({ ...b, [art]: true })) }) : null,
+  const pageEl = h("div", { className: "x3md-page" + (pageLight ? " lightpage" : id === "system" || id === "store" ? " darkpage" : "") + (popIn ? " intro" : "") + (video ? " vid" : glowing ? " glow" : "") },
+    glowing ? h("div", { key: "glow", className: "x3md-gbox", style: { position: "absolute", inset: 0, ...mGlowVars(st, glowCols) }, dangerouslySetInnerHTML: glowHtml }) : null,
+    art && !video && !glowing ? h("img", { key: art, className: "x3md-bg", src: art, alt: "", decoding: "async", onError: () => setBadArt((b) => ({ ...b, [art]: true })) }) : null,
     id === "games" && !shelfGames ? h("div", { className: "x3md-shade" }) : glassPage ? h("div", { className: "x3md-veil" }) : null,
-    mica ? h("div", { className: "x3md-aura" }) : null,
-    h("div", { key: "p" + id, className: "x3md-pane" + (anim ? " still" : ""), style: { "--dx": nav2.dir * 46 + "px" } }, els),
+    mica && !glowing ? h("div", { className: "x3md-aura" }) : null,
+    h("div", { key: "p" + id, className: "x3md-pane" + (anim && !video ? " still" : ""), style: { "--dx": nav2.dir * 46 + "px" } }, els),
     id === "system" ? null : h(ModernHeader, { x0, prof, st: { page: pageLight ? "light" : "dark" } }));
   // troca de blade: a blade que muda de lado leva a propria tela, que entra por cima (indo para a direita) ou sai revelando a outra
   const last = lastPage.current;
-  if (last && last.id !== id) carry.current = anim ? { el: last.el, id: last.id, bi: last.bi, fwd: bi > last.bi } : null;
+  if (last && last.id !== id) carry.current = anim && !video ? { el: last.el, id: last.id, bi: last.bi, fwd: bi > last.bi } : null;
   lastPage.current = { id, bi, el: pageEl };
   const travel = 1280 - 2 * M_OUT - (N + 1) * M_STEP;
   // a tela que se move comeca na curva da blade que a leva; a janela por onde ela aparece fica parada e termina na primeira blade da direita
@@ -3647,15 +4412,18 @@ function ModernDash() {
     h("div", { className: "x3md-layer" + (move ? " " + move : ""), style: move ? { clipPath: carryClip(edge), "--d": travel + "px" } : undefined }, el));
   const tr = carry.current;
   const pages = !tr || tr.id === id ? [layer(id, pageEl)] : tr.fwd ? [layer(tr.id, tr.el), layer(id, pageEl, "enter", bi)] : [layer(id, pageEl), layer(tr.id, tr.el, "leave", tr.bi)];
+  const vidClip = video && st.bgVideoFit === "center" ? mVideoClip(M_OUT + (bi + 1) * M_STEP, 1280 - M_OUT - (N - bi - 1) * M_STEP, H, (v) => v.toFixed(1) + "px") : undefined;
+  const videoEl = video ? h("div", { key: "video", style: { position: "absolute", inset: 0, zIndex: 1, background: mVideoBase(st) } },
+    h("div", { key: st.bgVideo, style: { position: "absolute", inset: 0, clipPath: vidClip, transition: anim ? "clip-path .52s cubic-bezier(.4,0,.18,1) .06s" : undefined }, dangerouslySetInnerHTML: vidHtml })) : null;
   const stage = h("div", { className: "x3md" + (mica ? " mica" : "") + (anim ? " anim" : "") + (tr && tr.id !== id ? " moving" : "") + (pageLight ? " lightpage" : "") + (popIn ? " intro" : ""), style: { width: 1280, height: H, transform: "scale(" + k + ")", "--acc": mAccent(st), ...mVars(st) } },
-    pages,
+    videoEl, pages,
     outer, blades,
     h("div", { className: "x3md-hints", style: { right: 26, bottom: 16 } },
       hint("#f0a52a", "Y", "Biblioteca", library),
       curItem && curItem.game ? hint("#4a9cff", "X", "Jogar", quickPlay) : null,
       hint("#6fe04a", "A", "Selecionar", activate)));
   const fit = h("div", { className: "x3b-fit", ref: fitRef, style: { background: "#07090d" } }, stage, h(QamWatch, null));
-  const styleEl = h("style", { key: "css" }, CSS + FX_CSS + MOD_CSS);
+  const styleEl = h("style", { key: "css" }, CSS + FX_CSS + MOD_CSS + M_GLOW_CSS + (anim ? M_ICO_CSS + ".x3md-card.on .ic svg{" + M_ICO_ON + "}\n" : ""));
   const Focusable = safe(() => window.DFL.Focusable, null);
   if (!Focusable) return h("div", { className: "x3b-root" }, styleEl, fit);
   return h(Focusable, {
@@ -3669,7 +4437,7 @@ function ModernDash() {
 }
 
 // com uma tela cheia do tema aberta, a barra de cima do Steam e a moldura de blades ficavam por cima dela
-const M_MODAL_CSS = "._1E_SL1bTibeQ3PQRBZoS_-,#x3b-frame{opacity:0 !important;visibility:hidden !important}\n.BasicUI.GamepadMode{clip-path:none !important}\n";
+const M_MODAL_CSS = cls("._1E_SL1bTibeQ3PQRBZoS_-,#x3b-frame{opacity:0 !important;visibility:hidden !important}\n.BasicUI.GamepadMode{clip-path:none !important}\n");
 // ---------- Moderno: Guia (blade a esquerda com botoes grandes, como no video) ----------
 // posicao (no meio da curva) da borda do menu lateral
 const MG_EDGE = 492;
@@ -3705,6 +4473,8 @@ const MG_CSS = `
 .x3mg-q.on{box-shadow:0 0 0 2px var(--acc),0 0 12px color-mix(in srgb,var(--acc) 50%,transparent)}
 .x3mg-plug{position:absolute;left:44px;top:146px;width:364px;overflow-y:auto;overflow-x:hidden;border-radius:9px;background:#171a26;color:#e9ebf2;padding:8px 10px;box-sizing:border-box}
 `;
+const MG_ICO_CSS = M_ICO_CSS + ".x3mg-row>svg,.x3mg-row>span:first-child,.x3mg-row .l,.x3mg-q>svg{transition:transform .28s " + M_GO + "}\n" +
+  ".x3mg-row.on>svg,.x3mg-row.on>span:first-child,.x3mg-q.on>svg{" + M_ICO_ON + "}\n.x3mg-row.on .l{transform:translateX(5px)}\n";
 function ModernGuide({ menu, st, prof, H, achMode, right }) {
   const p = mPal(st), F = menu.FocusableComp;
   const [q, setQ] = R.useState(-1);
@@ -3716,7 +4486,7 @@ function ModernGuide({ menu, st, prof, H, achMode, right }) {
   if (mica) for (let i = 0; i <= 24; i++) { const y = H * i / 24, x = MG_EDGE + mEdge(y, H); frost.push((right ? 1280 - x : x).toFixed(1) + "px " + (i / 24 * 100).toFixed(1) + "%"); }
   const side = right ? "100%" : "0%";
   return h("div", { className: "x3mg" + (mica ? " mica" : "") + (mAnim(st) ? " anim" + (right ? " right" : "") : ""), style: { width: 1280, height: H, "--acc": p.acc, ...mVars(st), "--fill": p.fill, "--card": !mica ? p.card : p.dark ? "rgba(255,255,255,.075)" : "rgba(255,255,255,.64)", "--lift": p.dark ? "none" : "0 1px 4px rgba(20,22,30,.12)", "--ink": p.ink, "--sub": !mica ? p.sub : p.dark ? "#c3c7d8" : "#4c505c" } },
-    h("style", null, MOD_CSS + MG_CSS + M_MODAL_CSS + (mMica(st) ? "#GamepadUI_Full_Root>:not(:has(.x3b-gr)){filter:blur(20px) saturate(1.15)}\n" : "")),
+    h("style", null, MOD_CSS + MG_CSS + (mAnim(st) ? MG_ICO_CSS : "") + M_MODAL_CSS + (mMica(st) ? "#GamepadUI_Full_Root>:not(:has(.x3b-gr)){filter:blur(20px) saturate(1.15)}\n" : "")),
     mica ? h("div", { style: { position: "absolute", inset: 0, zIndex: 0, overflow: "hidden", clipPath: "polygon(" + side + " 0%," + frost.join(",") + "," + side + " 100%)" } },
       h("div", { style: { position: "absolute", left: right ? 1280 - 530 : -60, top: 0, width: 590, height: H, background: mVeil(p.dark, p.acc, p.dark ? 0.66 : 0.68) } })) : null,
     h(ModernBlade, { H, x: right ? 1280 - MG_EDGE : MG_EDGE, left: !right, z: 1, dark: p.dark, solid: true, guide: true, intro: mAnim(st) }),
@@ -3747,7 +4517,7 @@ function ModernGuide({ menu, st, prof, H, achMode, right }) {
 // ---------- Moderno: blades ao redor das telas do proprio Steam ----------
 const MF_OUT = 18, MF_STEP = 48;
 function modFrameBlade(path) {
-  if (/^\/(store|downloads|steamweb|library\/downloads)/.test(path)) return 0;
+  if (/^\/(store|downloads|steamweb|externalweb|library\/downloads)/.test(path)) return 0;
   if (/^\/(media|screenshots)/.test(path)) return 2;
   if (/^\/(settings|power|decky|chat|friends|community|invites)/.test(path)) return 3;
   return 1;
@@ -3758,6 +4528,13 @@ function modPageFrame(path) {
   // a pagina do Steam termina onde a curva das blades e mais larga: antes ia ate as pontas e o texto das bordas ficava escondido atras delas
   return { left: (L + 8) / 12.8, right: (1280 - Rm + 8) / 12.8, clip: "none" };
 }
+// loja/comunidade: o pedaco entre a janela reta da pagina e a curva da blade, de cada lado, com o mesmo fundo dela
+function modWebSides(st, bi) {
+  const L = MF_OUT + (bi + 1) * MF_STEP, Rm = 1280 - MF_OUT - (M_BLADES.length - 1 - bi) * MF_STEP, w = M_B + 10;
+  const curve = (f) => { const q = []; for (let i = 0; i <= 32; i++) q.push(f(M_B + mEdge(i / 32 * 100, 100)) + " " + (i / 32 * 100).toFixed(2) + "%"); return q.join(","); };
+  const side = (key, left, clip) => h("div", { key, "aria-hidden": "true", style: { position: "absolute", top: 0, bottom: 0, left, width: w, zIndex: 1, background: modWebBase(mAccent(st)), clipPath: "polygon(" + clip + ")" } });
+  return [side("wl", L - M_B, curve((x) => x.toFixed(1) + "px") + ",100% 100%,100% 0"), side("wr", Rm + M_B - w, curve((x) => (w - x).toFixed(1) + "px") + ",0 100%,0 0")];
+}
 function ModernFrame({ st, path, menu }) {
   const ref = R.useRef(null);
   const { H, k } = useStageSize(ref);
@@ -3766,7 +4543,8 @@ function ModernFrame({ st, path, menu }) {
   const kids = menu
     ? (title ? h("div", { style: { position: "absolute", left: /^\/(settings|decky)/.test(path || "") ? 330 : 40, top: 8, maxWidth: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", fontSize: 24, fontWeight: 300, color: "#fff", textShadow: "0 1px 4px rgba(0,0,0,.6)" } }, title) : null)
     : [[true, false].map((left) => h(ModernBlade, { key: "o" + left, H, x: left ? MF_OUT : 1280 - MF_OUT, left, z: 45, dark })),
-      M_BLADES.map((b, i) => { const left = i <= bi; return h(ModernBlade, { key: b.id, H, x: left ? MF_OUT + (i + 1) * MF_STEP : 1280 - MF_OUT - (N - i) * MF_STEP, left, z: left ? 30 - i : 20 + i, label: b.label, active: i === bi, dark, sx: 0.72 }); })];
+      /^\/(steamweb|externalweb)/.test(path || "") || window.__x3bWebTest ? modWebSides(st, bi) : null,
+      M_BLADES.map((b, i) => { const left = i <= bi; return h(ModernBlade, { key: b.id, H, x: left ? MF_OUT + (i + 1) * MF_STEP : 1280 - MF_OUT - (N - i) * MF_STEP, left, z: left ? 30 - i : 20 + i, label: b.label, active: i === bi, dark, sx: 0.72, col: st.modernPerBlade ? mBladeCol(b.id).a : undefined }); })];
   return h("div", { ref, style: { position: "absolute", inset: 0, pointerEvents: "none" } },
     h("style", null, MOD_CSS + "html.x3b-qam #x3b-frame .x3md-blade.r{visibility:hidden}\n"),
     h("div", { className: "x3md" + (mMica(st) ? " mica" : ""), style: { "--acc": mAccent(st), ...mVars(st), width: 1280, height: H, transform: "scale(" + k + ")", background: "transparent", pointerEvents: "none" } }, kids));
@@ -3775,24 +4553,119 @@ function modSkinBg(appId) {
   const mica = mMica(settingsNow), acc = mAccent(settingsNow);
   const last = !appId && mica ? safe(() => loadGames()[0], null) : null;
   const art = appId ? artUrl({ id: Number(appId) }) : last ? mLastArt() : null;
+  const kind = mBgKind(settingsNow);
+  const dim = settingsNow.modernDark ? ".5" : ".42";
+  if (kind === "video") {
+    const path = curPath(), f = settingsNow.bgVideoFit === "center" && effMode(settingsNow, path) !== "menu" ? modPageFrame(path) : null;
+    const clip = f ? mVideoClip(f.left * 12.8 - 8, 1280 - f.right * 12.8 + 8, 100, (v) => (v / 12.8).toFixed(2) + "%") : "";
+    return '<div style="position:absolute;inset:0;background:' + mVideoBase(settingsNow) + ';overflow:hidden"><div style="position:absolute;inset:0' + (clip ? ";clip-path:" + clip : "") + '">' + mVideoTag(settingsNow) + '<div style="position:absolute;inset:0;background:rgba(8,9,16,' + dim + ')"></div></div></div>';
+  }
+  if (kind === "gameglow") {
+    const g = appId ? { id: Number(appId) } : safe(() => loadGames()[0], null), u = g ? artUrl(g) : null;
+    const set = (cols) => safe(() => { const e = mainDoc().querySelector("#x3b-skin-bg .x3md-gbox"); if (e) Object.entries(mGlowVars(settingsNow, cols)).forEach(([k, v]) => e.style.setProperty(k, v)); });
+    if (u) setTimeout(() => artColors(u, set), 0);
+    const v0 = Object.entries(mGlowVars(settingsNow, null)).map(([k, v]) => k + ":" + v).join(";");
+    return '<style>' + M_GLOW_CSS + '</style><div class="x3md-gbox" style="position:absolute;inset:0;background:#0c0e16;overflow:hidden;' + v0 + '">' + mGlowHtml() + '<div style="position:absolute;inset:0;background:rgba(8,9,16,.34)"></div></div>';
+  }
   return '<div style="position:absolute;inset:0;background:radial-gradient(90% 80% at 50% 0%,#262a3c,#141622 70%);overflow:hidden">' +
     (art ? '<img src="' + art + '" style="position:absolute;left:-6%;top:-6%;width:112%;height:112%;object-fit:cover;filter:blur(26px) brightness(' + (mica ? ".5" : ".42") + ') saturate(' + (mica ? "1.25" : "1") + ')">' : "") +
     (mica ? '<div style="position:absolute;inset:0;background:radial-gradient(55% 60% at 8% 100%,' + mMix(acc, 34) + ',transparent 70%),radial-gradient(50% 55% at 96% 0%,' + mMix(acc, 26) + ',transparent 70%)"></div>' : "") + "</div>";
 }
 
+// video de fundo no Moderno: um so para o dashboard inteiro (trocar de blade nao recomeca o video). "center" = so entre as duas blades do meio, seguindo a curva
+const mBgKind = (st) => { const m = bgMode(st); return m === "video" || m === "gameglow" ? m : "auto"; };
+const mVideoTag = (st) => '<video src="' + videoUrl(st.bgVideo) + '" autoplay loop muted playsinline disablepictureinpicture style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video>';
+const mVideoBase = (st) => "radial-gradient(60% 65% at 8% 100%," + mMix(mAccent(st), 42) + ",transparent 70%),radial-gradient(55% 60% at 96% 0%," + mMix(mAcc2(st), 40) + ",transparent 70%),#0c0e16";
+function mVideoClip(L, Rr, H, unit) {
+  const a = [], b = [];
+  for (let i = 0; i <= 16; i++) { const y = H * i / 16, e = mEdge(y, H), t = (i / 16 * 100).toFixed(2) + "%"; a.push(unit(L + e) + " " + t); b.push(unit(Rr - e) + " " + t); }
+  return "polygon(" + a.concat(b.reverse()).join(",") + ")";
+}
+const mGlowHtml = () => [["1", "left:-14%;top:4%;width:60%;height:92%;animation:x3md-ga 23s ease-in-out infinite alternate"], ["2", "right:-14%;top:-8%;width:62%;height:98%;animation:x3md-gb 29s ease-in-out infinite alternate"], ["3", "left:24%;top:30%;width:52%;height:86%;animation:x3md-ga 37s ease-in-out infinite alternate-reverse"]]
+  .map((g) => '<div class="x3md-gl" style="background-color:var(--g' + g[0] + ');' + g[1] + '"></div>').join("");
+const M_GLOW_CSS = ".x3md-gl{position:absolute;opacity:.86;transition:background-color .9s ease;-webkit-mask:radial-gradient(closest-side,#000 0,rgba(0,0,0,.72) 34%,rgba(0,0,0,.24) 68%,transparent);mask:radial-gradient(closest-side,#000 0,rgba(0,0,0,.72) 34%,rgba(0,0,0,.24) 68%,transparent)}\n" +
+  "@keyframes x3md-ga{from{transform:translate(-4%,3%) scale(1)}to{transform:translate(9%,-5%) scale(1.16)}}\n@keyframes x3md-gb{from{transform:translate(4%,-3%) scale(1.08)}to{transform:translate(-9%,6%) scale(.96)}}\n";
+// capas escuras davam um brilho apagado: cada cor sobe ate um minimo de luz, sem mudar o tom
+const mLift = (c) => { const v = (String(c).match(/\d+/g) || []).map(Number); if (v.length < 3) return c; const k = Math.max(1, 205 / Math.max(1, ...v)); return "rgb(" + v.map((x) => Math.min(255, Math.round(x * k))).join(",") + ")"; };
+const mGlowVars = (st, cols) => { cols = cols && cols.map(mLift); const a = mAccent(st), b = mAcc2(st); return cols ? { "--g1": cols[0], "--g2": cols[1], "--g3": cols[2] } : { "--g1": a, "--g2": b, "--g3": mMix(a, 60, b) }; };
+
+function modMotionCss(st, p, ring) {
+  if (!mAnim(st)) return "";
+  const acc = p.acc, Q = ".BasicUI>.Panel:has(._3Ag1wVkrYOaZyOUNWGLf3Y)", COL = Q + " ._3rjuhFM0LL6GjUamku12u6", tab = Q + " ._1S76C3gQf4oOTbLdTMVH0m", sel = "._2QHMua1-KysYKpszTPAW_O";
+  const M = "body:has(#MainNavMenuContainer) .BasicUI>.Panel", L = M + " ._2w9TpQwxU7vcwaAbf3KGv_", ICO = " ._3xZ3ZujYllkNRr5UdDfNmz", TXT = " ._3x-ZK1MiNB1Uvo7Aa6qEBs", cur = "._10bq5BppQ3fcLqTNXms8yA";
+  const slide = ["top", "bottom", "left", "right"].map((x) => x + " .3s " + M_GO).join(",") + ",opacity .2s ease,box-shadow .2s ease";
+  let css = M_ICO_CSS +
+    // direita: a placa branca desliza de um icone ao outro, acompanhando a curva
+    COL + "{position:relative !important;isolation:isolate}\n" + tab + sel + "{anchor-name:--x3mq;background:transparent !important;box-shadow:none !important}\n" + tab + ".gpfocus{box-shadow:none !important}\n" +
+    COL + "::after{content:\"\";position:absolute;z-index:-1;left:9px;right:25px;top:0;bottom:100%;border-radius:9px;pointer-events:none;opacity:0;background:linear-gradient(180deg,#fff,rgba(255,255,255,.84));box-shadow:0 2px 8px rgba(0,0,0,.35);transition:" + slide + "}\n" +
+    COL + ":has(" + sel + ")::after{top:anchor(--x3mq top);bottom:anchor(--x3mq bottom);left:anchor(--x3mq left);right:anchor(--x3mq right);opacity:1}\n" +
+    COL + ":has(.gpfocus)::after{box-shadow:0 0 0 2px #fff,0 0 14px " + acc + "}\n" +
+    tab + "{transition:color .18s ease !important}\n" + tab + " svg{transition:transform .28s " + M_GO + " !important}\n" + tab + sel + " svg{transform:scale(1.08)}\n" + tab + ".gpfocus svg{" + M_ICO_ON + "}\n" +
+    // esquerda: o contorno aceso desliza de uma linha a outra
+    M + "{isolation:isolate}\n" + L + ".gpfocus{anchor-name:--x3ml;box-shadow:none !important}\n" + L + ".gpfocus:not(" + cur + "){background:transparent !important}\n" +
+    M + "::before{content:\"\";position:absolute;z-index:-1;left:10px;right:102px;top:0;bottom:100%;border-radius:8px;pointer-events:none;opacity:0;background:color-mix(in srgb," + acc + " 34%," + (p.dark ? "rgba(255,255,255,.08)" : "rgba(255,255,255,.7)") + ");" + ring + ";transition:" + slide + "}\n" +
+    M + ":has(._2w9TpQwxU7vcwaAbf3KGv_.gpfocus)::before{top:anchor(--x3ml top);bottom:anchor(--x3ml bottom);left:anchor(--x3ml left);right:anchor(--x3ml right);opacity:1}\n" +
+    L + ICO + "," + L + TXT + "{transition:transform .28s " + M_GO + ",color .18s ease !important}\n" + L + ".gpfocus" + ICO + "{" + M_ICO_ON + "}\n" + L + ".gpfocus" + TXT + "{transform:translateX(5px)}\n";
+  if (st.intro !== false) {
+    css += "@keyframes x3mi-in{0%{opacity:0;translate:30px 0}100%{opacity:1;translate:0 0}}\n";
+    for (let k = 1; k <= 12; k++) css += ".BasicUI.K5gxAOC-Crk->.Panel ._1S76C3gQf4oOTbLdTMVH0m:nth-child(" + k + "){animation:x3mi-in .34s cubic-bezier(.2,.9,.3,1.15) " + (60 + k * 32) + "ms backwards !important}\n";
+  }
+  return css;
+}
+
 // menu rapido do tema Moderno: blade na direita (espelho do Guia), clara ou escura; inclui a aba de amigos
 const mqCut = (t) => Math.max(0, Math.round(-mEdge(t * 100, 100) * 0.6 * 10) / 10);
-function modQamClip(panel) {
-  const T = 766, pts = [];
-  for (let i = 0; i <= 24; i++) { const y = i / 24; if (y * T > panel + 40) break; pts.push(mqCut(y) + "px " + Math.round(y * T / panel * 1000) / 10 + "%"); }
-  const end = pts[pts.length - 1].split(" ");
-  if (parseFloat(end[1]) < 100) pts.push(end[0] + " 100%"); // a curva vai ate a base, sem cortar o canto
-  return "polygon(" + pts.join(",") + ",100% 100%,100% 0%)";
+// ---- menu rapido como blade: a mesma silhueta das blades do dashboard (faixa junto da curva, aba recortada, linha com halo), espelhada.
+// A curva vai do topo ao fim da tela numa peca so: a janela do menu comeca 39 px abaixo do topo e acaba 40 px antes do fim, e o que
+// falta em cima e embaixo e desenhado na janela principal (syncQamStrip) com o mesmo desenho.
+const qamTop = (st) => (st.modernTopBar !== false ? 39 : 0);
+const qamCurve = (st) => "(100vh + " + (qamTop(st) + 40) + "px)";
+const QAM_A = 0.115, QAM_B = 0.89; // trecho largo da aba, onde ficam os icones
+const mCurvePts = (dx, a, b) => { const q = []; for (let i = 0; i <= 24; i++) { const t = (a || 0) + ((b === undefined ? 1 : b) - (a || 0)) * i / 24; q.push((mqCut(t) + dx).toFixed(1) + " " + (t * 1000).toFixed(1)); } return q; };
+const mCurveLine = (dx) => "M " + mCurvePts(dx).join(" L ");
+const mCurveBand = (d1, d2) => "M " + mCurvePts(d1).concat(mCurvePts(d2).reverse()).join(" L ") + " Z";
+// aba recortada: estreita nas pontas, degrau arredondado em cima e rampa suave embaixo (como mPlatePath)
+function mCurvePlate(o) {
+  const X = (t, w) => (mqCut(t) + w).toFixed(1) + " " + (t * 1000).toFixed(1), c = Math.min(7, (o.w - o.n) / 2), r = o.w - c, y = o.a - 0.02 - 0.006 * Math.min(1, (r - o.n - c) / 21);
+  return "M " + mCurvePts(o.in).join(" L ") + " L " + mCurvePts(o.n, o.r1, 1).reverse().join(" L ") +
+    " C " + X(o.b + (o.r1 - o.b) * 0.7, o.n) + " " + X(o.b + (o.r1 - o.b) * 0.3, o.w) + " " + X(o.b, o.w) +
+    " L " + mCurvePts(o.w, o.a, o.b).reverse().join(" L ") +
+    " Q " + X(o.a - 0.018, o.w) + " " + X(o.a - 0.02, r) + " L " + X(y, o.n + c) + " Q " + X(y - 0.002, o.n) + " " + X(o.a - 0.046, o.n) +
+    " L " + mCurvePts(o.n, 0, o.a - 0.046).reverse().join(" L ") + " Z";
 }
-function modQamEdge(p) {
-  const line = (dx) => { const q = []; for (let i = 0; i <= 24; i++) q.push((i ? "L" : "M") + (mqCut(i / 24) + dx) + " " + Math.round(i / 24 * 766)); return q.join(" "); };
-  const svg = "<svg xmlns='http://www.w3.org/2000/svg' width='72' height='766'><path d='" + line(1) + "' fill='none' stroke='" + (mMica(settingsNow) ? p.acc : p.line) + "' stroke-width='2'/><path d='" + line(7) + "' fill='none' stroke='" + (mMica(settingsNow) ? (p.dark ? "#3a3d42" : "#e3e4e6") : p.dark ? "#2c3044" : "#e1e2e6") + "' stroke-width='5'/></svg>";
-  return 'url("data:image/svg+xml;utf8,' + svg.replace(/#/g, "%23") + '") 0 0/72px 766px no-repeat';
+function mBladeInk(p) {
+  const mica = mMica(settingsNow), c2 = mColors(settingsNow).b;
+  return { mica, c2, band: mica ? (p.dark ? "rgba(255,255,255,.055)" : "rgba(255,255,255,.5)") : p.panel,
+    line: mica ? (p.dark ? "rgba(255,255,255,.3)" : "rgba(255,255,255,.95)") : p.line,
+    on: c2 ? "url(#g)" : mica ? mMix(p.acc, 62, p.dark ? "rgba(20,24,40,.35)" : "rgba(255,255,255,.3)") : p.fill,
+    defs: c2 ? "<defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='.12' stop-color='" + mMix(p.acc, 80, "#000") + "'/><stop offset='.88' stop-color='" + mMix(c2, 80, "#000") + "'/></linearGradient></defs>" : "" };
+}
+const mSvgUrl = (w, body) => 'url("data:image/svg+xml;utf8,' + ("<svg xmlns='http://www.w3.org/2000/svg' width='" + w + "' height='1000' viewBox='0 0 " + w + " 1000' preserveAspectRatio='none'>" + body + "</svg>").replace(/%/g, "%25").replace(/#/g, "%23") + '")';
+const mPath = (d, fill, stroke, sw, op) => "<path d='" + d + "' fill='" + (fill || "none") + "'" + (stroke ? " stroke='" + stroke + "' stroke-width='" + sw + "' vector-effect='non-scaling-stroke'" + (op ? " stroke-opacity='" + op + "'" : "") : "") + "/>";
+function qamBladeSvg(p) {
+  const k = mBladeInk(p);
+  return mSvgUrl(72, k.defs + mPath(mCurveBand(0, 50), k.band) + mPath(mCurveLine(52), "", "#000", 4, p.dark ? ".22" : ".07") + mPath(mCurveLine(50), "", k.line, 1.2) +
+    mPath(mCurvePlate({ in: 5, n: 10, w: 45, a: QAM_A, b: QAM_B, r1: 0.95 }), k.on, k.line, 1.2) +
+    mPath(mCurveLine(4), "", p.acc, 6, ".32") + mPath(mCurveLine(1), "", p.acc, 2.2));
+}
+// a blade de tras, aparecendo a esquerda do menu, e a sombra que as separa do dashboard (so na janela principal)
+const QAM_PEEK = 34;
+function qamPeekSvg(p) {
+  const k = mBladeInk(p), x = QAM_PEEK, y = 14;
+  return mSvgUrl(72, [3, 7, 11, 15, 20].map((w) => mPath(mCurveLine(y), "", "#000", w, p.dark ? ".15" : ".05")).join("") + mPath(mCurveBand(y, x + 2), k.mica ? mMix(p.acc, 12, p.dark ? "rgba(16,19,26,.97)" : "rgba(240,242,245,.97)") : p.panel) +
+    [4, 9, 14].map((w) => mPath(mCurveLine(x), "", "#000", w, p.dark ? ".2" : ".07")).join("") + mPath(mCurveLine(y + 4), "", p.acc, 6, ".2") + mPath(mCurveLine(y + 1), "", p.acc, 1.6, ".75"));
+}
+function modQamClip(total, top) {
+  const pts = [];
+  for (let i = 0; i <= 24; i++) pts.push(mqCut(i / 24) + "px calc(" + Math.round(i / 24 * 10000) / 10000 + " * " + total + " - " + (top || 0) + "px)");
+  return "polygon(" + pts.join(",") + ",100% calc(100% + 40px),100% -40px)";
+}
+// cada icone acompanha a curva; a posicao depende de quantas abas o Steam e o Decky mostram
+function modTabCurve(tab, end) {
+  let css = "";
+  for (let n = 5; n <= 11; n++) for (let k = 1; k <= n; k++)
+    css += tab + ":nth-child(" + k + "):nth-last-child(" + (n - k + 1) + "){margin-left:" + (mqCut(QAM_A + ((end || QAM_B) - QAM_A) * (k - 0.5) / n) + 9).toFixed(1) + "px !important}\n";
+  return css;
 }
 function modQamCss(st) {
   const p = mPal(st), acc = p.acc;
@@ -3803,21 +4676,27 @@ function modQamCss(st) {
   const art = null; // os paineis laterais usam so a cor do tema
   const card = !mica ? (p.dark ? "#272b3d" : "#ffffff") : p.dark ? "rgba(255,255,255,.1)" : "rgba(255,255,255,.62)";
   const shadow = mica ? "inset 0 0 0 1px rgba(255,255,255," + (p.dark ? ".22" : ".8") + ")" : p.dark ? "none" : "0 1px 4px rgba(20,22,30,.1)";
+  // botoes e trilhos dentro dos cartoes: seguem a cor do tema (eram um azul fixo)
+  const btnBg = p.dark ? "color-mix(in srgb," + acc + " 38%," + (mica ? "rgba(255,255,255,.12)" : "#23252c") + ")" : "color-mix(in srgb," + acc + " 16%,#f1f2f3)";
+  const track = p.dark ? (mica ? "rgba(255,255,255,.24)" : "color-mix(in srgb," + acc + " 22%,#4a4d55)") : "#d3d5db";
   const game = p.dark ? "color-mix(in srgb," + acc + " 70%,#fff)" : "color-mix(in srgb," + acc + " 68%,#000)", online = p.dark ? "#74c4f5" : "#1c6fb0", away = p.dark ? "#e8b04a" : "#9a6606";
   const glow = "box-shadow:0 0 0 2.5px " + acc + ",0 0 14px color-mix(in srgb," + acc + " 65%,transparent) !important";
   const Q = ".BasicUI>.Panel:has(._3Ag1wVkrYOaZyOUNWGLf3Y)", C = "body:not(:has(#MainNavMenuContainer)) ._2BB6uf--jFaAmdnwLOqMU7";
   const row = "body:not(:has(#MainNavMenuContainer)) .eKmEXJCm_lgme24Fp_HWt", tab = Q + " ._1S76C3gQf4oOTbLdTMVH0m";
   const F = C + " .friend";
-  return Q + "{background:" + page + " !important;clip-path:" + modQamClip(726) + " !important;color:" + p.ink + " !important" + (mica ? ";isolation:isolate;position:relative" : "") + "}\n" +
+  return Q + "{background:" + page + " !important;clip-path:" + modQamClip(qamCurve(st), qamTop(st)) + " !important;color:" + p.ink + " !important" + (mica ? ";isolation:isolate;position:relative" : "") + "}\n" +
     (mica ? Q + "{overflow:clip !important}\n" + Q + "::after{content:\"\";position:absolute;left:0;top:0;right:0;bottom:0;z-index:-1;pointer-events:none;background:" + mQveil(p.dark, acc, 0.97) + "}\n" : "") +
-    Q + " ._3Ag1wVkrYOaZyOUNWGLf3Y{width:72px !important;flex:0 0 72px !important;border:0 !important;background:" + modQamEdge(p) + "," + col + " !important;box-shadow:3px 0 9px rgba(0,0,0," + (p.dark ? ".35" : ".12") + ")}\n" +
-    tab + "{width:48px !important;height:46px !important;margin:6px 0 6px 18px !important;border:0 !important;border-radius:9px !important;background:" + (mica ? card : p.card) + " !important;color:" + p.sub + " !important}\n" +
+    Q + " ._3Ag1wVkrYOaZyOUNWGLf3Y{width:72px !important;flex:0 0 72px !important;border:0 !important;box-shadow:none !important;overflow:visible !important;background:" + qamBladeSvg(p) + " 0 -" + qamTop(st) + "px/72px calc(1 * " + qamCurve(st) + ") no-repeat !important}\n" +
+    Q + " ._3rjuhFM0LL6GjUamku12u6{width:72px !important;height:100% !important;box-sizing:border-box !important;overflow:hidden !important;display:flex !important;flex-direction:column !important;padding:calc(" + QAM_A + " * " + qamCurve(st) + " - " + qamTop(st) + "px) 0 calc(100vh + " + qamTop(st) + "px - " + QAM_B + " * " + qamCurve(st) + ") !important}\n" +
+    tab + "{width:38px !important;height:auto !important;min-height:0 !important;max-height:none !important;flex:1 1 0 !important;box-sizing:border-box !important;margin:2px 0 2px 9px !important;border:0 !important;border-radius:9px !important;background:transparent !important;color:rgba(255,255,255,.86) !important}\n" +
+    modTabCurve(tab) +
     tab + " *{color:inherit !important}\n" +
-    tab + "._2QHMua1-KysYKpszTPAW_O{background:" + p.fillBg + " !important;color:#fff !important}\n" +
-    tab + ".gpfocus{" + glow + "}\n" + tab + "::before{content:none !important}\n" +
+    tab + "._2QHMua1-KysYKpszTPAW_O{background:linear-gradient(180deg,#fff,rgba(255,255,255,.84)) !important;color:color-mix(in srgb," + acc + " 58%,#000) !important;box-shadow:0 2px 8px rgba(0,0,0,.35) !important}\n" +
+    tab + ".gpfocus{box-shadow:0 0 0 2px #fff,0 0 14px " + acc + " !important}\n" + tab + "::before{content:none !important}\n" +
     // conteudo: titulos finos, linhas em cartoes
     C + "{border:0 !important;box-shadow:none !important;zoom:.86}\n" + tab + " svg{width:20px !important;height:20px !important}\n" + C + " *{color:" + p.ink + " !important;text-shadow:none !important}\n" +
     C + " ._34nl5vUoFCDYYnmHNL7axB{background:transparent !important;box-shadow:none !important;border:0 !important}\n" +
+    C + " .tab_undefined ._34nl5vUoFCDYYnmHNL7axB{backdrop-filter:blur(16px)" + (p.dark ? " brightness(.8)" : "") + ";border-radius:0 0 10px 10px}\n" +
     C + " ._34nl5vUoFCDYYnmHNL7axB *{font-weight:300 !important;letter-spacing:0 !important}\n" +
     C + " ._1coklnw2_jdRKBFC5RMpfh{font-weight:600 !important;font-size:13px !important;text-transform:none !important;letter-spacing:0 !important;color:" + p.sub + " !important}\n" +
     C + " ._1QO7bWVxsVONFdHDAJGCtF:not(.tab_Friends){width:321px !important;max-width:321px !important;overflow-x:hidden !important}\n" + C + " ._1QO7bWVxsVONFdHDAJGCtF:not(.tab_Friends)>.Panel{width:100% !important;max-width:100% !important}\n" +
@@ -3829,15 +4708,15 @@ function modQamCss(st) {
     row + " ._1aw7cA3mAZfWt8idAlVJWi{min-width:0 !important}\n" +
     C + " ._34nl5vUoFCDYYnmHNL7axB{width:321px !important;box-sizing:border-box !important;padding-right:10px !important}\n" +
     C + " .DialogButton{background:" + card + " !important;border:0 !important;border-radius:9px !important;box-shadow:" + shadow + " !important}\n" +
-    // botao dentro de um cartao fica em cinza; na lista do Decky o proprio botao e o cartao
-    row + " .DialogButton{background:" + (p.dark ? "#363c55" : "#edeef1") + " !important;box-shadow:none !important}\n" +
+    // botao dentro de um cartao leva um toque da cor do tema; na lista do Decky o proprio botao e o cartao
+    row + " .DialogButton{background:" + btnBg + " !important;box-shadow:none !important}\n" +
     C + " .tab_undefined .eKmEXJCm_lgme24Fp_HWt{margin:0 !important;background:transparent !important;box-shadow:none !important;padding-left:4px !important;padding-right:16px !important}\n" +
     C + " .tab_undefined .eKmEXJCm_lgme24Fp_HWt .DialogButton{background:" + card + " !important;box-shadow:" + shadow + " !important}\n" +
     C + " .DialogButton.gpfocus{" + glow + "}\n" +
     // lista do Decky: o plugin selecionado fica preenchido com a cor do tema (a regra da lista, mais forte, apagava o destaque)
     C + " .tab_undefined .eKmEXJCm_lgme24Fp_HWt .DialogButton.gpfocus{background:" + p.fillBg + " !important;box-shadow:0 0 0 2.5px #fff,0 0 16px " + acc + " !important}\n" +
     C + " .tab_undefined .eKmEXJCm_lgme24Fp_HWt .DialogButton.gpfocus *{color:#fff !important;fill:#fff !important}\n" +
-    "html body ._2bl0iQ9xigbq4Zd1NI6NZl::before{background:" + acc + " !important}\nhtml body ._2_vG6TwMW2XtyLlTEaODH9,html body .SliderTrack{--left-track-color:" + acc + " !important;--right-track-color:" + (p.dark ? "#454a62" : "#d3d5db") + " !important}\nhtml body ._2_vG6TwMW2XtyLlTEaODH9::before{background:" + acc + " !important}\n" +
+    "html body ._2bl0iQ9xigbq4Zd1NI6NZl::before{background:" + acc + " !important}\nhtml body ._2_vG6TwMW2XtyLlTEaODH9,html body .SliderTrack{--left-track-color:" + acc + " !important;--right-track-color:" + track + " !important}\nhtml body ._2_vG6TwMW2XtyLlTEaODH9::before{background:" + acc + " !important}\n" +
     (p.dark ? "" : "html body ._2_vG6TwMW2XtyLlTEaODH9{background-color:#d3d5db !important}\nhtml body ._2bl0iQ9xigbq4Zd1NI6NZl{background-color:#c3c6ce !important}\n") +
     // so a lista aberta (sem conversa): o menu mostra 276 px ao lado da coluna e a lista do Steam tem 300
     ["", " .DTweUDZF7UEhll6ISmNG2", " .friendlist", " .friendlist>.Panel", " .FriendsListSteamDeckTopSection", " .FriendsListSteamDeckTabs", " .FriendsListTabPanelContainer", " .FriendsTabList", " .FriendsListContent"].slice(1).map((x) => C + " .FriendsListAndChatsSteamDeck:has(.SteamDeckChatsHidden)" + x).join(",") + "{width:276px !important;max-width:276px !important;min-width:0 !important}\n" +
@@ -3870,16 +4749,19 @@ function modQamCss(st) {
 }
 
 // borda da blade no menu do botao Steam (lado direito do painel), no mesmo desenho da curva do recorte
-function modMenuEdge(p, mica) {
-  const line = (dx) => { const q = []; for (let i = 0; i <= 24; i++) q.push((i ? "L" : "M") + (34 - Math.round(-mEdge(i, 24) * 0.6 * 10) / 10 - dx) + " " + i * 10); return q.join(" "); };
-  const svg = "<svg xmlns='http://www.w3.org/2000/svg' width='34' height='240' viewBox='0 0 34 240' preserveAspectRatio='none'><path d='" + line(1) + "' fill='none' stroke='" + (mica ? p.acc : p.line) + "' stroke-width='2' vector-effect='non-scaling-stroke'/><path d='" + line(7) + "' fill='none' stroke='" + (mica ? (p.dark ? "#3a3d42" : "#e3e4e6") : p.line) + "' stroke-width='5' vector-effect='non-scaling-stroke'/></svg>";
-  return 'url("data:image/svg+xml;utf8,' + svg.replace(/#/g, "%23") + '") 0 0/100% 100% no-repeat';
+function modMenuEdge(p) {
+  const k = mBladeInk(p);
+  return mSvgUrl(56, k.defs + "<g transform='translate(56 0) scale(-1 1)'>" + mPath(mCurveBand(0, 25), k.band) + mPath(mCurveLine(27), "", "#000", 5, p.dark ? ".22" : ".07") + mPath(mCurveLine(25), "", k.line, 1.2) +
+    mPath(mCurvePlate({ in: 5, n: 9, w: 20, a: 0.234, b: 0.65, r1: 0.742 }), k.on, k.line, 1.2) + mPath(mCurveLine(4), "", p.acc, 6, ".32") + mPath(mCurveLine(1), "", p.acc, 2.2) + "</g>") + " 0 0/100% 100% no-repeat";
 }
 // paginas web do Steam (loja, comunidade) no tema Moderno: fundo escuro com a cor do tema, paineis de vidro; o azul vira a cor de destaque (main.py)
+// fundo so na vertical: o mesmo e pintado entre a janela (reta) da loja e a curva das blades (ModernFrame), sem emenda; o brilho fica no meio e some antes das bordas
+const modWebBase = (a) => "linear-gradient(180deg," + mMix(a, 20, "#1a1d2a") + "," + mMix(a, 8, "#141723") + " 45%," + mMix(a, 26, "#10121a") + ")";
 function modWebCss(st) {
-  const a = mAccent(st);
-  return "/*x3b-glass*//*x3b-mod:" + a + "*/html{background:#12141d !important}\n" +
-    "body{background:radial-gradient(90% 70% at 10% 100%," + mMix(a, 30) + ",transparent 70%),radial-gradient(80% 60% at 100% 0%," + mMix(a, 22) + ",transparent 70%),linear-gradient(180deg,#1a1d2a,#10121a) fixed !important}\n" +
+  const a = mAccent(st), bar = mMix(a, 16, "rgba(18,20,31,.94)");
+  return "/*x3b-glass*//*x3b-mod:" + a + "*/body{background:transparent !important}\n" +
+    "html{--x3bar:linear-gradient(90deg,transparent," + bar + " 4%," + bar + " 96%,transparent);background:radial-gradient(46% 60% at 50% 46%," + mMix(a, 26) + ",transparent)," + modWebBase(a) + " !important;background-color:#12141f !important;background-attachment:fixed !important}\n" +
+    "[style*=\"--x3bar\"]{backdrop-filter:none !important;box-shadow:none !important}\n" +
     "#StoreTemplate,.responsive_page_frame,.responsive_page_content,.responsive_page_template_content,.page_content_ctn,.page_content,#responsive_page_template_content,.pagecontent,#global_header,.store_nav_bg,.store_nav_area,.gutter_bg{background:transparent !important;background-image:none !important}\n" +
     "::-webkit-scrollbar-thumb{background:" + a + " !important;border-radius:8px}\n";
 }
@@ -3901,134 +4783,105 @@ function kbModalCss(dim) {
     "html body:has([id=\"virtual keyboard\"]) :is(.x3md-hints,.x3b-dhints){visibility:hidden !important}\n";
 }
 // ---------- teclado na largura toda e Configuracoes em um painel (referencia do usuario), nas cores de cada tema ----------
-function lookColors(st) {
-  if (st.style === "modern") return [mAccent(st), mAcc2(st)];
-  if (st.style === "mica") { const p = skinPal(st); return [p.a, p.b]; }
-  const acc = CLASSIC_ACCENTS[themeKey(st, texOfBlade(skinBladeId()))] || CLASSIC_ACCENTS.green;
-  return ["color-mix(in srgb," + acc + " 70%,#ffee6a)", "color-mix(in srgb," + acc + " 55%,#46e6ff)"];
+// ---------- teclados: um so teclado, em seis materiais ----------
+// a construcao (medidas, letras, estados) e a mesma em todos; cada material so diz as cores. Medidas em px de uma tela de 1300 (kbFit ajusta)
+const KB_LOOKS = [["perola", "Pérola"], ["grafite", "Grafite"], ["tema", "Cor do tema"], ["vidro", "Vidro"], ["neon", "Neon"], ["chatpad", "Chatpad"]];
+function kbMaterial(look, a1, a2) {
+  const mix = (c, n, base) => "color-mix(in oklab," + c + " " + n + "%," + base + ")";
+  // tinta que sempre se le sobre a cor dada: escura nas claras, branca nas escuras
+  const ink = (c) => "oklch(from " + c + " clamp(.2,(.72 - l)*1000,.99) min(c,.04) h)";
+  // --t/--t2: topo da tecla; --s/--s2: laterais; --i: letra; --hi: fio de luz no alto do topo
+  const cap = (t, t2, s, s2, i, hi) => ({ "--t": t, "--t2": t2, "--s": s, "--s2": s2, "--i": i, "--hi": hi });
+  const lit = (c) => cap(mix(c, 86, "#fff"), c, mix(c, 72, "#000"), mix(c, 42, "#000"), ink(c), "rgba(255,255,255,.55)");
+  const M = {
+    perola: { board: "linear-gradient(180deg,#eef0f1,#c9ced2 45%,#a9b0b5)", edge: "rgba(255,255,255,.95)", well: "linear-gradient(180deg,#7f878d,#9aa1a6)",
+      k: cap("#ffffff", "#eceeef", "#cfd4d7", "#8d959a", "#262c30", "#fff"), m: cap("#e3e7e9", "#cdd3d6", "#b0b7bb", "#757d82", "#262c30", "rgba(255,255,255,.9)"), dark: 1 },
+    grafite: { board: "linear-gradient(180deg,#3b4147,#1d2125 40%,#121417)", edge: "rgba(255,255,255,.24)", well: "linear-gradient(180deg,#050607,#0c0e10)",
+      k: cap("#444b52", "#31373d", "#24292e", "#0d0f11", "#f3f5f6", "rgba(255,255,255,.2)"), m: cap("#2f353a", "#23282c", "#191d20", "#08090a", "#dfe4e7", "rgba(255,255,255,.14)") },
+    tema: { board: "linear-gradient(180deg," + mix(a1, 38, "#15171c") + "," + mix(a2, 20, "#0b0c10") + ")", edge: "rgba(255,255,255,.28)", well: "linear-gradient(90deg," + mix(a1, 20, "#050608") + "," + mix(a2, 20, "#050608") + ")",
+      k: lit("var(--c)"), m: cap(mix("var(--c)", 62, "#0d0f14"), mix("var(--c)", 50, "#0d0f14"), mix("var(--c)", 36, "#08090c"), mix("var(--c)", 18, "#050608"), "#fff", "rgba(255,255,255,.26)"), cols: 1 },
+    vidro: { board: "linear-gradient(180deg,rgba(74,82,94,.5),rgba(20,25,33,.52))", edge: "rgba(255,255,255,.5)", well: "rgba(6,9,14,.22)",
+      k: cap("rgba(255,255,255,.3)", "rgba(255,255,255,.15)", "rgba(255,255,255,.12)", "rgba(255,255,255,.05)", "#fff", "rgba(255,255,255,.6)"), m: cap("rgba(8,12,18,.34)", "rgba(8,12,18,.46)", "rgba(255,255,255,.1)", "rgba(255,255,255,.04)", "#fff", "rgba(255,255,255,.32)"), glass: 1 },
+    neon: { board: "linear-gradient(180deg,#20242d,#0c0e13)", edge: "rgba(255,255,255,.18)", well: "linear-gradient(90deg in oklab," + a1 + "," + a2 + ")",
+      k: cap("#1c2029", "#12151c", "#0c0e13", "#07080b", mix("var(--c)", 62, "#fff"), "rgba(255,255,255,.12)"), m: cap("#12151c", "#0d0f15", "#090b0f", "#050608", mix("var(--c)", 62, "#fff"), "rgba(255,255,255,.08)"), cols: 1 },
+    chatpad: { board: "linear-gradient(180deg,#5b6166,#34393d 38%,#202326)", edge: "rgba(255,255,255,.34)", well: "linear-gradient(180deg,#141618,#1d2022)",
+      k: cap("#6d747a", "#474d52", "#33383c", "#151719", "#fafcfc", "rgba(255,255,255,.34)"), m: cap("#4b5156", "#33383c", "#24282b", "#0f1112", "#fafcfc", "rgba(255,255,255,.22)"), round: 1 },
+  }[look];
+  const go = look === "chatpad" ? "#8fd11e" : look === "tema" ? "#ffffff" : look === "neon" ? "var(--c)" : a1;
+  const enter = look === "tema" ? cap("#ffffff", "#e9ecef", "#c4c9cd", "#80878c", "#1b1f23", "#fff") : lit(go);
+  return { ...M, go, enter, lit, mix, ink };
 }
-// paletas do teclado Neon (duas cores, da esquerda para a direita); "tema" usa as do tema em uso
-const KB_PAL = [["tema", "Do tema"], ["sirena", "Duelo", "#2f7bff", "#ff3046"], ["acido", "Reator", "#ff2bd6", "#a6ff1f"], ["ocaso", "Crepúsculo", "#ffb22e", "#8f4bff"], ["jade", "Menta", "#4ef0b4", "#ff6fb5"],
-  ["tormenta", "Plasma", "#8a5cff", "#1fe0ff"], ["brasa", "Magma", "#ff7a1f", "#18d6c0"], ["dragao", "Lendário", "#ffc53a", "#e01e45"], ["glaciar", "Ártico", "#8fe3ff", "#eef4ff"]];
-const kbColors = (st) => { const p = KB_PAL.find((x) => x[0] === st.kbPalette && x[2]); return p ? [p[2], p[3]] : lookColors(st); };
-// medidas das teclas (margens, tamanhos das letras, lugar dos simbolos e dos selos) no mesmo arranjo dos teclados do Panel de Control
-function kbMetricsCss(st) {
-  const K = "html body [id=\"virtual keyboard\"]", W = K + " [data-key-row]", key = W + ">div:not([class*=\"KeyboardExtendedRow\"])";
-  const big = st.kbSize !== "normal", f = (n) => Math.round(n * (big ? 1.1 : 1) * 10) / 10 + "px";
-  const meta = ["Enter", "Backspace", "Shift", "CapsLock", "Tab", "VKPaste", "AltGr"].map((k) => K + " [data-key-row][data-key=\"" + k + "\"]>div").join(",");
-  const right = [K + " [data-key-row][data-key=\"Backspace\"]>div", K + " [data-key-row][data-key=\"Enter\"]>div", K + " [data-key-row][data-key=\"Shift\"]:not([data-key-col=\"0\"])>div"].join(",");
-  const left = K + " [data-key-row][data-key=\"CapsLock\"]>div," + K + " [data-key-row][data-key=\"Shift\"][data-key-col=\"0\"]>div";
-  return K + ">[role=grid]{max-width:none !important;width:100% !important;margin:0 !important;transform:none !important;border-radius:16px 16px 0 0 !important;box-sizing:border-box !important}\n" +
-    (big ? W + "," + K + " ._1YqjVUO3KYLRq_mer-HsUX{min-height:7.4vh !important;max-height:7.4vh !important}\n" : "") +
-    // a tecla ocupa a linha toda (antes sobrava um vao embaixo)
-    key + "{position:relative !important;margin:3px 3px 4px !important;height:calc(100% - 7px) !important;min-height:calc(100% - 7px) !important;max-height:none !important;box-sizing:border-box !important;line-height:1 !important;justify-content:center !important;white-space:nowrap !important;font-size:" + f(23) + " !important}\n" +
-    K + " [role=button][data-key-row=\"0\"]:not([data-key=\"Backspace\"])>div{font-size:" + f(20) + " !important}\n" +
-    meta + "{font-size:" + f(14) + " !important;letter-spacing:.02em !important}\n" +
-    // simbolo do Shift no alto, no meio; o do AltGr embaixo, a direita; o caractere principal um pouco abaixo
-    W + ">div>span._3FZukK3yuHnaZ_X3yujMNS[class]:first-child{position:absolute !important;top:4px !important;left:0 !important;right:0 !important;text-align:center !important;font-size:" + f(11) + " !important;line-height:1 !important;opacity:.75}\n" +
-    W + ">div>span._3FZukK3yuHnaZ_X3yujMNS:first-child+span:not([class]){position:relative !important;top:6px !important}\n" +
-    W + ">div>span._21WhTy6kEJ0Jjogpkqw-u3{position:absolute !important;right:7px !important;bottom:6px !important;font-size:" + f(9.5) + " !important}\n" +
-    // teclas de funcao: o nome encostado de um lado e o selo do botao do outro, no meio da altura
-    right + "{align-items:flex-end !important;padding:0 11px 0 30px !important}\n" + left + "{align-items:flex-start !important;padding:0 30px 0 10px !important}\n" +
-    K + " ._3VtXfHDGV1q2LCVruVnHed{position:absolute !important;top:50% !important;bottom:auto !important;transform:translateY(-50%) !important}\n" +
-    K + " ._3VtXfHDGV1q2LCVruVnHed img{height:22px !important;min-height:0 !important;max-height:22px !important;width:auto !important}\n" +
-    right.split(",").map((x) => x + ">._3VtXfHDGV1q2LCVruVnHed").join(",") + "{left:8px !important;right:auto !important}\n" +
-    left.split(",").map((x) => x + ">._3VtXfHDGV1q2LCVruVnHed").join(",") + "{right:8px !important;left:auto !important}\n";
-}
-// teclados modernos com toque retro (Fliperama, Retro, Synthwave) e o Chatpad no tema Moderno; as cores seguem o tema
-function kbRetroCss(st) {
-  const [a1, a2] = lookColors(st), K = "html body [id=\"virtual keyboard\"]:not(#x3a):not(#x3b)", G = K + ">[role=grid]";
-  const NX = ":not([class*=\"KeyboardExtendedRow\"])", key = K + " [data-key-row]>div" + NX;
-  const sp = (...names) => names.map((n) => K + " [data-key-row][data-key=\"" + n + "\"]>div" + NX).join(",");
-  const foc = [K + " [data-key-row].gpfocus>div" + NX, K + " [data-key-row]>div[class*=\"Focused\"]", K + " [data-key-row]>div[class*=\"Touched\"]", K + " [data-key-row]>div[class*=\"ToggleOn\"]"].join(",");
-  const mix = (c, n, base) => "color-mix(in srgb," + c + " " + n + "%," + base + ")";
-  const mono = "font-family:'DejaVu Sans Mono',monospace !important;font-weight:700 !important;";
-  const line = "linear-gradient(90deg," + a1 + "," + a2 + ") 0 0/100% 3px no-repeat,";
-  const cap = (bg, side, extra) => "{background:" + bg + " !important;box-shadow:0 4px 0 " + side + ",0 7px 9px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.2) !important;" + (extra || "") + "}\n";
-  const grid = (bg, pad) => G + "{background:" + bg + " !important;border:0 !important;padding:" + (pad || "9px 8px 6px") + " !important}\n";
-  const inherit = K + " [data-key-row]>div *{color:inherit !important;text-shadow:inherit !important}\n";
-  const grad = (c) => "linear-gradient(180deg," + mix(c, 92, "#fff") + "," + mix(c, 74, "#000") + ")";
-  if (st.kbLook === "arcade") {
-    return grid("repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 4px)," + line + "linear-gradient(180deg," + mix(a1, 14, "#14162a") + ",#0a0b16)") +
-      key + "{background:linear-gradient(180deg,#2a2f52,#1b1f39) !important;color:#eef0ff !important;border:1px solid rgba(255,255,255,.16) !important;border-radius:12px !important;box-shadow:0 4px 0 " + mix(a1, 55, "#0a0b16") + ",0 7px 9px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18) !important;" + mono + "text-shadow:none !important}\n" +
-      sp("Shift", "CapsLock", "Tab", "AltGr", "VKPaste") + cap(grad(mix(a1, 80, "#1b1f39")), mix(a1, 45, "#000")) +
-      sp("Enter", "Backspace") + cap(grad(mix(a2, 86, "#1b1f39")), mix(a2, 48, "#000")) +
-      foc + "{background:linear-gradient(180deg,#fff,#e4e5ff) !important;color:#1d1648 !important;border:2px solid #fff !important;box-shadow:0 4px 0 " + a2 + ",0 0 20px " + a2 + " !important}\n" + inherit;
-  }
-  if (st.kbLook === "retro") {
-    return grid(line + "linear-gradient(180deg,rgba(38,34,62,.98),rgba(16,14,30,.98))") +
-      key + "{background:linear-gradient(180deg,#f6f0df,#dcd3bc) !important;color:#35303f !important;border:1px solid #fffaf0 !important;border-bottom-color:#a99f86 !important;border-radius:9px !important;box-shadow:0 4px 0 #8d846e,0 7px 9px rgba(0,0,0,.45),inset 0 -2px 4px rgba(120,105,70,.18) !important;" + mono + "text-shadow:none !important}\n" +
-      sp("Shift", "CapsLock", "Tab", "AltGr", "VKPaste", "Backspace") + cap("linear-gradient(180deg,#8d879b,#6a6479)", "#464152", "color:#fff !important;border-color:#a7a1b4 !important;") +
-      sp("Enter") + cap("linear-gradient(180deg,#ff9a4a,#e86a1c)", "#9c440e", "color:#fff !important;border-color:#ffb877 !important;") +
-      foc + "{background:linear-gradient(135deg," + a1 + "," + a2 + ") !important;color:#fff !important;border:2px solid #fff !important;box-shadow:0 4px 0 " + mix(a1, 45, "#000") + ",0 0 20px " + a1 + " !important}\n" + inherit;
-  }
-  if (st.kbLook === "synth") {
-    return grid("linear-gradient(90deg,#ffd34d,#ff7a59 30%,#ff4fb0 60%,#7b5cff) 0 0/100% 3px no-repeat,linear-gradient(90deg,#ff7a59,#ff4fb0,#7b5cff) 0 6px/100% 1px no-repeat,radial-gradient(70% 120% at 50% 110%,rgba(255,79,176,.34),transparent 70%),linear-gradient(180deg,#120a26,#070411)", "12px 8px 6px") +
-      key + "{background:rgba(20,10,42,.82) !important;color:#f4eaff !important;border:1.5px solid rgba(151,112,255,.75) !important;border-radius:7px !important;box-shadow:inset 0 -9px 14px -9px rgba(255,79,176,.8),0 0 8px -2px rgba(123,92,255,.7) !important;" + mono + "text-shadow:1.5px 0 rgba(255,60,140,.75),-1.5px 0 rgba(60,220,255,.7) !important}\n" +
-      sp("Shift", "CapsLock", "Tab", "AltGr", "VKPaste") + "{border-color:rgba(60,220,255,.8) !important;box-shadow:inset 0 -9px 14px -9px rgba(60,220,255,.8),0 0 8px -2px rgba(60,220,255,.7) !important}\n" +
-      sp("Enter", "Backspace") + "{background:linear-gradient(90deg,#ff7a59,#ff4fb0) !important;border-color:#ffb0cf !important;text-shadow:none !important}\n" +
-      foc + "{background:linear-gradient(180deg,#ffd34d,#ff4fb0) !important;color:#1c0a30 !important;border:2px solid #fff !important;box-shadow:0 0 22px #ff4fb0 !important;text-shadow:none !important}\n" + inherit;
-  }
-  // Chatpad no Moderno (no Classico e no Mica ele ja vem do tema)
-  return grid("radial-gradient(130% 120% at 50% 0%,#4b5054 0,#2c3033 55%,#1d2022 100%)") +
-    key + "{background:linear-gradient(180deg,#7b8187,#565c62 48%,#3f4449) !important;color:#f1f4f5 !important;border:1px solid #0d0f10 !important;border-radius:16px !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 3px 4px rgba(0,0,0,.6) !important;font-weight:600 !important;text-shadow:0 1px 1px rgba(0,0,0,.7) !important}\n" +
-    sp("Backspace", "VKPaste") + "{background:linear-gradient(180deg,#ffb04a,#f08a10 46%,#c26400 52%,#e37b05) !important;color:#2b1700 !important;text-shadow:none !important}\n" +
-    sp("Shift", "CapsLock") + "{background:linear-gradient(180deg,#a6e04a,#76bd1e 46%,#4f8e0c 52%,#68ad18) !important;color:#0e2203 !important;text-shadow:none !important}\n" +
-    sp("Enter") + "{color:#bdf26a !important}\n" +
-    foc + "{background:linear-gradient(180deg,#d2ff7a,#9be03a 46%,#5fa80f 52%,#86cc28) !important;color:#10200a !important;border:2px solid #fff !important;text-shadow:none !important;box-shadow:0 0 22px rgba(150,230,50,.85) !important}\n" + inherit;
-}
-// teclados "mecanicos": mais estreitos e com fileiras altas (tecla quase quadrada, como num teclado de mesa), topo
-// arredondado e laterais aparecendo; as cores acompanham o tema
-const MEC_LOOKS = [["mecclaro", "Mecânico claro"], ["meccor", "Mecânico colorido"], ["mecescuro", "Mecânico escuro"]];
-function kbMecCss(st) {
-  const [a1, a2] = lookColors(st), K = "html body [id=\"virtual keyboard\"]:not(#x3a):not(#x3b)", G = K + ">[role=grid]";
-  const NX = ":not([class*=\"KeyboardExtendedRow\"])", key = K + " [data-key-row]>div" + NX, GL = K + " ._3VtXfHDGV1q2LCVruVnHed";
-  const sp = (...names) => names.map((n) => K + " [data-key-row][data-key=\"" + n + "\"]>div" + NX).join(",");
-  const foc = [K + " [data-key-row].gpfocus>div" + NX, K + " [data-key-row]>div[class*=\"Focused\"]", K + " [data-key-row]>div[class*=\"Touched\"]", K + " [data-key-row]>div[class*=\"ToggleOn\"]"].join(",");
-  const mix = (c, n, base) => "color-mix(in srgb," + c + " " + n + "%," + base + ")";
-  const big = st.kbSize !== "normal", rowH = big ? "9.9vh" : "9.2vh";
-  const cap = (sel, f1, f2, s1, s2, ink, shadow) => sel + "{background:linear-gradient(170deg," + f1 + "," + f2 + ") padding-box,linear-gradient(180deg," + s1 + "," + s2 + ") border-box !important;border-style:solid !important;border-color:transparent !important;border-width:2px 6px 9px 6px !important;border-radius:11px !important;color:" + ink + " !important;box-shadow:0 3px 5px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.5) !important;font-weight:600 !important;text-shadow:" + (shadow || "none") + " !important}\n";
-  const white = "0 1px 2px rgba(0,0,0,.45)", ink = mix(a1, 45, "#120a2a");
-  const color = (sel, c1, c2) => cap(sel, mix(c1, 86, "#fff"), c2, mix(c1, 82, "#000"), mix(c2, 45, "#000"), "#fff", white);
-  const mods = ["Shift", "CapsLock", "Tab", "Enter", "Backspace"];
-  const dark = mix(a1, 24, "#0d0c14");
-  const board = "linear-gradient(180deg," + (st.kbLook === "meccor" ? mix(a1, 34, "#0b0914") : "#17151f") + "," + (st.kbLook === "meccor" ? mix(a1, 16, "#08060f") : "#0b0a10") + ")";
-  let css = G + "{background:" + board + " !important;width:" + (big ? 1160 : 1060) + "px !important;max-width:96% !important;margin:0 auto 8px !important;transform:none !important;border:0 !important;border-radius:16px !important;box-sizing:border-box !important;padding:10px 10px 8px !important;box-shadow:0 14px 34px rgba(0,0,0,.6) !important}\n" +
-    K + " [data-key-row]," + K + " ._1YqjVUO3KYLRq_mer-HsUX{min-height:" + rowH + " !important;max-height:" + rowH + " !important}\n" +
-    key + "{margin:2px !important;height:calc(100% - 4px) !important;min-height:calc(100% - 4px) !important;font-size:" + (big ? 27 : 25) + "px !important}\n";
-  if (st.kbLook === "mecescuro") {
-    css += cap(key, mix(a1, 12, "#37343f"), mix(a1, 12, "#262330"), mix(a1, 14, "#4c485c"), "#17141f", "#f4f1ff") +
-      color(sp(...mods), a1, a2) + cap(foc, "#fbfaff", "#dedbea", "#c9c5da", "#8f89a8", ink);
-  } else if (st.kbLook === "meccor") {
-    css += cap(key, mix(a1, 12, "#fff"), mix(a1, 30, "#fff"), mix(a1, 48, "#fff"), mix(a1, 76, "#333"), ink) +
-      color(sp(...mods), a2, mix(a2, 84, "#000")) + color(foc, a1, mix(a1, 88, "#000"));
-  } else {
-    css += cap(key, mix(a1, 2, "#fcfbff"), mix(a1, 9, "#e6e4ee"), mix(a1, 16, "#cfccda"), mix(a1, 26, "#918da4"), ink) +
-      color(sp(...mods), a1, a2) + color(foc, a1, a2);
-  }
-  css += foc + "{box-shadow:0 0 0 2px #fff,0 0 20px " + (st.kbLook === "mecescuro" ? a2 : a1) + ",inset 0 1px 0 rgba(255,255,255,.6) !important;position:relative !important;z-index:3}\n" +
-    sp(...mods) + "{font-variant:small-caps}\n" +
-    // nomes e selos de botao no tamanho certo (nao crescem junto com a letra)
-    sp(...mods, "AltGr", "VKPaste", "SwitchKeys_Steam") + "{font-size:15px !important}\n" +
-    GL + "{font-size:14px !important}\n" + GL + " img," + GL + " svg{height:22px !important;max-height:22px !important;min-height:0 !important;width:auto !important;max-width:34px !important}\n" +
-    // o selo do Y e branco: escurece nas teclas claras
-    (st.kbLook === "mecescuro" ? "" : K + " [data-key-row][data-key=\" \"] ._3VtXfHDGV1q2LCVruVnHed{filter:brightness(.22) !important}\n") +
-    K + " [data-key-row]>div *{color:inherit !important;text-shadow:inherit !important}\n";
+function kbMaterialCss(look, a1, a2) {
+  const M = kbMaterial(look, a1, a2), { go, enter, lit, mix, ink } = M;
+  const K = "html body [id=\"virtual keyboard\"]:not(#x3a):not(#x3b)", G = K + ">[role=grid]", X = ":not([class*=\"KeyboardExtendedRow\"])";
+  const key = K + " [data-key-row]>div" + X, on = (t, after) => key + "[class*=\"" + t + "\"]" + (after || "");
+  const sp = (names, after) => names.map((n) => K + " [data-key-row][data-key=\"" + n + "\"]>div" + X + (after || "")).join(",");
+  const put = (sel, o) => sel + "{" + Object.entries(o).map(([k, v]) => k + ":" + v + " !important").join(";") + "}\n";
+  const MODS = ["Tab", "CapsLock", "Shift", "Backspace", "SwitchKeys_Steam", "SwitchKeys_Layout", "VKPaste", "VKClose", "AltGr", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"];
+  const R = M.round ? [22, 20] : [9, 7];
+  let css = put(K, { background: "transparent", border: "0", "box-shadow": "none" }) +
+    put(G, { "--foreground-color": "#fff", "--key-extendedkey-background-color": "#1d2126", "--key-extendedkey-color": "#fff", "--key-extendedkey-focused-background-color": look === "neon" ? a1 : go, "--key-extendedkey-focused-color": ink(look === "neon" ? a1 : go),
+      width: "1240px", "max-width": "97%", margin: "0 auto 10px", transform: "none", "box-sizing": "border-box", padding: "3px", border: "9px solid transparent", "border-radius": (M.round ? 34 : 20) + "px",
+      // moldura por fora, berco das teclas por dentro
+      background: M.glass ? M.board + " border-box" : M.well + " padding-box," + M.board + " border-box", "box-shadow": (M.glass ? "inset 0 0 0 0 transparent" : "inset 0 2px 5px rgba(0,0,0,.45)") + ",0 0 0 1px " + M.edge + ",0 18px 44px rgba(0,0,0,.55),0 3px 8px rgba(0,0,0,.4)" }) +
+    (M.glass ? put(G, { "backdrop-filter": "blur(22px) saturate(1.5)" }) : "") +
+    put(K + " [role=row]>[role=gridcell]>[role=button]", { "min-height": "9.7vh", "max-height": "9.7vh" }) +
+    put(key, { ...M.k, position: "relative", isolation: "isolate", margin: "2.5px", height: "calc(100% - 5px)", "min-height": "0", "max-height": "none", "box-sizing": "border-box", padding: "0 0 5px", border: "0", "border-radius": R[0] + "px",
+      background: "linear-gradient(180deg,var(--s),var(--s2))", "box-shadow": M.glass ? "inset 0 0 0 1px rgba(255,255,255,.16)" : "0 2px 3px rgba(0,0,0,.42)", color: "var(--i)", "font-size": "25px", "font-weight": "500", "line-height": "1", "text-shadow": "none", "letter-spacing": "0", "white-space": "nowrap", "justify-content": "center", "align-items": "center", transition: "transform .08s" }) +
+    // o topo da tecla, um pouco menor que ela e levemente concavo
+    put(key + "::before", { content: "\"\"", position: "absolute", "z-index": "-1", left: "3px", right: "3px", top: "1.5px", bottom: "6.5px", "border-radius": R[1] + "px", background: "radial-gradient(120% 90% at 50% 100%,rgba(255,255,255,.1),transparent 60%),linear-gradient(180deg,var(--t),var(--t2))", "box-shadow": "inset 0 1.2px 0 var(--hi),inset 0 -1px 0 rgba(0,0,0,.1)" }) +
+    put(key + " *", { color: "inherit", "text-shadow": "inherit" }) +
+    put(sp(MODS), { ...M.m, "font-size": "15px" }) +
+    put(key + ">span", { margin: "0", position: "static" });
+  // letra no meio; o simbolo do Shift sempre no canto de cima, sem encostar nela
+  css += put(key + ">span[class]:first-child:not(:only-child):not(.Ibaep-9Tp1s-)", { position: "absolute", top: "7px", right: "9px", left: "auto", "font-size": "13px", "line-height": "1", opacity: ".62", margin: "0" }) +
+    put(key + ">span[class]:first-child:not(:only-child):not(.Ibaep-9Tp1s-) svg", { width: "15px", height: "15px", display: "block" }) +
+    put(key + ">span._21WhTy6kEJ0Jjogpkqw-u3", { position: "absolute", right: "9px", bottom: "12px", top: "auto", left: "auto", "font-size": "12px", "line-height": "1", opacity: ".62" }) +
+    put(key + ">span:not([class]) svg", { width: "31px", height: "31px", display: "block" });
+  { const q = K + " [data-key-row=\"0\"][data-key-col=\"0\"]>div" + X; css += put(q + ">span[class]:first-child:not(:only-child):not(.Ibaep-9Tp1s-)", { right: "0", left: "0", "text-align": "center" }) + put(q + ">span:not([class])", { transform: "translateY(5px)" }); }
+  // faixa de acentos (segurar a tecla)
+  css += put(K + " [data-key-row]>.DEMdL87-bnY-", { "border-radius": "12px", overflow: "hidden", "box-shadow": "0 0 0 1.5px rgba(255,255,255,.55),0 10px 26px rgba(0,0,0,.55)", "z-index": "9" });
+  // Shift ligado: o simbolo passa a ser o principal, no meio do topo
+  css += put(key + ">span.Ibaep-9Tp1s-:first-child:not(:only-child)", { position: "absolute", inset: "0 0 5px 0", display: "flex", "align-items": "center", "justify-content": "center", "font-size": "24px", opacity: "1", margin: "0", transform: "none" }) + put(key + ">span.Ibaep-9Tp1s-:first-child svg", { width: "31px", height: "31px" });
+  // teclas largas: nome de um lado, botao do controle do outro
+  const L = ["Tab", "CapsLock"], side = (sel, l) => sel.split(",").map((x) => put(x, { "flex-direction": "row", "justify-content": "space-between", padding: "0 13px 5px" })).join("");
+  const shiftL = K + " [data-key-row][data-key=\"Shift\"][data-key-col=\"0\"]>div" + X, shiftR = K + " [data-key-row][data-key=\"Shift\"]:not([data-key-col=\"0\"])>div" + X;
+  css += side([sp(L), shiftL, shiftR, sp(["Backspace", "Enter"])].join(",")) + put(sp(["Enter"]), { "font-size": "15px" }) +
+    put(key + ">div", { position: "static", transform: "none", margin: "0", width: "auto", height: "auto", display: "flex" }) +
+    put(key + ">div img", { height: "21px", width: "auto", "min-height": "0", "max-height": "21px", ...(M.dark ? { filter: "brightness(.2)" } : {}) }) + put(sp(["Enter"], ">div img"), { filter: look === "tema" ? "brightness(.2)" : "drop-shadow(0 0 1px rgba(0,0,0,.75))" }) + (look === "tema" ? put(sp([" "], ">div img"), { filter: "drop-shadow(0 0 1px rgba(0,0,0,.75))" }) : "") +
+    put(sp([" "], ">div"), { position: "absolute", left: "13px", top: "calc(50% - 13px)" });
+  if (M.cols) for (let n = 0; n < 15; n++) css += put(K + " [data-key-row][data-key-col=\"" + n + "\"]:not([data-key-row=\"4\"])", { "--c": "color-mix(in oklab," + a2 + " " + Math.min(100, Math.round(n * 100 / 13)) + "%," + a1 + ")" });
+  if (M.cols) [0, 8, 35, 68, 77, 88, 100, 100].forEach((p, n) => { css += put(K + " [data-key-row=\"4\"][data-key-col=\"" + n + "\"]", { "--c": "color-mix(in oklab," + a2 + " " + p + "%," + a1 + ")" }); });
+  if (look === "neon") css += put(key, { "box-shadow": "0 0 0 1px rgba(0,0,0,.65),0 0 9px rgba(0,0,0,.55)" }) + put(key + ">span", { filter: "drop-shadow(0 0 5px " + mix("var(--c)", 70, "transparent") + ")" });
+  if (look === "chatpad") css += put(key + ">span[class]:first-child:not(:only-child):not(.Ibaep-9Tp1s-)", { color: "#a4e033", opacity: "1" }) + put(sp(["Shift", "CapsLock", "SwitchKeys_Steam", "SwitchKeys_Layout"]), { "--i": "#a4e033" }) + put(sp(["Backspace", "VKPaste"]), { "--i": "#ff9d2e" });
+  // Enter na cor do tema; escolhida: acesa, com anel branco; apertada: afunda; travada (Shift/Caps): acesa
+  const glow = (c) => "0 0 0 2.5px #fff,0 0 22px 3px " + mix(c, 75, "transparent") + ",0 6px 14px rgba(0,0,0,.45)";
+  css += put(sp(["Enter"]), enter) + put(on("ToggleOn"), lit(go)) +
+    put(K + " [data-key-row].gpfocus>div" + X + "," + on("Focused"), { ...(look === "tema" ? enter : lit(go)), "box-shadow": glow(look === "tema" ? "var(--c)" : go), "z-index": "3", transform: "translateY(-1.5px)" }) +
+    put(on("Touched"), { ...(look === "tema" ? enter : lit(go)), transform: "translateY(2px) scale(.97)", "z-index": "3" });
   return css;
 }
+// cores do teclado: as mesmas das luzes (Sync RGB), a segunda repete a primeira quando o tema tem uma cor so
+function kbPair(st) {
+  if (st.style === "modern") return [mAccent(st), mAcc2(st)];
+  const p = bladePal(st, skinBladeId());
+  return [p.a, p.b];
+}
+// as medidas dos teclados foram feitas para uma tela de uns 1300 px; com a interface ampliada ela tem bem menos e o nome da tecla
+// caia em cima do selo do botao: cada medida em px encolhe junto com a tela (em telas largas nada muda)
+// estados das teclas: o Steam trocou os nomes por codigos (ToggleOn = travado, ToggleOneShot = Shift para uma letra so)
+const KB_STATES = [["Focused", ".KYyL28hMlIs-"], ["Touched", ".tbXym3vGPwE-"], ["ToggleOn", ".QmStNMZJmpg-,.ASUFrmVCLl8-"]];
+function kbState(l) {
+  // repetido de proposito: o destaque precisa vencer a cor propria de Shift, Caps, Enter...
+  KB_STATES.forEach(([n, c]) => { const a = ':is([class*="' + n + '"],' + c + ")"; l = l.split('[class*="' + n + '"]').join(a + a + a); });
+  return l.split(':not([class*="KeyboardExtendedRow"])').join(':not([class*="KeyboardExtendedRow"],.DEMdL87-bnY-)');
+}
+function kbFit(css) {
+  return css.split("\n").map((l) => (l.includes("virtual keyboard") ? kbState(l).replace(/(^|[^\w.#-])(-?)(\d*\.?\d+)px/g, (m, b, neg, n) => (+n === 0 || +n >= 400 ? m :
+    b + (neg ? "max(-" + n + "px,-" : "min(" + n + "px,") + Math.round(n / 13 * 1000) / 1000 + "vw)")) : l)).join("\n");
+}
 function kbLookCss(st) {
-  if (st.kbLook === "steam") return "";
-  const css0 = kbMetricsCss(st);
-  if (MEC_LOOKS.some((x) => x[0] === st.kbLook)) return css0 + kbMecCss(st);
-  if (["arcade", "retro", "synth"].includes(st.kbLook) || (st.kbLook === "chatpad" && st.style === "modern")) return css0 + kbRetroCss(st);
-  if (st.kbLook !== "neon") return css0;
-  const [c1, c2] = kbColors(st), K = "html body [id=\"virtual keyboard\"]", key = K + " [data-key-row]>div:not([class*=\"KeyboardExtendedRow\"])";
-  let css = css0 + K + ">[role=grid]{background:linear-gradient(90deg," + c1 + "," + c2 + ") 0 0/100% 2px no-repeat,linear-gradient(90deg,color-mix(in srgb," + c1 + " 17%,#080a11),color-mix(in srgb," + c2 + " 17%,#080a11)) !important;border:0 !important;padding:8px 8px 6px !important;box-shadow:0 -10px 30px rgba(0,0,0,.5) !important}\n" +
-    key + "{background:linear-gradient(180deg,#1a1e2b,#0f121b) !important;border:1px solid rgba(255,255,255,.09) !important;border-radius:8px !important;box-shadow:0 2px 0 rgba(0,0,0,.65),0 0 11px -4px currentColor,inset 0 1px 0 rgba(255,255,255,.08) !important;font-weight:700 !important;text-shadow:0 0 9px currentColor !important}\n" +
-    K + " [data-key-row]>div *{text-shadow:inherit !important}\n";
-  // as letras mudam de cor da esquerda para a direita
-  for (let n = 1; n <= 15; n++) css += K + " [data-key-row]:nth-child(" + n + ")>div{color:color-mix(in srgb,color-mix(in srgb," + c2 + " " + Math.min(100, Math.round((n - 1) * 100 / 13)) + "%," + c1 + ") 78%,#fff) !important}\n";
-  return css + K + " [data-key-row].gpfocus>div," + K + " [data-key-row]>div[class*=\"Focused\"]," + K + " [data-key-row]>div[class*=\"Touched\"]," + K + " [data-key-row]>div[class*=\"ToggleOn\"]{background:#242a44 !important;border:3px solid #fff !important;color:#fff !important;box-shadow:0 0 18px 3px " + c1 + " !important}\n";
+  return st.kbLook === "steam" ? "" : kbMaterialCss(KB_LOOKS.some((x) => x[0] === st.kbLook) ? st.kbLook : "tema", ...kbPair(st));
 }
 // Configuracoes "como no video": fundo na cor da secao com um clarao no meio, barra no alto (busca, rede, bateria, hora, avatar),
 // um painel grande com a lista e o conteudo, e a barra de baixo com Menu / Selecionar / Voltar. No Classico e claro com letra escura.
@@ -4063,6 +4916,8 @@ function cfgVideoCss(st) {
     C + " *{text-shadow:" + (light || modern ? "none" : "0 1px 2px rgba(0,0,0,.45)") + " !important}\n" +
     (!modern ? C + " div," + C + " span," + C + " p," + C + " h1," + C + " h2," + C + " h3," + C + " label," + C + " button{color:" + ink + " !important}\n" + C + " svg:not([class*=Spinner]){color:" + ink + "}\n" : "") +
     rows + "{background:" + (light ? "rgba(255,255,255,.36)" : "rgba(255,255,255,.13)") + " !important;border:1px solid " + (light ? "rgba(255,255,255,.7)" : "rgba(255,255,255,.22)") + " !important;border-radius:9px !important;margin-bottom:5px !important;padding-left:14px !important;padding-right:14px !important;box-shadow:0 2px 6px rgba(0,0,0,.16) !important}\n" +
+    // o Steam limita o grupo de botoes a 50% do cartao, mas exige 250 px do botao: com a interface ampliada ele passava da borda
+    rows + ">:has(>._1aw7cA3mAZfWt8idAlVJWi){max-width:max(50%,250px) !important}\n" +
     rows + ".gpfocus," + rows + ".gpfocuswithin{background:" + (light ? "rgba(255,255,255,.72)" : "rgba(255,255,255,.27)") + " !important;border-radius:9px !important;box-shadow:0 0 0 2px #fff,0 0 14px " + acc + " !important}\n" +
     C + " .DialogButton," + C + " .DialogInput," + C + " ._DialogInput{background:" + (light ? "linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.5))" : "rgba(255,255,255,.12)") + " !important;border:1px solid " + (light ? "#fff" : "rgba(255,255,255,.3)") + " !important;border-radius:6px !important}\n" +
     C + " .DialogButton.gpfocus{box-shadow:0 0 0 2.5px " + acc + " !important}\n" +
@@ -4077,7 +4932,7 @@ function syncCfgBars() {
   safe(() => {
     const d = mainDoc(); if (!d) return;
     const on = enabledNow && settingsNow.skin !== false && settingsNow.cfgLook === "video";
-    const panel = on ? d.querySelector("._33vqr13-jdnjTkKKTh414f.Panel") : null;
+    const panel = on ? d.querySelector(cls("._33vqr13-jdnjTkKKTh414f.Panel")) : null;
     d.querySelectorAll(".x3b-cfgbars").forEach((e) => { if (e.parentElement !== panel) e.remove(); });
     if (!panel) return;
     if (!cfgBatReg) cfgBatReg = safe(() => window.SteamClient.System.RegisterForBatteryStateChanges((b) => { cfgBat = b && b.bHasBattery ? b : null; }), null);
@@ -4087,7 +4942,7 @@ function syncCfgBars() {
     const pct = cfgBat ? Math.round(cfgBat.flLevel * 100) : null, avatar = safe(() => readProfile().avatar, null);
     const ico = (path) => '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="' + path + '"/></svg>';
     const html = '<div class="top">' + ico("M10.5 17a6.5 6.5 0 100-13 6.5 6.5 0 000 13zM15.5 15.5L21 21") + ico("M3 9a14 14 0 0 1 18 0M6.5 13a9 9 0 0 1 11 0M10 17a3.500 3.500 0 0 1 4 0") +
-      (pct === null ? "" : bat360(cfgBat.flLevel, cfgBat.eACState === 2)) +
+      (pct === null ? "" : batTheme(settingsNow, cfgBat.flLevel, cfgBat.eACState === 2)) +
       "<span>" + time + "</span>" + (avatar && /^https:\/\/[\w.\/-]+$/.test(avatar) ? '<img alt="" src="' + avatar + '">' : "") + '</div><div class="bot"><span><i style="background:#eef1f3;color:#222"><svg width="17" height="17" viewBox="0 0 24 24"><path fill="#222" d="' + STEAM_PATH + '"/></svg></i>Menu</span>' +
       '<span style="gap:22px"><span><i style="background:#2e9b25">A</i>Selecionar</span><span><i style="background:#c2312b">B</i>Voltar</span></span></div>';
     if (el.dataset.k !== html) { el.innerHTML = html; el.dataset.k = html; }
@@ -4096,51 +4951,34 @@ function syncCfgBars() {
 function cfgLookCss(st) {
   return st.cfgLook === "video" ? cfgVideoCss(st) : "";
 }
-// seletor de visual com miniaturas desenhadas
-function visThumb(kind, c1, c2) {
-  const box = { position: "relative", width: 150, height: 90, borderRadius: 9, overflow: "hidden", background: "linear-gradient(160deg,color-mix(in srgb," + c1 + " 45%,#12131f),color-mix(in srgb," + c2 + " 30%,#0b0c13))" };
-  const div = (key, style, kids) => h("div", { key, style: { position: "absolute", boxSizing: "border-box", ...style } }, kids);
-  if (kind === "video") {
-    const items = [0, 1, 2, 3, 4].map((n) => div("i" + n, { left: 11, width: 38, top: 19 + n * 11, height: 8, borderRadius: 3, background: n === 1 ? "#fff" : "rgba(255,255,255,.45)" }));
-    return h("div", { style: { ...box, background: "radial-gradient(60% 60% at 58% 48%,#fff,transparent 75%),color-mix(in srgb," + c1 + " 60%,#fff)" } },
-      div("t", { left: 6, right: 6, top: 0, height: 11, borderRadius: "0 0 7px 7px", background: "color-mix(in srgb," + c1 + " 80%,#000)" }),
-      div("p", { left: 6, right: 6, top: 14, bottom: 13, borderRadius: 8, border: "1.5px solid #fff" }), items, [0, 1, 2].map((n) => div("r" + n, { left: 62, right: 16, top: 28 + n * 15, height: 3, background: "rgba(60,40,100,.5)" })),
-      div("a", { right: 24, bottom: 3, width: 7, height: 7, borderRadius: 4, background: "#2e9b25" }), div("b", { right: 11, bottom: 3, width: 7, height: 7, borderRadius: 4, background: "#c2312b" }));
-  }
-  if (kind === "painel" || kind === "classico") {
-    const list = [0, 1, 2, 3, 4].map((n) => div("i" + n, { left: kind === "painel" ? 10 : 0, width: kind === "painel" ? 40 : 44, top: 13 + n * 13, height: 10, borderRadius: kind === "painel" ? 3 : 0, background: n === 1 ? "#fff" : "rgba(255,255,255,.28)" }));
-    const rows = [0, 1, 2].map((n) => div("r" + n, { left: 62, right: 14, top: 22 + n * 19, height: 3, background: "rgba(255,255,255,.6)" }));
-    return h("div", { style: box }, kind === "painel" ? div("p", { left: 5, right: 5, top: 5, bottom: 5, borderRadius: 9, border: "1px solid rgba(255,255,255,.6)", background: "rgba(255,255,255,.1)" }) : div("s", { left: 0, top: 0, bottom: 0, width: 46, background: "rgba(230,232,236,.45)", borderRadius: "0 22px 22px 0" }), list, rows);
-  }
-  const full = kind === "neon" || kind === "theme" || kind === "chatpad";
-  const base = kind === "neon" ? "#0b0d15" : kind === "theme" ? "linear-gradient(#e8ebe9,#b9bfbc)" : kind === "chatpad" ? "linear-gradient(#4b5054,#1d2022)" : "#23262e";
-  const keys = [];
-  for (let r = 0; r < 4; r++) for (let c = 0; c < 10; c++) {
-    const hue = "color-mix(in srgb," + c2 + " " + c * 11 + "%," + c1 + ")";
-    keys.push(h("i", { key: r + "-" + c, style: { borderRadius: kind === "chatpad" ? 5 : 2, background: kind === "neon" ? "#1b1f2d" : kind === "theme" ? (c === 9 ? c1 : "#fff") : kind === "chatpad" ? (r === 3 && c < 2 ? "#76bd1e" : "#6a7075") : "#0e141b", boxShadow: kind === "neon" ? "0 0 5px " + hue : "none", borderBottom: kind === "neon" ? "2px solid " + hue : "0" } }));
-  }
-  return h("div", { style: box }, div("k", { left: full ? 0 : 22, right: full ? 0 : 22, bottom: full ? 0 : 5, height: full ? 52 : 34, padding: 4, display: "grid", gridTemplateColumns: "repeat(10,1fr)", gap: 2, background: base, borderRadius: full ? "7px 7px 0 0" : 3 }, keys));
+// miniatura desenhada com as cores de verdade do material, no tema em uso
+const KB_MINI = [[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, -1.7], [-1.4, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [-1.7, 1, 1, 1, 2, 1, 1, 1, 1, 9], [-2.2, 1, 1, 1, 1, 1, 1, 1, -2.2], [-1.2, -1.2, 6, -1.2, -1.2]];
+function kbThumb(look, a1, a2) {
+  const M = kbMaterial(look, a1, a2), r = M.round ? 5 : 2.5;
+  return h("div", { style: { boxSizing: "border-box", width: 156, height: 72, padding: 4, borderRadius: M.round ? 11 : 7, background: M.glass ? "linear-gradient(135deg," + a1 + "," + a2 + ")" : M.board, boxShadow: "0 0 0 1px " + M.edge + ",0 4px 10px rgba(0,0,0,.45)" } },
+    h("div", { style: { display: "flex", flexDirection: "column", gap: 2, height: "100%", borderRadius: 4, background: M.glass ? "rgba(20,25,33,.4)" : M.well, padding: 1.5, boxSizing: "border-box" } }, KB_MINI.map((row, n) => {
+      let x = 0; const all = row.reduce((s, w) => s + (w === 2 ? 1 : w === 9 ? 1.7 : Math.abs(w)), 0);
+      return h("div", { key: n, style: { display: "flex", gap: 2, flex: 1 } }, row.map((w, c) => {
+        const size = w === 2 ? 1 : w === 9 ? 1.7 : Math.abs(w), at = Math.round((x + size / 2) / all * 100); x += size;
+        const v = w === 2 || w === 9 ? M.enter : w < 0 ? M.m : M.k;
+        return h("i", { key: c, style: { ...v, "--c": "color-mix(in oklab," + a2 + " " + at + "%," + a1 + ")", flex: size + " 1 0", borderRadius: r, background: "linear-gradient(180deg,var(--t),var(--t2))", boxShadow: "0 1.5px 0 var(--s2)" + (w === 2 ? ",0 0 0 1.5px #fff" : "") } });
+      }));
+    })));
 }
 const VIS_CSS = ".DialogContent:has(.x3vis-r){max-width:600px !important;min-width:0 !important;width:600px !important;margin-left:auto !important;margin-right:auto !important}.x3vis-r{justify-content:center;column-gap:10px !important;row-gap:8px !important}.x3vis-t{padding:5px !important;font-size:11.5px !important}.x3vis-r.col{flex-direction:column;align-items:center}.x3vis-r.col .x3vis-t:hover,.x3vis-r.col .x3vis-t.gpfocus{transform:scale(1.025)}.x3vis-h{font-size:12px;opacity:.75;text-transform:uppercase;letter-spacing:.8px;margin:4px 0}.x3vis-r{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px}.x3vis-t{display:flex;flex-direction:column;align-items:center;gap:6px;padding:7px;border-radius:12px;border:2px solid transparent;cursor:pointer;font-size:12.5px;transition:transform .14s}.x3vis-t.on{border-color:rgba(255,255,255,.85);background:rgba(255,255,255,.1)}.x3vis-t.gpfocus,.x3vis-t:hover{transform:scale(1.07);border-color:#fff;box-shadow:0 0 0 2px #fff,0 8px 18px rgba(0,0,0,.5)}";
 let mVisualModal = null;
 function closeVisual() { const m = mVisualModal; mVisualModal = null; safe(() => m && m.Close && m.Close()); }
 function VisualModal({ closeModal }) {
-  const st = useSettings(), D = window.DFL, F = D.Focusable, [c1, c2] = lookColors(st);
-  const group = (title, key, list, thumb) => h("div", { key }, h("div", { className: "x3vis-h" }, title), h(F, { "flow-children": "grid", className: "x3vis-r" }, list.map(([id, name]) => {
-    const on = (st[key] || (key === "kbPalette" ? "tema" : key === "kbSize" ? "grande" : "")) === id, pick = () => { sfxOk(); setSetting(key, id); };
-    return h(F, { key: id, noFocusRing: true, autoFocus: on && key === "kbLook", className: "x3vis-t" + (on ? " on" : ""), onActivate: pick, onClick: pick, onOKActionDescription: name }, thumb ? thumb(id) : visThumb(id, c1, c2), h("span", null, (on ? "✓ " : "") + name));
-  })));
-  // fotos reais do teclado em cada visual (por tema)
-  const sty = st.style === "mica" || st.style === "modern" ? st.style : "classic";
-  const photo = (name, height, width, pre) => h("img", { src: ASSET + (pre || "kb") + "-" + sty + "-" + name + ".jpg?v=2240", alt: "", style: { width: width || 230, maxWidth: "100%", height: height || "auto", display: "block", borderRadius: 7, boxShadow: "0 3px 10px rgba(0,0,0,.45)" } });
-  const lookThumb = (id) => photo(id === "neon" ? "neon-" + (KB_PAL.some((x) => x[0] === st.kbPalette) ? st.kbPalette : "tema") : id, null, 148);
-  const neonThumb = (id) => photo("neon-" + id, null, 148, "kbz");
-  const sizeThumb = (id) => photo("size-" + id, 84, 150);
+  const st = useSettings(), D = window.DFL, F = D.Focusable, [a1, a2] = kbPair(st);
+  const [txt, setTxt] = R.useState("");
+  const tile = ([id, name]) => {
+    const on = st.kbLook === id, pick = () => { sfxOk(); setSetting("kbLook", id); };
+    return h(F, { key: id, noFocusRing: true, autoFocus: on, className: "x3vis-t" + (on ? " on" : ""), onActivate: pick, onClick: pick, onOKActionDescription: name }, id === "steam" ? null : kbThumb(id, a1, a2), h("span", null, (on ? "✓ " : "") + L(name)));
+  };
   return h(D.ModalRoot, { closeModal, onCancel: () => { sfxBack(); closeModal(); return true; } },
     h("style", null, VIS_CSS), h(D.DialogHeader, null, "Teclado"),
-    group("Teclado", "kbLook", MEC_LOOKS.concat([["neon", "Neon"], ["theme", "Do tema"], ["chatpad", "Chatpad"], ["arcade", "Fliperama"], ["retro", "Retrô"], ["synth", "Synthwave"], ["steam", "Original / outro plugin"]]), lookThumb),
-    st.kbLook === "neon" ? group("Cores do teclado Neon", "kbPalette", KB_PAL.map((x) => [x[0], x[1]]), neonThumb) : null,
-    st.kbLook !== "steam" ? group("Tamanho do teclado", "kbSize", [["normal", "Normal (do Steam)"], ["grande", "Grande"]], sizeThumb) : null,
+    h(F, { "flow-children": "grid", className: "x3vis-r" }, KB_LOOKS.concat([["steam", "Original / outro plugin"]]).map(tile)),
+    D.TextField ? h("div", { style: { margin: "4px 0 12px" } }, h(D.TextField, { label: "Experimente aqui", value: txt, onChange: (e) => setTxt(String((e && e.target && e.target.value) || "")) })) : null,
     h(D.DialogButton, { onClick: closeModal }, "Concluir"));
 }
 function openVisual() {
@@ -4164,8 +5002,8 @@ function modSkinCss(st, kind) {
       M + ".BasicUI>.Panel{background:" + (mMica(st) ? mQveil(p.dark, acc, 0.97) : p.panel) + " !important;backdrop-filter:none !important;border:0 !important;outline:0 !important;box-shadow:none !important;border-radius:0 !important;clip-path:" + curveR + " !important;position:relative}\n" +
       // sem a barra de cima, o menu do botao Steam sobe ate o topo (o Steam reserva 40 px para ela, que ficavam vazios)
       (st.modernTopBar === false ? "" : M + ".BasicUI>.Panel{margin-top:0 !important;height:100vh !important;max-height:100vh !important;box-sizing:border-box !important}\n") +
-      M + ".BasicUI>.Panel::after{content:\"\";position:absolute;top:0;bottom:0;right:0;width:34px;pointer-events:none;background:" + modMenuEdge(p, mMica(st)) + "}\n" +
-      item + "{transform:none !important;box-sizing:border-box !important;width:calc(100% - 30px) !important;min-width:0 !important;margin:3px 20px 3px 10px !important;padding:0 8px 0 16px !important;overflow:hidden !important;background:" + p.card + " !important;border:0 !important;border-radius:8px !important;box-shadow:none !important}\n" +
+      M + ".BasicUI>.Panel::after{content:\"\";position:absolute;top:0;bottom:0;right:0;width:56px;pointer-events:none;background:" + modMenuEdge(p) + "}\n" +
+      item + "{transform:none !important;box-sizing:border-box !important;width:calc(100% - 56px) !important;min-width:0 !important;margin:3px 46px 3px 10px !important;padding:0 4px 0 10px !important;overflow:hidden !important;background:" + p.card + " !important;border:0 !important;border-radius:8px !important;box-shadow:none !important}\n" +
       (mMica(st) ? item + "{background:" + (p.dark ? "rgba(255,255,255,.08)" : "rgba(255,255,255,.66)") + " !important;box-shadow:inset 0 0 0 1px rgba(255,255,255," + (p.dark ? ".2" : ".8") + ") !important}\n" : "") +
       item + " *{color:" + p.ink + " !important;text-shadow:none !important}\n" +
       item + " ._26RbFDzzMplRhf211ujl5A{font-size:14px !important}\n" + item + " *{min-width:0}\n" +
@@ -4183,20 +5021,13 @@ function modSkinCss(st, kind) {
       ".BasicUI>div.sfthxkhui6WSgvnbllI_n ._12NNtyso3nbzJGi2XxHzcN{background:transparent !important;background-image:none !important}\n" +
       // avisos do Steam
       "._3YTh805w3-xgPkHE_22XcA>div{background:rgba(14,16,22,.95) !important;border:2px solid " + acc + " !important;border-radius:26px !important}\n._3YTh805w3-xgPkHE_22XcA>div *{color:#fff !important}\n" +
-      modQamCss(st);
+      modQamCss(st) + modMotionCss(st, p, glow);
   }
-  const K = "[id=\"virtual keyboard\"] [data-key-row]>div";
-  const kb = (n) => K + "[class*=\"KeyTheme_" + n + "\"]";
+  // teclado aberto: a tela volta a ocupar a largura toda e a moldura de blades sai das laterais
   const kbCss = st.kbTheme === false ? "" :
-    "[id=\"virtual keyboard\"]>[role=grid]{--background-color:transparent;--foreground-color:" + p.ink + ";--key-color:" + p.ink + ";--key-background-color:transparent;background:" + (mMica(st) ? mQveil(p.dark, acc, 0.98) : p.page) + " !important;border:1.5px solid color-mix(in srgb," + acc + " 70%,transparent) !important;border-radius:18px !important;box-shadow:0 10px 30px rgba(0,0,0,.5) !important;padding:7px !important;box-sizing:border-box !important;max-width:1100px !important;width:calc(100% - 220px) !important;transform:scale(1.16) !important;transform-origin:50% 100% !important;margin:0 auto 6px !important}\n" +
-    // teclado aberto: so o painel do teclado, sem faixa em volta; a tela volta a ocupar a largura toda e a moldura de blades sai das laterais
     "html body [id=\"virtual keyboard\"]{background:transparent !important;border:0 !important;box-shadow:none !important}\n" +
     "html body .BasicUI.GamepadMode:has([id=\"virtual keyboard\"]){left:0 !important;right:0 !important;width:auto !important;clip-path:none !important}\n" +
-    "html body:has([id=\"virtual keyboard\"]) #x3b-frame{visibility:hidden !important}\n" + kbModalCss("rgba(5,6,10,.7)") +
-    K + ":not([class*=\"KeyboardExtendedRow\"]){margin:3px !important;border-radius:7px !important;background:" + p.panel + " !important;border:0 !important;box-shadow:0 2px 5px rgba(0,0,0,.25) !important;color:" + p.ink + " !important}\n" +
-    K + " *{color:inherit !important;text-shadow:none !important}\n" +
-    kb("Enter") + "," + kb("VKClose") + "{background:" + p.fillBg + " !important;color:#fff !important}\n" +
-    "[id=\"virtual keyboard\"] [data-key-row].gpfocus>div,[id=\"virtual keyboard\"] [data-key-row]>div[class*=\"Focused\"]{" + glow + ";z-index:3}\n";
+    "html body:has([id=\"virtual keyboard\"]) #x3b-frame{visibility:hidden !important}\n" + kbModalCss("rgba(5,6,10,.7)");
   const side = "._2mL2HfT5AkDXRi1YBnRWKa";
   // opcao "Esconder a barra de cima": a barra some e o espaco reservado a ela vai a zero; reaparece enquanto a busca dela estiver em uso
   const topCss = hideTopCss(st);
@@ -4289,7 +5120,7 @@ function achModern(d, o) {
   let css = d.getElementById("x3b-ach-css");
   if (!css) { css = el("style"); css.id = "x3b-ach-css"; d.head.appendChild(css); }
   // com o Mica o vidro e translucido e desfoca o que esta atras (sobre um jogo fica um pouco mais denso, para ler bem)
-  css.textContent = scaleCss(MA_CSS) + (mMica(settingsNow) ? "#x3b-ach.mod .box{background:rgba(16,19,22," + (o.fit || o.center ? ".78" : ".52") + ");backdrop-filter:blur(18px) saturate(1.3)}" : "");
+  css.textContent = scaleCss(MA_CSS) + (mMica(settingsNow) ? "#x3b-ach.mod .box{background:rgba(16,19,22," + (o.fit || o.center ? ".95" : ".8") + ");backdrop-filter:blur(18px) saturate(1.3)}" : "");
   const old = d.getElementById("x3b-ach"); if (old) old.remove();
   const big = !(o.person || o.battery || o.download || o.welcome); // conquistas um pouco maiores que os avisos de amigos, bateria e download
   const root = el("div", big ? "mod big" : "mod"); root.id = "x3b-ach";
@@ -4514,18 +5345,18 @@ function curPath() {
 }
 function frameBlade(path) {
   if (settingsNow.style === "modern") return modFrameBlade(path);
-  if (/^\/(store|downloads|steamweb|library\/downloads)/.test(path)) return 0;
+  if (/^\/(store|downloads|steamweb|externalweb|library\/downloads)/.test(path)) return 0;
   if (/^\/(chat|friends|community|invites)/.test(path)) return 1;
   if (/^\/(media|screenshots)/.test(path)) return 3;
   if (/^\/(settings|power|decky)/.test(path)) return 4;
   return 2;
 }
-function FrameView({ bi, st }) {
+function FrameView({ bi, st, path }) {
   const ref = R.useRef(null);
   const { H, k } = useStageSize(ref);
   const mica = st.style === "mica";
   const N = BLADES.length;
-  const left = 64 + bi * TAB;
+  const left = sideL(bi);
   const img = (src, style, op) => (mica
     ? glassImg(src, style, op)
     : h("img", { src, "aria-hidden": "true", style: { position: "absolute", ...style } }));
@@ -4533,19 +5364,23 @@ function FrameView({ bi, st }) {
   const tabs = BLADES.map((bl, i) => {
     if (i === bi) return null;
     const isLeft = i < bi;
-    const x = isLeft ? 26 + i * TAB : W - 100 - (N - 1 - i) * TAB;
+    const x = isLeft ? tabL(i) : tabR(i);
     const size = Math.min(3, isLeft ? i + 1 : N - i);
     return h("div", { key: bl.id, className: "x3b-tab", style: { left: x, height: H, zIndex: 20 + (isLeft ? i + 1 : N - i) } },
       img(tex("blades-size" + size + "-" + (isLeft ? "left" : "right") + "-nf"), { inset: 0, width: "100%", height: "100%" }, 0.32),
-      h("span", { className: lab, style: { top: H * 0.275, left: isLeft ? 44 : 29 } }, bl.label));
+      h("span", { className: lab, style: { top: H * 0.275, left: isLeft ? 54 : 36 } }, bl.label));
   });
+  // loja/comunidade: a janela da pagina tem as bordas retas; o mesmo fundo dela continua por baixo das blades e some aos poucos
+  const web = /^\/(steamweb|externalweb)/.test(path || "") ? [webLook(st, bi)[1], pageFrame(bi)] : null;
+  const side = (key, w) => h("div", { key, "aria-hidden": "true", style: { position: "absolute", top: 0, height: H, [key]: 0, width: w, zIndex: 0, background: web[0], WebkitMaskImage: "linear-gradient(to " + key + ",#000 58px,transparent 150px)", maskImage: "linear-gradient(to " + key + ",#000 58px,transparent 150px)" } });
   return h("div", { ref, style: { position: "absolute", inset: 0, pointerEvents: "none" } },
     h("style", null, CSS + FX_CSS),
     h("div", { className: "x3b-stage" + (mica ? " x3m" : ""), style: { width: W, height: H, transform: "scale(" + k + ")", background: "transparent", pointerEvents: "none" } },
+      web ? [side("left", web[1].left * 12.8 + 1), side("right", web[1].right * 12.8)] : null,
       img(tex("blades-runner-left"), { left: -83, top: 0, width: 180, height: H, zIndex: 1 }, 0.16),
       img(tex("blades-runner-right"), { right: -83, top: 0, width: 180, height: H, zIndex: 1 }, 0.16),
       tabs,
-      h("div", { className: "x3b-abs", style: { left: left - 44, top: 0, width: 78, height: H, zIndex: 40 } },
+      h("div", { className: "x3b-abs", style: { left: left - HEAD_DX, top: 0, width: TABW, height: H, zIndex: 40 } },
         // Classico: o entalhe da fita e translucido; sobre o fundo azul das telas nativas o nome ficava sem contraste, entao por baixo vai a cor clara das outras fitas
         mica ? null : h("div", { "aria-hidden": "true", style: { position: "absolute", inset: 0, background: "#c4c6cb", WebkitMaskImage: "url(" + tex("blades-size4-header") + ")", WebkitMaskSize: "100% 100%", maskImage: "url(" + tex("blades-size4-header") + ")", maskSize: "100% 100%" } }),
         img(tex("blades-size4-header"), { inset: 0, width: "100%", height: "100%" }, 0.5),
@@ -4556,7 +5391,7 @@ function FrameView({ bi, st }) {
 function menuTitle(path) {
   const m = /^\/library\/app\/(\d+)/.exec(path);
   if (m) return safe(() => String(window.appStore.GetAppOverviewByAppID(Number(m[1])).display_name || ""), "") || "Jogo";
-  if (/^\/(library|steamweb)/.test(path)) return null;
+  if (/^\/(library|steamweb|externalweb)/.test(path)) return null;
   if (/^\/settings/.test(path)) return "Configurações";
   if (/^\/decky/.test(path)) return "Decky";
   if (/^\/(library\/)?downloads/.test(path)) return "Downloads";
@@ -4583,7 +5418,36 @@ function MenuFrame({ st, path }) {
       bar("top"), bar("bottom"),
       title ? h("div", { style: { position: "absolute", left: /^\/(settings|decky)/.test(path || "") ? 330 : 40, top: 0, height: barH * 0.82, maxWidth: W - 560, display: "flex", alignItems: "center", fontFamily: mica ? '"Segoe UI","Noto Sans","Open Sans",sans-serif' : '"X3B MC360",Tahoma,sans-serif', fontSize: 30, fontWeight: mica ? 600 : 400, color: "#f4f6f4", textShadow: "0 2px 4px rgba(0,0,0,.55)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, title) : null));
 }
+// folga entre a pagina (reta) e a curva das blades, em vw: l/r = quanto o fundo cresce para cada lado; clip = o contorno das blades visto dessa caixa maior
+function frameBleed(st, path) {
+  const n = 32, v = (x) => (x / 12.8).toFixed(3) + "vw", a = [], b = [];
+  let l, rr, cl, cr;
+  if (st.style === "modern") {
+    l = rr = M_B + 8; // 8 = folga de modPageFrame
+    cl = cr = (i) => M_B + mEdge(i / n * 100, 100);
+  } else {
+    const s = TABW / 128, bi = frameBlade(path), N = BLADES.length, lo = Math.min.apply(null, HEADER_R), hi = Math.max.apply(null, HEADER_R);
+    const last = bi >= N - 1, rp = last ? RIGHT_L.runner : RIGHT_L[Math.min(3, N - (bi + 1))], rs = last ? 180 / 256 : s, rlo = Math.min.apply(null, rp), rhi = Math.max.apply(null, rp);
+    l = (hi - lo) * s + 4; rr = (rhi - rlo) * rs + 4;
+    cl = (i) => (HEADER_R[i] - lo) * s; cr = (i) => (rhi - rp[i]) * rs;
+  }
+  for (let i = 0; i <= n; i++) { const y = " " + (i / n * 100).toFixed(2) + "%"; a.push(v(cl(i)) + y); b.unshift("calc(100% - " + v(cr(i)) + ")" + y); }
+  // clipIn: o mesmo contorno, visto da caixa que nao cresceu
+  const c = a.map((x) => "calc(" + x.replace(" ", " - " + v(l) + ") ")).concat(b.map((x) => x.replace("calc(100% -", "calc(100% + " + v(rr) + " -")));
+  return { l: l / 12.8, r: rr / 12.8, clip: "polygon(" + a.concat(b).join(",") + ")", clipIn: "polygon(" + c.join(",") + ")" };
+}
 // recuo da pagina nativa entre as blades; reescrito de forma idempotente (nao depende de efeitos do React, que podiam perder a mudanca de rota)
+let insetKey = "", insetCut = 0, swapping = false;
+// chama fn no mesmo quadro em que o Steam comeca a trocar a pagina (a antiga ganha a classe de saida); se nao houver troca animada, logo em seguida
+function onPageSwap(fn) {
+  const box = safe(() => mainDoc().querySelector(".BasicUI.GamepadMode"));
+  if (!box) { fn(); return; }
+  let done = false;
+  const mo = new (box.ownerDocument.defaultView.MutationObserver)(() => { if (box.querySelector("._68t1BxZvEks-:is(.BS2rS1FpgMA-,.lEpDlLmz-kg-)")) go(); });
+  const go = () => { if (done) return; done = true; mo.disconnect(); fn(); };
+  mo.observe(box, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] });
+  setTimeout(go, 300);
+}
 function syncInset() {
   if (!isLive()) return;
   safe(() => {
@@ -4591,10 +5455,55 @@ function syncInset() {
     if (!doc || !doc.head) return;
     const st = settingsNow, path = curPath();
     const show = enabledNow && st.skin !== false && st.frame !== false && !!path && path !== "/library/home" && path !== "/" && !onGameScreen();
-    let css = "";
+    let css = "", key = "0";
     if (show && effMode(st, path) !== "menu") {
       const g = st.style === "modern" ? modPageFrame(path) : pageFrame(frameBlade(path));
-      css = ".BasicUI.GamepadMode{left:" + g.left + "vw !important;right:" + g.right + "vw !important;width:auto !important;clip-path:" + g.clip + " !important}";
+      // a pagina e reta e as blades sao curvas: sobravam quatro triangulos cortados. A caixa cresce ate a ponta das blades, o conteudo fica onde estava
+      // (margens iguais ao que cresceu) e so os fundos avancam, recortados no contorno delas
+      key = g.left + "|" + g.right;
+      const bl = frameBleed(st, path), KB = ":has([id=\"virtual keyboard\"])", BX = "html body .BasicUI.GamepadMode";
+      css = ".BasicUI.GamepadMode{--x3l:" + bl.l.toFixed(3) + "vw;--x3r:" + bl.r.toFixed(3) + "vw;--x3c:" + bl.clip + ";--x3k:" + bl.clipIn + ";left:calc(" + g.left + "vw - var(--x3l)) !important;right:calc(" + g.right + "vw - var(--x3r)) !important;width:auto !important;clip-path:none !important}\n" +
+        BX + KB + "{--x3l:0px;--x3r:0px;--x3c:none;--x3k:none}\n" +
+        BX + " #GamepadUI_Full_Root{margin-left:var(--x3l) !important;margin-right:var(--x3r) !important;width:auto !important}\n" + BX + ">div:not([id]){margin-left:var(--x3l);margin-right:var(--x3r)}\n" +
+        // janelas: o escurecido cobre a tela toda, por cima das blades tambem
+        BX + ":has(.ModalOverlayContent.active){overflow:visible !important}\n" +
+        "html body:has(.ModalOverlayContent.active):not(:has(.x3b-gr)) #popup_target{z-index:6}\n" +
+        BX + ":not(" + KB + ") .ModalOverlayContent.ModalOverlayBackground{left:-" + g.left + "vw !important;right:-" + g.right + "vw !important}\n";
+      // Conquistas de um jogo: a arte desfocada do fundo
+      css += BX + " :is(.LGdQvqwvKH0-,.zzZHPq5ySQ8-):has(.NYhhgdwnhZQ-){overflow:visible !important}\n" + BX + " div:has(>.NYhhgdwnhZQ-){clip-path:var(--x3k)}\n" + BX + " :is(.NYhhgdwnhZQ-,div:has(>.NYhhgdwnhZQ-)>.pkvzFzigwfA-){left:calc(0px - var(--x3l)) !important;right:calc(0px - var(--x3r)) !important;width:auto !important;border-radius:0 !important}\n";
+      if (st.style === "modern") {
+        // pagina do jogo: a arte e o fundo vao ate a curva
+        const SC = BX + " .xOfwJtO8ewM-.shMQ9aPAAXY-", HB = SC + " .i9KcRmbfbvg-";
+        css += SC + "{box-sizing:border-box !important;width:calc(100% + var(--x3l) + var(--x3r)) !important;margin:0 calc(0px - var(--x3r)) 0 calc(0px - var(--x3l)) !important;padding-left:var(--x3l) !important;padding-right:var(--x3r) !important;clip-path:var(--x3c)}\n" +
+          HB + "{width:calc(100% + var(--x3l) + var(--x3r)) !important;margin-left:calc(0px - var(--x3l)) !important}\n" + HB + " .C-aKiFBaz1Q-{margin:0 var(--x3r) 0 var(--x3l) !important}\n" +
+          HB + " #x3b-ginfo{left:calc(18px + var(--x3l)) !important;right:calc(18px + var(--x3r)) !important}\n" +
+          // o painel que segura botoes e abas recebia o estilo de cartao (reto, de cantos redondos) e desenhava um corte antes da curva; os de dentro continuam cartoes
+          SC + " .FxbXgQP6ze4-.FxbXgQP6ze4-.FxbXgQP6ze4-:not(.FxbXgQP6ze4- *){background:none !important;box-shadow:none !important;border-radius:0 !important}\n" +
+          // Downloads: as faixas de fundo
+          BX + " .kBw3oxuz7a0-:has(.PROq4LY5wsU-){clip-path:var(--x3k)}\n" +
+          BX + " .-XITyBpX2sc-{box-shadow:none !important}\n" +
+          BX + " .qydqUDB15Ng-{box-sizing:border-box !important;width:calc(100% + var(--x3l) + var(--x3r)) !important;max-width:none !important;margin-left:calc(0px - var(--x3l)) !important;margin-right:calc(0px - var(--x3r)) !important;border:0 solid transparent !important;border-left-width:var(--x3l) !important;border-right-width:var(--x3r) !important;border-radius:0 !important;background-clip:border-box !important;background-origin:border-box !important}\n" + BX + " .PROq4LY5wsU-{margin-top:10px !important}\n" + BX + " .kBw3oxuz7a0-:has(.PROq4LY5wsU-)::after{content:\"\";position:absolute;z-index:-1;top:250px;bottom:0;left:calc(0px - var(--x3l));right:calc(0px - var(--x3r));background:rgba(18,20,32,.62);pointer-events:none}\n" + BX + " .PROq4LY5wsU->.qydqUDB15Ng-{width:100% !important;margin:0 !important;border:0 !important;background:none !important}\n";
+      }
+      // Moderno: a barra de cima some nas pontas (sem canto reto junto da curva) e o campo de busca vira uma capsula de vidro
+      if (st.style === "modern") {
+        const B = "html body .BasicUI.GamepadMode ._1E_SL1bTibeQ3PQRBZoS_-", S = B + " ._17M8gvakqjyaw_cLo6ntdl.NMb_F0Q2lf6akyzaZBfLt", mid = "rgba(20,22,34," + (st.modernDark ? ".62" : ".92") + ")";
+        css += cls(B + "{background:linear-gradient(90deg,transparent," + mid + " 16%," + mid + " 84%,transparent) !important;backdrop-filter:blur(16px) !important}" + B + "::before{display:none !important}" +
+          // faixa das abas da biblioteca: some nas pontas do mesmo jeito
+          "html body .BasicUI.GamepadMode ._2JobstxtZVYF3078DblN2M::before{-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent) !important;mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent) !important}" +
+          S + ">div:first-child:not(:only-child){top:4px !important;bottom:4px !important;left:7px !important;right:6px !important;width:auto !important;height:auto !important;border-radius:18px !important;background:rgba(255,255,255,.12) !important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22) !important}" +
+          S + "{color:#f2f3f8 !important}" + S + " :is(input,svg){color:#f2f3f8 !important}" + S + " svg{transform:scale(.8)}" + S + " input::placeholder{color:rgba(242,243,248,.6) !important}");
+      }
+      if (libArtOn(st)) css += libArtCss(st);
+      // os menus do Steam (botao Steam e menu rapido) ficam dentro dessa caixa: voltam a medir a tela inteira, senao abrem deslocados
+      css += ".BasicUI.GamepadMode :has(>.mV0XPo884B8-),.BasicUI.GamepadMode :has(>.vAH3wKorak0-){left:calc(var(--x3l) - " + g.left + "vw) !important;right:calc(var(--x3r) - " + g.right + "vw) !important;width:auto !important}";
+    }
+    // o Steam abre cada pagina em 95% do tamanho e cresce ate 100%: nesse meio segundo sobrava uma fresta junto das blades. Fica so o clarear.
+    // Quando o espaco entre as blades muda, a pagina antiga some na hora (senao aparecia espremida no espaco da nova) e a nova clareia sem esperar por ela
+    if (key !== insetKey) { insetKey = key; insetCut = Date.now() + 700; }
+    if (enabledNow && st.skin !== false && st.frame !== false && !!path && !onGameScreen()) {
+      const PG = "html body .BasicUI.GamepadMode ._68t1BxZvEks-";
+      css += PG + ":is(.U1JUjZkD9Ts-,._2ifZX3rLnUA-,.BS2rS1FpgMA-,.lEpDlLmz-kg-){transform:scale(1) !important}\n";
+      if (Date.now() < insetCut) css += PG + ":is(.BS2rS1FpgMA-,.lEpDlLmz-kg-){visibility:hidden !important}\n" + PG + ":is(.BS2rS1FpgMA-,.lEpDlLmz-kg-) *{visibility:hidden !important}\n" + PG + "._2ifZX3rLnUA-{transition-delay:0s !important}\n";
     }
     let el = doc.getElementById("x3b-inset");
     if (!css) { if (el) el.remove(); return; }
@@ -4607,8 +5516,10 @@ function FrameApp() {
   const on = useEnabled();
   const [path, setPath] = R.useState(curPath());
   R.useEffect(() => {
-    const iv = setInterval(() => { if (!isLive()) { clearInterval(iv); return; } setPath(curPath()); syncInset(); }, 400);
-    return () => clearInterval(iv);
+    const iv = setInterval(() => { if (!isLive()) { clearInterval(iv); return; } if (swapping) return; setPath(curPath()); syncInset(); }, 400);
+    // o Steam avisa na hora em que a tela troca: a moldura muda junto, sem esperar o relogio acima (que fica de reserva)
+    const off = safe(() => window.DFL.Router.WindowStore.GamepadUIMainWindowInstance.m_history.listen(() => { if (!isLive()) return; swapping = true; onPageSwap(() => { swapping = false; if (isLive()) { syncInset(); setPath(curPath()); } }); }));
+    return () => { clearInterval(iv); if (typeof off === "function") safe(off); };
   }, []);
   const live = isLive();
   const show = live && on && st.skin !== false && st.frame !== false && !!path && path !== "/library/home" && path !== "/";
@@ -4617,24 +5528,37 @@ function FrameApp() {
   R.useEffect(() => { applySkin(); }, [bi, menuMode]);
   R.useEffect(() => { syncInset(); return () => { const e2 = mainDoc() && mainDoc().getElementById("x3b-inset"); if (e2 && !isLive()) e2.remove(); }; }, [show, bi, menuMode, path]);
   if (!show) return h(QamWatch, null);
-  return h(R.Fragment, null, st.style === "modern" ? h(ModernFrame, { st, path, menu: menuMode }) : menuMode ? h(MenuFrame, { st, path }) : h(FrameView, { bi, st }), h(QamWatch, null));
+  return h(R.Fragment, null, st.style === "modern" ? h(ModernFrame, { st, path, menu: menuMode }) : menuMode ? h(MenuFrame, { st, path }) : h(FrameView, { bi, st, path }), h(QamWatch, null));
 }
 let frameRoot = null;
 // identifica o carregamento atual do plugin: um quadro de outro carregamento (reinstalacao) e substituido
 // recorte curvo (em px) para a pagina web da loja/comunidade, cuja janela ja foi encaixada entre as blades pelo recuo da janela principal
 function webSkinCss(bi, menu) {
   if (settingsNow.style === "modern") return modWebCss(settingsNow);
-  // pagina da loja/comunidade: fundo transparente para aparecer o fundo da secao por tras (os paineis escuros viram vidro no backend)
-  const base = "html,body,#StoreTemplate,.responsive_page_frame,.responsive_page_content,.responsive_page_template_content,.page_content_ctn,.page_content,#responsive_page_template_content,.pagecontent,#global_header,.store_nav_bg,.store_nav_area,.gutter_bg{background:transparent !important;background-image:none !important}\n" +
-    "body *{text-shadow:0 1px 2px rgba(0,0,0,.35)}\n";
-  if (menu) return "/*x3b-glass*/" + base;
-  return "";
-  const g = pageFrame(bi);
-  const sw = safe(() => mainDoc().defaultView.innerWidth, 0) || 1431;
-  const k = sw / 1280, n = g.cutL.length, pts = [];
-  for (let i = 0; i < n; i++) pts.push((Math.round(g.cutL[i] * k * 10) / 10) + "px " + (Math.round(i / (n - 1) * 1000) / 10) + "%");
-  for (let i = n - 1; i >= 0; i--) pts.push("calc(100% - " + (Math.round(g.cutR[i] * k * 10) / 10) + "px) " + (Math.round(i / (n - 1) * 1000) / 10) + "%");
-  return base + "html{clip-path:polygon(" + pts.join(",") + ") !important}";
+  // Mica e Classico: a pagina da loja/comunidade ganha o fundo e a cor de destaque do tema (os paineis e o azul da Steam sao trocados no backend)
+  const [a, bg, glow] = webLook(settingsNow, bi);
+  return "/*x3b-glass*//*x3b-mod:" + a + "*/html{background:" + glow + "," + bg + " !important;background-color:#101014 !important;background-attachment:fixed !important}\nbody{background:transparent !important}\n" +
+    "#StoreTemplate,.responsive_page_frame,.responsive_page_content,.responsive_page_template_content,.page_content_ctn,.page_content,#responsive_page_template_content,.pagecontent,#global_header,.store_nav_bg,.store_nav_area,.gutter_bg{background:transparent !important;background-image:none !important}\n" +
+    "::-webkit-scrollbar-thumb{background:" + a + " !important;border-radius:8px}\n" + webFinish(settingsNow, a);
+}
+// acabamento da pagina da loja no Mica e no Classico: barra de cima que some antes da curva das blades e capas com a borda de cada tema
+function webFinish(st, a) {
+  const mica = st.style === "mica", caps = ":is(.hero_capsule,.sale_capsule,.content_hub_capsule_ctn,.store_capsule,.curator_capsule_link)", bar = mica ? "rgba(16,17,28,.9)" : "color-mix(in srgb," + a + " 30%,rgba(16,12,8,.94))";
+  const ring = mica ? "0 0 0 1px rgba(255,255,255,.3),0 6px 18px rgba(0,0,0,.45)" : "0 0 0 2px rgba(255,255,255,.9),0 4px 10px rgba(0,0,0,.4)";
+  const on = mica ? "0 0 0 3px " + a + ",0 0 24px color-mix(in srgb," + a + " 60%,transparent)" : "0 0 0 2px #fff,0 0 0 5px #7fc416,0 0 18px rgba(255,255,255,.7)";
+  return "html{--x3bar:linear-gradient(90deg,transparent," + bar + " 3%," + bar + " 97%,transparent)}\n" +
+    "[data-x3p]{border-radius:" + (mica ? 14 : 9) + "px}\n" + caps + "{border-radius:" + (mica ? 14 : 8) + "px !important;overflow:hidden !important;box-shadow:" + ring + " !important;transition:box-shadow .15s ease}\n" +
+    caps + ":is(:hover,:focus,:focus-within,.gpfocus,.gpfocuswithin){box-shadow:" + on + " !important}\n" +
+    "[style*=\"--x3bar\"]{backdrop-filter:none !important;box-shadow:none !important}\n" +
+    // contorno de foco da Steam (quadrado): na cor do tema; some quando o foco esta numa capa, que ja tem o seu
+    ".bXqaBMkoZYQ-{outline-color:" + (mica ? a : "#fff") + " !important;border-radius:6px}\nbody:has(" + caps + ".gpfocus," + caps + " .gpfocus) .bXqaBMkoZYQ-{opacity:0 !important}\n";
+}
+// cor de destaque (#rrggbb) e fundo so na vertical: o mesmo fundo e pintado entre a pagina e a curva das blades, sem emenda
+function webLook(st, bi) {
+  const bl = BLADES[bi] || BLADES[0];
+  if (st.style === "mica") { const p = bladePal(st, bl.id); return [p.accent, "linear-gradient(180deg,color-mix(in srgb," + p.b + " 40%,#0c0d16),#0c0d16 45%,color-mix(in srgb," + p.a + " 44%,#0c0d16))", "radial-gradient(38% 46% at 24% 48%,color-mix(in srgb," + p.a + " 46%,transparent),transparent),radial-gradient(36% 50% at 78% 40%,color-mix(in srgb," + p.b + " 46%,transparent),transparent)"]; }
+  const a = CLASSIC_ACCENTS[themeKey(st, bl.tex)] || CLASSIC_ACCENTS.green;
+  return [a, "linear-gradient(180deg,color-mix(in srgb," + a + " 76%,#0e0c0a),color-mix(in srgb," + a + " 46%,#0e0c0a) 45%,color-mix(in srgb," + a + " 66%,#0e0c0a))", "radial-gradient(48% 60% at 50% 46%,color-mix(in srgb," + a + " 58%,transparent),transparent)"];
 }
 function mountFrame(doc) {
   safe(() => {
@@ -4664,14 +5588,9 @@ const callBackend = (name) => safe(() => api.callable(name), null);
 const syncMenuSkin = callBackend("apply_menu_skin");
 const syncWebSkin = callBackend("apply_web_skin");
 const listVideosApi = callBackend("list_videos");
-const bootInfoApi = callBackend("boot_info"), bootSetApi = callBackend("boot_set");
-let boot = { current: "", files: [] }, bootRaw = ""; // video de abertura: "" = como estava, "none" = sem video, ou o nome do arquivo
-const gotBoot = (v) => { if (typeof v !== "string" || v === bootRaw) return; const o = safe(() => JSON.parse(v), null); if (!o) return; bootRaw = v; boot = o; settingsNow = { ...settingsNow }; sListeners.forEach((l) => l()); };
-const refreshBoot = () => safe(() => bootInfoApi().then(gotBoot));
-const setBoot = (v) => safe(() => bootSetApi(v).then(gotBoot));
-const BOOT_AC = "Animation Changer instalado: escolha o vídeo por ele e deixe aqui em Não alterar, pois os dois usam o mesmo arquivo";
-const bootOpts = () => [["blades", "Vídeo do Blades"], ["", "Não alterar"], ["none", "Sem vídeo"], ...boot.files.map((f) => [f, f])];
-refreshBoot();
+const rgbInfoApi = callBackend("rgb_info");
+const rgbSetApi = callBackend("rgb_set");
+const rgbThemeApi = callBackend("rgb_theme");
 // copia das configuracoes em arquivo: grava a cada mudanca e restaura se o Steam perdeu o localStorage
 settingsBackup = callBackend("save_settings");
 safe(() => {
@@ -4706,19 +5625,6 @@ function accentVars(a) {
   scale.forEach((c, i) => { css += "--color-accent-" + (i + 1) + ":" + c + " !important;--color-blue-" + (i + 1) + ":" + c + " !important;"; });
   return css + "--color-accent-contrast:#fff !important;";
 }
-// deslocamento horizontal dos icones do menu rapido: a fita da blade (textura direita) tem centro em
-// x = 0.348 + 1.125*(f-0.5)^2 da largura, com f = posicao vertical (0..1) no painel de 726px
-function tabOffsets(Hp) {
-  const W = 72;
-  Hp = Hp || 726;
-  let css = "";
-  for (let k = 1; k <= 16; k++) {
-    const y = (75 + (k - 1) * 66 + 27) / Hp;
-    const ox = Math.round(W * (0.348 + 1.125 * (y - 0.5) * (y - 0.5) - 0.5));
-    css += ".BasicUI>.Panel ._1S76C3gQf4oOTbLdTMVH0m:nth-child(" + k + "){--x3b-ox:" + ox + "px}\n";
-  }
-  return css;
-}
 // deslocamento horizontal dos icones do menu do botao Steam, para acompanhar a fita curva da blade esquerda
 function leftOffsets() {
   const Hp = 806, Wc = 96;
@@ -4732,10 +5638,11 @@ function leftOffsets() {
 }
 // recorte do painel do menu rapido na curva da blade (borda esquerda real da textura, 33 amostras de cima a baixo)
 const QAM_EDGE = [0.3516, 0.3203, 0.2891, 0.2578, 0.2344, 0.2109, 0.1875, 0.1719, 0.1484, 0.1328, 0.125, 0.1094, 0.1016, 0.0938, 0.0859, 0.0781, 0.0781, 0.0781, 0.0781, 0.0859, 0.0859, 0.0938, 0.1094, 0.1172, 0.1328, 0.1484, 0.1719, 0.1875, 0.2188, 0.2422, 0.2734, 0.3047, 0.3359];
-function qamClip(total, panel) {
-  const colW = 72, T = total || 726, P = panel || T;
-  const pts = QAM_EDGE.map((r, i) => Math.max(0, Math.round((r * colW - 3) * 10) / 10) + "px " + Math.round(i / (QAM_EDGE.length - 1) * T / P * 1000) / 10 + "%");
-  return "polygon(" + pts.join(",") + ",100% 100%,100% 0%)";
+// menu rapido do Classico e do Mica = espelho do menu da esquerda: a blade fica limpa, na borda, e os icones retos ao lado dela.
+// QL = no dashboard (a blade passa "peek" px para fora da janela do menu); QS = so a janela, com jogo aberto (blade mais fina, dentro dela)
+const QL = { peek: 64, w: 96, x: 2 }, QS = { w: 48, x: -7 };
+function qamClip(w, x) {
+  return "polygon(" + QAM_EDGE.map((r, i) => Math.max(0, Math.round(((r + 0.075) * w + x) * 10) / 10) + "px " + Math.round(i / (QAM_EDGE.length - 1) * 1000) / 10 + "%").join(",") + ",100% 100%,100% 0%)";
 }
 // altura total da blade do menu rapido: com a barra inferior desligada ela vai ate o fim da tela (766 px a partir do topo da janela)
 const qamTotal = (st) => (st.footer === false ? 766 : 726);
@@ -4752,6 +5659,8 @@ function micaGlass(st, sz) {
 // borda direita curva (espelho da curva das blades) para os paineis do lado esquerdo terminarem nítidos, sem esmaecer
 const RIBBON_R = [73, 77, 81, 85, 88, 91, 94, 96, 99, 101, 102, 104, 105, 106, 107, 108, 108, 108, 108, 107, 107, 106, 104, 103, 101, 99, 96, 94, 90, 87, 83, 79, 74];
 // painel do lado esquerdo: o corpo termina onde termina a fita (que fica na borda direita); letras e icones ficam dentro do painel
+// Classico: os dois menus laterais usam o fundo da secao (o mesmo desenho do dashboard), escurecido como nas telas internas, com letra clara
+const menuBody = (st, at) => { const k = themeKey(st, texOfBlade(skinBladeId())); return "linear-gradient(180deg,rgba(0,0,0,.46) 0,rgba(0,0,0,.3) 24%,rgba(0,0,0,.3) 70%,rgba(0,0,0,.42) 100%) " + at + ",url(" + tex("background-" + k + "-alpha") + ") " + at + ",url(" + tex("background-" + k) + ") " + at; };
 function ribbonClip(scale) {
   const n = RIBBON_R.length;
   const pts = RIBBON_R.map((r, i) => "calc(100% - " + Math.round((128 - r) * scale * 10) / 10 + "px) " + Math.round(i / (n - 1) * 1000) / 10 + "%");
@@ -4778,10 +5687,202 @@ function qamPanelBg(st, part) {
   layers.push(SILVER_BODY + sz);
   return layers.join(",");
 }
+// ---------- cantos arredondados nas telas do Steam (pagina do jogo, faixa de abas, Downloads, Capturas) ----------
+// Mica: placas de vidro; Classico: placas claras com borda, como nos paineis do Xbox 360; Moderno: so os cantos dos cartoes
+function roundCss(st) {
+  const P = "html body .BasicUI.GamepadMode ", mica = st.style === "mica", mod = st.style === "modern", R0 = mica ? 16 : 10;
+  const a = mod ? mAccent(st) : mica ? skinPal(st).accent : (CLASSIC_ACCENTS[themeKey(st, texOfBlade(skinBladeId()))] || CLASSIC_ACCENTS.green);
+  const line = mica ? "1px solid rgba(255,255,255,.24)" : mod ? "1px solid rgba(255,255,255,.12)" : "1.5px solid rgba(255,255,255,.72)";
+  const plate = mica ? "linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.05) 45%,rgba(255,255,255,.08)),rgba(10,12,20,.42)"
+    : mod ? "rgba(20,22,34,.72)" : "linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,.07) 46%,rgba(255,255,255,.02) 56%,rgba(255,255,255,.1)),rgba(0,0,0,.3)";
+  // placas altas: o brilho fica so no alto (com a faixa no meio, como nas barras, ficava uma emenda no meio do quadro)
+  const tall = mica || mod ? plate : "linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,.06) 70px,rgba(255,255,255,.04)),rgba(0,0,0,.34)";
+  const glow = mica ? "0 6px 20px rgba(0,0,0,.35)" : "0 3px 8px rgba(0,0,0,.35)";
+  const under = (inset, r, bg) => "content:\"\" !important;position:absolute !important;inset:" + inset + " !important;width:auto !important;height:auto !important;margin:0 !important;box-sizing:border-box;border-radius:" + r + "px !important;border:" + line + " !important;background:" + (bg || plate) + " !important;box-shadow:" + glow + " !important;pointer-events:none;z-index:0;opacity:1 !important;-webkit-mask-image:none;mask-image:none";
+  const cards = P + ":is(.EbDIB4Z1fD4-,.iu02kPaiRx4-,.lmIWrepvPEk-)";
+  let c = cards + "{border-radius:" + R0 + "px !important;overflow:hidden !important}\n" +
+    P + ":is(.D9hIaX3EcCo-,.jxUdB556VLE-){border-radius:" + (R0 - 2) + "px !important}\n" +
+    P + ":is(.jHGLzfnvP8E-,.CK7wluN09Eo-,.bhaVlUp-LrU-,._4zOfrIgara8-){border-radius:8px !important}\n" +
+    // Capturas: o quadro cinza vira placa do tema e o botao azul usa a cor de destaque
+    P + ".iBfdskl4HpU-{background:" + tall + " !important;border:" + line + " !important;border-radius:" + R0 + "px !important;box-shadow:" + glow + " !important;box-sizing:border-box}\n" +
+    P + ".iBfdskl4HpU- .DC-f4I-fz5I-{background:linear-gradient(180deg,color-mix(in srgb," + a + " 78%,#fff),color-mix(in srgb," + a + " 82%,#000)) !important;color:" + (mod ? "#fff" : "#10140c") + " !important;border-radius:" + (mica ? 999 : 8) + "px !important}\n";
+  // o logo no canto de baixo sobe para nao cair em cima das fichas do jogo; fotos dos amigos com canto suave; textos azuis na cor do tema
+  c +=
+    "html body .aqfOaplliDM-:has(#x3b-ginfo) .-Es6N1qaYoU-:not(.qugr6Zt0UpU- *){transform:translateY(-58px)}\n" +
+    P + ":is(.zszYalcFI4k-,.PLuKdkXWo-Q-){color:color-mix(in srgb," + a + " 55%,#fff) !important}\n" +
+    // janelas de aviso e codigo: nunca mais largas que o espaco entre as blades (ficavam cortadas do lado direito)
+    P + ".FullModalOverlay .DialogContent:not(:has(.x3b-gr)){max-width:100% !important;min-width:0 !important;box-sizing:border-box !important}\n" +
+    P + ".EbDIB4Z1fD4- :is(img,.pkvzFzigwfA-){border-radius:6px}\n";
+  if (mod) return c;
+  c += P + "._TabContentsScroll .Hlk3M-NVptM-{display:none !important}\n" + P + ".k18sWxCDbgs- .PCyR5hQQwH4- ._9ePNrYr6PfY-{color:#1d2419 !important;opacity:.8 !important}\n";
+  c += cards + "{background:" + tall + " !important;border:" + line + " !important;box-sizing:border-box}\n" +
+    // pagina do jogo: sem o retangulo de fundo; a arte vira um quadro com borda e a barra do botao, uma placa
+    P + ":is(.xOfwJtO8ewM-.shMQ9aPAAXY-,.FxbXgQP6ze4-){background:none !important;backdrop-filter:none !important}\n" +
+    P + ".rzNYjeGJ-u8-{clip-path:inset(10px 12px 0 12px round " + R0 + "px)}\n" + P + ".xfGCvZ43jJQ-{display:none !important}\n" +
+    P + ".i9KcRmbfbvg-{position:relative;z-index:auto !important}\n" + P + ".i9KcRmbfbvg-::after{content:\"\";position:absolute;inset:10px 12px 0;box-sizing:border-box;border:" + line + ";border-radius:" + R0 + "px;pointer-events:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}\n" +
+    P + ".XzQVNZx-stM-{position:relative !important;background:none !important}\n" + P + ".XzQVNZx-stM-::before{" + under("8px 12px 6px", R0) + "}\n" + P + ".XzQVNZx-stM->*{position:relative;z-index:1}\n" +
+    // faixa das abas (Biblioteca e pagina do jogo): uma capsula solta, em vez de uma tarja de ponta a ponta
+    P + ".k18sWxCDbgs-::before{" + under("5px 12px 5px", mica ? 30 : 12) + (mica ? ";backdrop-filter:blur(22px) saturate(1.2) !important" : ";backdrop-filter:blur(8px) !important") + "}\n" + P + ".k18sWxCDbgs->*{position:relative;z-index:1}\n" +
+    // Downloads: os dois paineis
+    P + ".-XITyBpX2sc-{box-shadow:none !important}\n" + P + ".qydqUDB15Ng-{background:none !important;isolation:isolate}\n" + P + ".qydqUDB15Ng-::before{" + under("8px 12px", R0, tall) + "}\n" + P + ".qydqUDB15Ng-::before{z-index:-1 !important}\n" +
+    P + "._2Fbd6MFyB1E-{transform:translate(8px,-13px)}\n" + P + ".ZhD6KpwG2BE-{border-radius:" + (mica ? 999 : 8) + "px !important;padding-left:14px !important;padding-right:14px !important;border:" + line + "}\n" +
+    // textos cinza e azuis da Steam: claros sobre as placas; os azuis usam a cor do tema
+    P + ":is(._10fNm-qFdzw-,.Ehg1my8PbA4-,.xtBr-L5Owus-,.ZwALGlXkFIw-,.OisI57H4hS8-,.ZlOxBy-1uxM-,.wbXOK7LMIF8-,.UUwtu-7VI8U-,.z5xp6jmsVUo-,.cyEFk2UjEM8-,._8vZilrY2-i4-,.Rzwi78S1na4-,._5WsGYqGq2Qk-,.RDafB04LWTs-,.HbWiruX3Cmw-,.FxbXgQP6ze4- :is(:not([class]),[class=\"\"])){color:rgba(255,255,255,.84) !important}\n";
+  if (!mica) c += P + ".XzQVNZx-stM- :is(._6zRTHazBDxM-,.-hiWGIFEsJs-){background:none !important;border-color:transparent !important;box-shadow:none !important}\n" + P + ":is(.XzQVNZx-stM- ._9bDYflwE-1c-,.XzQVNZx-stM- .KdVXoRuMVqo-){border-radius:8px !important}\n";
+  return c + gamePageCss(P, mica, a);
+}
+// pagina do jogo (Classico e Mica): ficha unica na base da arte, botao inteiro com a setinha, numeros lado a lado e abas no centro
+function gamePageCss(P, mica, a) {
+  const G = P + "#x3b-ginfo", X = P + ".XzQVNZx-stM- ", T = P + ".hKFZHHtKR24- .k18sWxCDbgs- ";
+  const silver = "linear-gradient(180deg,#fff,#e3e7e5 48%,#c9cfcc 52%,#e6eae8)", ink = "#1d2419";
+  let c = G + "{left:12px !important;right:12px !important;bottom:0 !important;height:44px;gap:0 !important;flex-wrap:nowrap !important;justify-content:stretch !important;background:" +
+      (mica ? "linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.04)),rgba(10,12,22,.62)" : "linear-gradient(180deg,rgba(255,255,255,.96),rgba(226,231,228,.93) 48%,rgba(203,209,206,.93) 52%,rgba(232,236,234,.95))") + ";border-top:1px solid rgba(255,255,255," + (mica ? ".28" : ".9") + ");box-shadow:0 -4px 12px rgba(0,0,0,.28);" + (mica ? "backdrop-filter:blur(14px)" : "") + "}\n" +
+    G + " .gi{flex:1 1 auto;min-width:0 !important;justify-content:flex-start !important;padding:6px 14px 0 !important;background:none !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;backdrop-filter:none !important;color:" + (mica ? "#f4f6f8" : ink) + " !important}\n" +
+    G + " .gi+.gi{border-left:1px solid " + (mica ? "rgba(255,255,255,.16)" : "rgba(0,0,0,.16)") + " !important}\n" +
+    G + " .gi span{font-size:10px !important;line-height:13px;letter-spacing:.08em !important;white-space:nowrap}\n" +
+    G + " .gi b{font-size:15px !important;line-height:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:none !important}\n" +
+    G + " .gi b i{flex:none;box-shadow:none !important}\n" + G + " .gi:has(em){position:relative}\n" +
+    G + " .gi em{position:absolute;left:58px;right:14px;top:26px;margin:0 !important;height:6px !important;background:" + (mica ? "rgba(255,255,255,.2)" : "rgba(0,0,0,.2)") + " !important}\n" +
+    G + " .gi:has(em){min-width:130px !important}\n" +
+    "html body .BasicUI .aqfOaplliDM-:has(#x3b-ginfo) .-Es6N1qaYoU-:not(.qugr6Zt0UpU- *){transform:translateY(-44px)}\n" +
+    // botao principal um pouco mais curto: sobra lugar para dois numeros
+    X + "._6zRTHazBDxM-{min-width:0 !important}\n" + X + ".KdVXoRuMVqo-{min-width:172px !important;flex:0 0 auto !important}\n" +
+    X + ".r-2mVh4ikSM-{margin:0 4px 0 8px !important}\n" + X + ":is(.pcJlQbCSw0s-,.DX26wbzR1iU->*){margin:0 !important;padding:0 !important;min-width:0 !important}\n" + X + ".Uk-wRb-fCww-{min-width:0 !important}\n" + X + ".DX26wbzR1iU-{gap:0}\n" + X + ".DX26wbzR1iU->*+*{box-shadow:-1px 0 0 rgba(255,255,255,.28)}\n" +
+    X + ".gQw-04bIsx0-{margin:0 !important;padding:0 10px !important;border:0 !important;border-radius:0 !important;background:none !important;box-shadow:none !important}\n" +
+    X + ".uTs6uvkNsJc-{font-size:10px !important;line-height:15px !important;letter-spacing:0 !important;white-space:nowrap !important;color:rgba(255,255,255,.86) !important;opacity:1 !important}\n" + X + "._2a1N51LfkC0-{line-height:20px !important;white-space:nowrap !important}\n" +
+    (mica ? X + ".gQw-04bIsx0-{padding:0 7px !important}\n" + X + ".uTs6uvkNsJc-{font-size:9px !important}\n" + X + ".KdVXoRuMVqo-{min-width:160px !important}\n" : "") +
+    P + ".FxbXgQP6ze4- .pPDrGEY0Zu4-{min-width:0 !important}\n" +
+    innerCss(P, mica) +
+    P + ".FxbXgQP6ze4- .xtOUdQCmAV8-{color:rgba(255,255,255,.76) !important}\n" +
+    // abas: cabem inteiras e ficam no centro
+    T + ".ClGEWqq4TSI-{padding-left:10px !important;padding-right:10px !important}\n" + T + ".iHMaoRdNzsQ-{min-width:4px !important;width:4px !important}\n" + T + "._43vG9Tj0HyY-{-webkit-mask-image:none !important;mask-image:none !important}\n";
+  if (mica) return c;
+  const B = X + ":is(.KdVXoRuMVqo-,.HAmKIz4fv-I-)", I = X + "._9bDYflwE-1c-", K = P + ".k18sWxCDbgs- .ClGEWqq4TSI-";
+  const on = "{background:" + silver + " !important;color:" + ink + " !important;text-shadow:none !important}\n";
+  return c +
+    B + "{background:linear-gradient(180deg,color-mix(in srgb," + a + " 62%,#fff),color-mix(in srgb," + a + " 96%,#000) 48%,color-mix(in srgb," + a + " 82%,#000) 52%,color-mix(in srgb," + a + " 90%,#fff)) !important;color:" + ink + " !important;text-shadow:none !important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),0 2px 5px rgba(0,0,0,.35) !important}\n" +
+    B.replace(/$/, " *{color:" + ink + " !important;text-shadow:none !important}\n") +
+    X + ".KdVXoRuMVqo-{border-radius:9px 0 0 9px !important}\n" + X + ".KdVXoRuMVqo-:last-child{border-radius:9px !important}\n" + X + ".HAmKIz4fv-I-{border-radius:0 9px 9px 0 !important;margin-left:1px !important}\n" +
+    I + "{background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.1)) !important;border-radius:9px !important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4) !important}\n" +
+    X + ":is(.KdVXoRuMVqo-,.HAmKIz4fv-I-,._9bDYflwE-1c-).gpfocus" + on + X + ":is(.KdVXoRuMVqo-,.HAmKIz4fv-I-,._9bDYflwE-1c-).gpfocus *{color:" + ink + " !important;text-shadow:none !important}\n" +
+    K + "{background:none !important;border-radius:8px !important;box-shadow:none !important}\n" + K + ":is(.PCyR5hQQwH4-,.gpfocus)" + on.replace("}", ";box-shadow:0 1px 4px rgba(0,0,0,.4) !important}") + K + ":is(.PCyR5hQQwH4-,.gpfocus) *{color:" + ink + " !important;text-shadow:none !important}\n";
+}
+// abas internas da pagina do jogo: caixas azul-escuras, botoes e textos cinza da Steam passam para o tema; L1/R1 viram os botoes LB/RB do 360
+function innerCss(P, mica) {
+  const F = P + ".FxbXgQP6ze4- ", line = mica ? "rgba(255,255,255,.24)" : "rgba(255,255,255,.6)", rd = mica ? 999 : 8, box = mica ? 14 : 10;
+  const btn = F + ":is(._4zOfrIgara8-,.fhlkN4HzGQc-,.BkYwzsc5k-w-)";
+  const bump = (t, flip) => "url(\"data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="46" height="32" viewBox="0 0 46 32"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#d5dad8"/><stop offset="1" stop-color="#aab1ae"/></linearGradient></defs><path ' + (flip ? 'transform="translate(46 0) scale(-1 1)" ' : "") + 'd="M17 3H39Q44 3 44 8V24Q44 29 39 29H7Q2 29 2 24V18Q2 3 17 3Z" fill="url(#g)" stroke="#fff" stroke-width="1.5"/><text x="23" y="22" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="16" fill="#2b302d">' + t + "</text></svg>") + "\")";
+  return P + ".aeX2o5a--Zk- img[src*=\"sd_l1\"]{content:" + bump("LB") + ";width:40px !important;height:28px !important;object-fit:contain}\n" + P + ".aeX2o5a--Zk- img[src*=\"sd_r1\"]{content:" + bump("RB", true) + ";width:40px !important;height:28px !important;object-fit:contain}\n" +
+    P + ".aeX2o5a--Zk-{display:flex !important;align-items:center;justify-content:center}\n" +
+    F + ".xHIANR30EtQ-{background:" + (mica ? "rgba(255,255,255,.07)" : "linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.05)),rgba(0,0,0,.18)") + " !important;box-shadow:inset 0 -1px 0 rgba(255,255,255,.22) !important}\n" +
+    F + ".sa-yPhXDpWI-{background:rgba(0,0,0,.38) !important}\n" + F + ".bhaVlUp-LrU-{background:rgba(0,0,0,.4) !important}\n" +
+    F + ".gBdJVA30Ado-{background:" + (mica ? "rgba(12,14,24,.5)" : "linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04)),rgba(0,0,0,.34)") + " !important;border-radius:" + box + "px !important;overflow:hidden !important;box-shadow:inset 0 0 0 1px " + line + " !important}\n" +
+    F + ".gBdJVA30Ado-::after{content:\"\";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px " + line + ";pointer-events:none;z-index:2}\n" +
+    F + ".EbDIB4Z1fD4-:has(.gBdJVA30Ado-){background:none !important;border:0 !important;box-shadow:none !important;border-radius:0 !important}\n" +
+    F + ".-gmqfyWnoYk-{background:" + (mica ? "linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.05)),rgba(10,12,20,.42)" : "linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.06)),rgba(0,0,0,.3)") + " !important;border-radius:" + box + "px !important;box-shadow:inset 0 0 0 1px " + line + " !important}\n" +
+    btn + "{background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.1)),rgba(0,0,0,.14) !important;border-radius:" + rd + "px !important;box-shadow:inset 0 0 0 1px " + line + " !important;color:#fff !important}\n" +
+    btn + ".gpfocus{background:" + (mica ? "linear-gradient(180deg,#fff,#dfe4ea)" : "linear-gradient(180deg,#fff,#e3e7e5 48%,#c9cfcc 52%,#e6eae8)") + " !important;color:#1d2419 !important}\n" + btn + ".gpfocus *{color:#1d2419 !important}\n" +
+    F + ":is(.bfggE5BTP3Y-,.ff43-0WvMTc-,.ax4gC1w8300-,.S5JNW9Cw2xc-,.WJT7y62wM7g-,._4zOfrIgara8-:not(.gpfocus) .QGtfokYwNFU-){color:rgba(255,255,255,.8) !important}\n";
+}
+// movimento dos menus laterais (Classico e Mica): um destaque unico que desliza de um item para o outro, com o icone "pulando" ao ser escolhido
+function menuMotion(st, mica, accent, ink) {
+  const T = ".BasicUI>.Panel ._1S76C3gQf4oOTbLdTMVH0m", COL = ".BasicUI>.Panel ._3rjuhFM0LL6GjUamku12u6", L = ".BasicUI>.Panel ._2w9TpQwxU7vcwaAbf3KGv_", ICO = " ._3xZ3ZujYllkNRr5UdDfNmz", TXT = " ._3x-ZK1MiNB1Uvo7Aa6qEBs";
+  const M = "body:has(#MainNavMenuContainer) .BasicUI>.Panel", go = "cubic-bezier(.32,1.42,.5,1)", slide = "top .3s " + go + ",bottom .3s " + go + ",opacity .2s ease,box-shadow .2s ease";
+  const plate = mica
+    ? "background:linear-gradient(180deg,color-mix(in srgb," + accent + " 74%,#fff),color-mix(in srgb," + accent + " 78%,#000));box-shadow:0 0 14px color-mix(in srgb," + accent + " 55%,transparent),inset 0 1px 0 rgba(255,255,255,.55);"
+    : "background:linear-gradient(180deg,#fff 0,#f1f3f1 48%,#d9dedb 52%,#eef1ef 100%);box-shadow:0 2px 7px rgba(0,0,0,.45),inset 0 1px 0 #fff;";
+  const bar = mica ? "background:linear-gradient(90deg,color-mix(in srgb," + accent + " 78%,transparent),color-mix(in srgb," + accent + " 45%,transparent) 55%,transparent);" : "background:linear-gradient(90deg,rgba(255,255,255,.8),#fff 38%,rgba(255,255,255,.88) 72%,rgba(255,255,255,0));";
+  const pop = "x3b-pop .46s cubic-bezier(.3,.7,.3,1) both,x3b-bob 2.6s ease-in-out .46s infinite";
+  let css = "@keyframes x3b-pop{0%{transform:scale(.78) rotate(-12deg)}38%{transform:scale(1.4) rotate(9deg)}68%{transform:scale(1.08) rotate(-4deg)}100%{transform:scale(1.16) rotate(0)}}\n" +
+    // direita
+    COL + "{position:relative !important;isolation:isolate}\n" + T + "._2QHMua1-KysYKpszTPAW_O{anchor-name:--x3q}\n" +
+    COL + "::after{content:\"\";position:absolute;z-index:-1;left:calc(var(--x3b-ox,5px) + 14px);width:44px;top:0;bottom:100%;border-radius:" + (mica ? 14 : 9) + "px;pointer-events:none;opacity:0;transition:" + slide + ";" + plate + "}\n" +
+    COL + ":has(._2QHMua1-KysYKpszTPAW_O)::after{top:anchor(--x3q top);bottom:anchor(--x3q bottom);opacity:.82}\n" + COL + ":has(.gpfocus)::after{opacity:1}\n" +
+    T + "{animation:none !important;transition:color .18s ease !important}\n" + T + " svg{transition:transform .28s " + go + " !important}\n" +
+    T + "._2QHMua1-KysYKpszTPAW_O svg{transform:scale(1.1)}\n" + T + ".gpfocus svg{animation:" + pop + " !important}\n" +
+    // esquerda
+    M + "{position:relative !important;isolation:isolate}\n" + L + ".gpfocus{anchor-name:--x3l}\n" + L + "{animation:none !important;transform:none !important;position:relative !important}\n" + L + ".gpfocus>._1uLVHdiiCg78BRnhqLxUID{display:none !important}\n" +
+    // os nomes cabem na linha: sem o texto correndo
+    L + TXT + ">div," + L + TXT + ">div>div{animation:none !important;-webkit-mask-image:none !important;mask-image:none !important;transform:none !important}\n" + L + TXT + ">div>div:nth-child(n+2){display:none !important}\n" +
+    M + "::after{content:\"\";position:absolute;z-index:-1;left:0;width:178px;top:0;bottom:100%;opacity:0;pointer-events:none;border-radius:0 " + (mica ? 14 : 4) + "px " + (mica ? 14 : 4) + "px 0;transition:" + slide + ";" + bar + "}\n" +
+    M + ":has(._2w9TpQwxU7vcwaAbf3KGv_.gpfocus)::after{top:anchor(--x3l top);bottom:anchor(--x3l bottom);opacity:1}\n" +
+    L + ICO + "," + L + TXT + "{transition:transform .28s " + go + ",color .18s ease !important}\n" +
+    L + ".gpfocus" + ICO + "{animation:" + pop + " !important}\n" + L + ".gpfocus" + TXT + "{transform:translateX(7px)}\n";
+  // ao abrir o menu rapido os icones entram um depois do outro
+  if (st.intro !== false) {
+    css += "@keyframes x3b-tabin{0%{opacity:0;transform:translateX(calc(var(--x3b-ox,0px) + 34px))}100%{opacity:1;transform:translateX(var(--x3b-ox,0px))}}\n";
+    for (let k = 1; k <= 12; k++) css += ".BasicUI.K5gxAOC-Crk->.Panel ._1S76C3gQf4oOTbLdTMVH0m:nth-child(" + k + "){animation:x3b-tabin .34s cubic-bezier(.2,.9,.3,1.15) " + (60 + k * 32) + "ms backwards !important}\n";
+  }
+  return css;
+}
+// painel do jogo ("Voltar ao jogo / ... / Sair do jogo") nos tres temas: opaco, entra por baixo da blade (sem faixa vazia entre os dois) e, em
+// tela baixa (modo desktop), logo e linhas menores para caber tudo; se ainda assim faltar altura, a lista comeca do topo em vez de cortar o logo
+const GAME_PANEL_CSS = (() => {
+  const P = "html body .BasicUI>div.sfthxkhui6WSgvnbllI_n", C = P + " ._12NNtyso3nbzJGi2XxHzcN", I = P + " ._2b6L36XnXUqFHHkGE4_2mv", T = 64;
+  return "body:has(#MainNavMenuContainer) .BasicUI>.Panel{z-index:2}\n" +
+    P + "{position:relative;z-index:1;margin-left:-" + T + "px !important;padding-left:" + T + "px !important;box-sizing:border-box !important;flex-basis:calc(100vw - 44px + " + T + "px) !important}\n" +
+    C + "{justify-content:safe center !important;scrollbar-width:none}\n" + I + ".gpfocus{transform:scale(1.03) !important;mix-blend-mode:normal !important}\n" + C + ">*{flex-shrink:0}\n" +
+    "@media (max-height:560px){" + C + " img{height:50px !important;margin:6px 20px !important;object-fit:contain}\n" +
+    I + "{padding:6px 18px !important;margin-top:2px !important;margin-bottom:2px !important}}\n";
+})();
+// menu do botao Steam recolhido (44 px, com o foco no painel do jogo): so a blade, inteira e sem icones, com uma seta no meio que mostra que ela abre
+function railCss(st) {
+  const mod = st.style === "modern", mica = st.style === "mica", p = mod ? mPal(st) : null, light = mod && !p.dark;
+  const a = mod ? p.acc : mica ? skinPal(st).accent : (CLASSIC_ACCENTS[themeKey(st, texOfBlade(skinBladeId()))] || CLASSIC_ACCENTS.green);
+  const R0 = "html body #MainNavMenuContainer>.Panel._1dYGeZbWvl8-";
+  let bg, clip = "none";
+  if (mod) {
+    const top = light ? "#ffffff" : "#2a2e42", mid = light ? "#eceef2" : "#1b1e2c", end = light ? "#dfe2e8" : "#141622", line = "M31 0Q47 500 31 1000";
+    bg = mSvgUrl(44, "<defs><linearGradient id='b' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='" + top + "'/><stop offset='.45' stop-color='" + mid + "'/><stop offset='1' stop-color='" + end + "'/></linearGradient></defs>" +
+      "<path d='M0 0H31Q47 500 31 1000H0Z' fill='url(#b)'/><path d='" + line + "' fill='none' stroke='#000' stroke-opacity='.35' stroke-width='9' vector-effect='non-scaling-stroke'/><path d='" + line + "' fill='none' stroke='" + a + "' stroke-width='4' vector-effect='non-scaling-stroke'/>") + " 0 0/100% 100% no-repeat";
+  } else {
+    // a mesma textura da blade grande, mais estreita: W = largura desenhada; a borda direita dela (108/128) encosta no fim da faixa
+    const W = 72, x = Math.round(43 - 108 / 128 * W);
+    bg = "url(" + tex("blades-size1-left-nf") + ") " + x + "px 0/" + W + "px 100% no-repeat,linear-gradient(rgb(20,22,30),rgb(12,13,18))";
+    clip = "polygon(0 0," + RIBBON_R.map((r, i) => Math.round((r / 128 * W + x) * 10) / 10 + "px " + Math.round(i / (RIBBON_R.length - 1) * 1000) / 10 + "%").join(",") + ",0 100%)";
+  }
+  const arrow = mSvgUrl(1000, "<path d='M360 200L660 500L360 800' fill='none' stroke='" + (light ? "#fff" : "#ffffff") + "' stroke-width='130' stroke-linecap='round' stroke-linejoin='round'/>");
+  return "@keyframes x3b-railgo{0%,100%{transform:translateX(-1px)}50%{transform:translateX(3px)}}\n" +
+    R0 + "{background:" + bg + " !important;clip-path:" + clip + " !important;cursor:pointer}\n" +
+    R0 + ">*{opacity:0 !important;pointer-events:none !important;transition:none !important}\n" + R0 + "::before{display:none !important}\n" +
+    R0 + "::after{content:\"\" !important;display:block !important;position:absolute !important;z-index:3 !important;left:" + (mod ? 7 : 11) + "px !important;right:auto !important;top:calc(50% - 22px) !important;bottom:auto !important;width:24px !important;height:44px !important;box-sizing:border-box;border-radius:12px !important;opacity:1 !important;pointer-events:none;" +
+      "background:" + arrow + " 50% 50%/16px 16px no-repeat,linear-gradient(180deg,color-mix(in srgb," + a + " 88%,#fff),color-mix(in srgb," + a + " 78%,#000)) !important;border:1px solid rgba(255,255,255,.6) !important;box-shadow:0 0 12px color-mix(in srgb," + a + " 60%,transparent) !important;transition:none !important;animation:x3b-railgo 1.8s ease-in-out infinite}\n";
+}
+// menu rapido aberto POR CIMA DO JOGO: ali o Steam poe a barra de cima (hora, bateria), o rodape (A Selecionar) e o botao do teclado
+// dentro do proprio menu, com fundo preto. A blade e desenhada numa peca so, do alto ao fim da tela, e as barras ficam transparentes sobre ela.
+// So esse menu tem o #Footer dentro: o menu rapido normal nao muda
+function qamGameCss(st) {
+  const mod = st.style === "modern", mica = st.style === "mica", p = mod ? mPal(st) : null, BAR = 40;
+  const acc = mod ? p.acc : mica ? skinPal(st).accent : null, ink = mod ? p.ink : "#f4f6f4", light = mod && !p.dark;
+  const G = "html body .BasicUI>#QuickAccess-Menu:has(>#Footer)", RAIL = G + " ._3Ag1wVkrYOaZyOUNWGLf3Y", COL = RAIL + ">._3rjuhFM0LL6GjUamku12u6", KB = RAIL + ">.Panel:not(._3rjuhFM0LL6GjUamku12u6)";
+  const kbOn = mica ? "background:linear-gradient(180deg,color-mix(in srgb," + acc + " 72%,#fff)," + acc + ") !important;color:#fff !important" : "background:linear-gradient(180deg,#fff,rgba(255,255,255,.84)) !important;color:" + (acc ? "color-mix(in srgb," + acc + " 58%,#000)" : "#1d2419") + " !important";
+  let css = G + "{position:relative;isolation:isolate;overflow:clip !important;clip-path:" + (mod ? modQamClip("100vh", 0) : qamClip(QS.w, QS.x)) + " !important" +
+      (mod ? "" : ";background:" + (mica ? micaGlass(st, " 0 0/100% 100% no-repeat") + ",linear-gradient(rgb(13,15,25),rgb(13,15,25))" : menuBody(st, "-210px 0/830px 100%")) + " !important") + "}\n" +
+    G + "::before{content:\"\" !important;display:block !important;position:absolute;left:0;top:0;bottom:0;width:72px;z-index:-1;pointer-events:none;background:" + (mod ? qamBladeSvg(p) + " 0 0/72px 100% no-repeat" : "url(" + tex("blades-size1-right-nf") + ") " + QS.x + "px 0/" + QS.w + "px 100% no-repeat") + "}\n" +
+    (mod ? G + "::after{z-index:-2 !important}\n" : "") +
+    RAIL + "{background:none !important;box-sizing:border-box !important;display:flex !important;flex-direction:column !important;align-items:flex-start !important;padding:0 0 max(0px,calc(" + (100 - QAM_B * 100).toFixed(1) + "vh - " + BAR + "px)) !important}\n" +
+    (mod ? RAIL + "::after{top:-" + BAR + "px !important;bottom:-" + BAR + "px !important;height:auto !important}\n" : "") +
+    COL + "{flex:1 1 0 !important;height:auto !important;min-height:0 !important;padding:max(0px,calc(" + (QAM_A * 100).toFixed(1) + "vh - " + BAR + "px)) 0 0 !important}\n" +
+    (mod ? modTabCurve(COL + ">._1S76C3gQf4oOTbLdTMVH0m", 0.81) : "") +
+    KB + "{flex:0 0 30px !important;width:38px !important;height:30px !important;min-height:0 !important;box-sizing:border-box !important;margin:3px 0 0 " + (mod ? mqCut(0.85) + 9 : 21).toFixed(1) + "px !important;padding:0 !important;border:0 !important;border-radius:9px !important;background:transparent !important;box-shadow:none !important;color:rgba(255,255,255,.86) !important}\n" +
+    KB + " svg{width:22px !important;height:22px !important;color:inherit !important}\n" + KB + ".gpfocus{" + kbOn + ";transform:none !important;animation:none !important}\n" +
+    // linhas do Steam entre as barras e o conteudo
+    G + ">.Panel::before," + G + ">.Panel::after{display:none !important}\n" +
+    G + " #header," + G + ">#Footer{background:transparent !important;border:0 !important;box-shadow:none !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important}\n" +
+    G + " #header{color:" + ink + " !important}\n" +
+    // os icones cabem depois da blade mesmo com todos acesos (cartao, familia, avisos, controle)
+    G + " #header>.Panel:has(>svg){width:auto !important;padding-left:6px !important;padding-right:6px !important}\n" + G + " #header>.Panel:has(>svg)>svg{flex-shrink:0}\n" + G + " #header>.Panel:not(:has(.fMILOJ8iqJE-)):not(#header_profile){color:" + ink + " !important}\n" +
+    G + ">#Footer," + G + ">#Footer *{color:" + ink + " !important}\n" + (light ? G + ">#Footer img{filter:invert(.8)}\n" : "") +
+    (acc ? G + " #header path[fill=\"#59BF40\"]{fill:" + acc + "}\n" : "") +
+    (mod ? G + " .tab_undefined ._34nl5vUoFCDYYnmHNL7axB{backdrop-filter:blur(16px) !important}\n" : "") +
+    // titulo do plugin do Decky no Classico: leva o mesmo pedaco do fundo, agora 40 px mais abaixo
+    (mod || mica ? "" : G + " .tab_undefined ._34nl5vUoFCDYYnmHNL7axB{background:" + menuBody(st, "-282px -" + (14 + BAR) + "px/830px 100vh no-repeat") + " !important}\n" + G + " .tab_undefined ._34nl5vUoFCDYYnmHNL7axB ._34nl5vUoFCDYYnmHNL7axB{background:none !important}\n");
+  return css;
+}
 function skinCss(st, kind) {
   if (st.style === "modern") return modSkinCss(st, kind);
   // com jogo aberto o menu rapido aparece sobre o jogo: o fundo e a coluna dos icones sao desenhados nele mesmo, opacos
-  const over = runningApps().length > 0 || window.__x3bForceGame === true;
+  const over = onGameScreen() || window.__x3bForceGame === true;
   const solidWin = st.footer !== false || over;
   const menu = kind === "menu";
   const mica = st.style === "mica";
@@ -4791,16 +5892,17 @@ function skinCss(st, kind) {
   const font = mica ? "" : "@font-face{font-family:\"X3B MC360\";src:url(data:font/ttf;base64," + FONT_B64 + ") format(\"truetype\")}\n";
   const fam = mica ? "" : ".BasicUI,.BasicUI *{font-family:\"X3B MC360\",Tahoma,sans-serif !important}\n";
   const vars = ":root,html,body,.BasicUI,[data-accent-color]{" + accentVars(accent) + "}\n";
-  const fadeBg = mica ? micaGlass(st, " 0 0/100% 100% no-repeat") : SILVER_BODY;
-  const lblCol = mica ? "#f2f4f8" : "#2f2d27";
-  const icoCol = mica ? "#e6eaf0" : "#3b4047";
-  const lblShadow = mica ? ";text-shadow:0 1px 3px rgba(0,0,0,.65) !important" : "";
-  const focusLbl = mica ? "color:#fff !important;text-shadow:0 0 8px " + accent : "color:color-mix(in srgb," + accent + " 70%,#000) !important;text-shadow:none";
+  const fadeBg = mica ? micaGlass(st, " 0 0/100% 100% no-repeat") + (over && menu ? ",linear-gradient(rgb(26,29,42),rgb(26,29,42))" : "") : menuBody(st, "50% 0/830px 100% no-repeat");
+  const lblCol = "#f4f6f4";
+  const icoCol = "#eceff0";
+  const lblShadow = ";text-shadow:0 1px 3px rgba(0,0,0,.65) !important";
+  const focusInk = mica ? "#fff" : "#1d2419", focusLbl = "color:" + focusInk + " !important;text-shadow:" + (mica ? "0 0 8px " + accent : "none") + " !important";
   if (menu) {
     const M = "body:has(#MainNavMenuContainer) ";
     return font + fam + vars +
       "html,body,#popup_target{background:transparent !important}\n" +
-      "@keyframes x3b-bob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-2px) scale(1.1)}}\n" +
+      "@keyframes x3b-bob{0%,100%{transform:translateY(0) scale(1.16)}50%{transform:translateY(-2px) scale(1.24)}}\n" +
+      menuMotion(st, mica, accent, focusInk) +
       "@keyframes x3b-glow{0%,100%{filter:drop-shadow(0 0 1px " + accent + ")}50%{filter:drop-shadow(0 0 5px " + accent + ")}}\n" +
       // ---- menu do botao Steam: sem contorno; so um esmaecido escuro atras para apagar as blades do dashboard ----
       M + ".BasicUI>.Panel{background:" + fadeBg + " !important;backdrop-filter:none !important;" +
@@ -4815,7 +5917,7 @@ function skinCss(st, kind) {
       ".BasicUI>.Panel ._2w9TpQwxU7vcwaAbf3KGv_ *{color:" + icoCol + " !important}\n" +
       ".BasicUI>.Panel ._2w9TpQwxU7vcwaAbf3KGv_ ._3x-ZK1MiNB1Uvo7Aa6qEBs *{color:" + lblCol + " !important" + lblShadow + "}\n" +
       ".BasicUI>.Panel ._2w9TpQwxU7vcwaAbf3KGv_._10bq5BppQ3fcLqTNXms8yA ._3xZ3ZujYllkNRr5UdDfNmz,.BasicUI>.Panel ._2w9TpQwxU7vcwaAbf3KGv_.gpfocus ._3xZ3ZujYllkNRr5UdDfNmz,.BasicUI>.Panel ._2w9TpQwxU7vcwaAbf3KGv_._10bq5BppQ3fcLqTNXms8yA ._3xZ3ZujYllkNRr5UdDfNmz *,.BasicUI>.Panel ._2w9TpQwxU7vcwaAbf3KGv_.gpfocus ._3xZ3ZujYllkNRr5UdDfNmz *{" +
-        "color:color-mix(in srgb," + accent + " 72%,#000) !important;animation:x3b-bob 2.8s ease-in-out infinite,x3b-glow 2.8s ease-in-out infinite}\n" +
+        "color:" + focusInk + " !important}\n" +
       ".BasicUI>.Panel ._2w9TpQwxU7vcwaAbf3KGv_._10bq5BppQ3fcLqTNXms8yA ._3x-ZK1MiNB1Uvo7Aa6qEBs *,.BasicUI>.Panel ._2w9TpQwxU7vcwaAbf3KGv_.gpfocus ._3x-ZK1MiNB1Uvo7Aa6qEBs *{" + focusLbl + "}\n" +
       // o item apenas "selecionado" (pagina atual), sem o foco do controle, fica neutro: so o item focado acende e anima
       ".BasicUI>.Panel ._2w9TpQwxU7vcwaAbf3KGv_._10bq5BppQ3fcLqTNXms8yA:not(.gpfocus) ._3xZ3ZujYllkNRr5UdDfNmz,.BasicUI>.Panel ._2w9TpQwxU7vcwaAbf3KGv_._10bq5BppQ3fcLqTNXms8yA:not(.gpfocus) ._3xZ3ZujYllkNRr5UdDfNmz *{color:" + icoCol + " !important;animation:none !important}\n" +
@@ -4825,10 +5927,9 @@ function skinCss(st, kind) {
       // ---- menu rapido: painel escuro com leve cor do estilo, opaco e sem contorno ----
       // corpo da blade do menu rapido: vidro denso com brilho de borda no topo/base e a cor do estilo no fundo
       "body:not(:has(#MainNavMenuContainer)) .BasicUI>.Panel{background:" +
-        (solidWin ? qamPanelBg(st, "win") + (over ? "," + (mica ? "linear-gradient(rgba(13,15,25,.97),rgba(13,15,25,.97))" : "linear-gradient(#d9dcd9,#d9dcd9)") : "") : "transparent") +
-        " !important;backdrop-filter:none !important;border:0 !important;outline:0 !important;box-shadow:none !important;clip-path:" + (solidWin ? qamClip(qamTotal(st), 726) : "none") + " !important}\n" +
+        (!solidWin ? "transparent" : !mica ? menuBody(st, "-210px 0/830px 100%") : qamPanelBg(st, "win") + (over ? ",linear-gradient(rgba(13,15,25,.97),rgba(13,15,25,.97))" : "")) +
+        " !important;backdrop-filter:none !important;border:0 !important;outline:0 !important;box-shadow:none !important;clip-path:" + (solidWin ? qamClip(QS.w, QS.x) : "none") + " !important}\n" +
       ".BasicUI>.Panel>.Panel>.Panel:last-child{-webkit-mask-image:linear-gradient(180deg,#000 0,#000 calc(100% - 46px),transparent 100%);mask-image:linear-gradient(180deg,#000 0,#000 calc(100% - 46px),transparent 100%)}\n" +
-      (mica ? "" : ".BasicUI>.Panel>.Panel>.Panel:last-child{filter:invert(1) hue-rotate(180deg)}\n.BasicUI>.Panel>.Panel>.Panel:last-child :is(img,video,canvas){filter:invert(1) hue-rotate(180deg)}\n") +
       "._3sUwukdeKdKRTojXu4I3ga,.DialogSeparator,hr{background:transparent !important;border:0 !important;height:0 !important;box-shadow:none !important}\n" +
       ".BasicUI>.Panel ._3Ag1wVkrYOaZyOUNWGLf3Y::after,.BasicUI>.Panel ._3Ag1wVkrYOaZyOUNWGLf3Y::before,.BasicUI>.Panel ._1gJzx0OgstpPqW34DFUKC6::after,.BasicUI>.Panel ._1gJzx0OgstpPqW34DFUKC6::before{display:none !important;content:none !important}\n" +
       ".BasicUI>.Panel ._2BB6uf--jFaAmdnwLOqMU7{border:0 !important;box-shadow:none !important}\n" +
@@ -4844,13 +5945,12 @@ function skinCss(st, kind) {
       "html body .DialogButton{background:none !important;border:0 !important;border-radius:26px !important;box-shadow:none !important}\n" +
       "html body .DialogButton.gpfocus{background:linear-gradient(90deg,transparent,color-mix(in srgb," + accent + " 55%,transparent)) !important;box-shadow:0 0 14px color-mix(in srgb," + accent + " 55%,transparent) !important}\n" +
       // lista do Decky: o plugin selecionado tem de ser visto de longe (barra cheia com contorno)
-      "html body .tab_undefined .eKmEXJCm_lgme24Fp_HWt .DialogButton.gpfocus{background:" + (mica ? "color-mix(in srgb," + accent + " 62%,#000)" : "color-mix(in srgb," + accent + " 45%,#fff)") + " !important;box-shadow:0 0 0 3px " + accent + " !important;border-radius:10px !important}\n" +
-      // (no Classico o conteudo do menu e desenhado invertido: fundo claro e letra escura aqui aparecem como barra escura e letra branca)
-      "html body .tab_undefined .eKmEXJCm_lgme24Fp_HWt .DialogButton.gpfocus,html body .tab_undefined .eKmEXJCm_lgme24Fp_HWt .DialogButton.gpfocus *{color:" + (mica ? "#fff" : "#050505") + " !important;fill:" + (mica ? "#fff" : "#050505") + " !important;text-shadow:none !important}\n" +
+      "html body .tab_undefined .eKmEXJCm_lgme24Fp_HWt .DialogButton.gpfocus{background:" + (mica ? "color-mix(in srgb," + accent + " 62%,#000)" : "linear-gradient(90deg,rgba(255,255,255,.7),#fff 45%,rgba(255,255,255,.75))") + " !important;box-shadow:0 0 0 2px " + (mica ? accent : "rgba(255,255,255,.9)") + " !important;border-radius:10px !important}\n" +
+      "html body .tab_undefined .eKmEXJCm_lgme24Fp_HWt .DialogButton.gpfocus,html body .tab_undefined .eKmEXJCm_lgme24Fp_HWt .DialogButton.gpfocus *{color:" + (mica ? "#fff" : "#1d2419") + " !important;fill:" + (mica ? "#fff" : "#1d2419") + " !important;text-shadow:none !important}\n" +
       // seletor de plugins: a coluna e uma blade curva de verdade (textura espelhada do lado direito);
       // os icones acompanham a curva da fita, e o selecionado acende dentro dela
       ".BasicUI>.Panel ._3Ag1wVkrYOaZyOUNWGLf3Y{width:72px !important;flex:0 0 72px !important;border:0 !important;border-radius:0 !important;" +
-        "background:" + (solidWin ? "url(" + tex("blades-size1-right-nf") + ") 0 0/100% " + qamTotal(st) + "px no-repeat" : "none") + " !important}\n" +
+        "background:" + (solidWin ? "url(" + tex("blades-size1-right-nf") + ") " + QS.x + "px 0/" + QS.w + "px 100% no-repeat" : "none") + " !important}\n" +
       ".BasicUI>.Panel ._3rjuhFM0LL6GjUamku12u6{width:100% !important;overflow:visible !important}\n" +
       // sem a barra inferior, o painel do menu do botao Steam vai ate o fim da tela
       (st.footer === false ? "body:has(#MainNavMenuContainer) .BasicUI>.Panel{margin-bottom:0 !important}\n" : "") +
@@ -4864,17 +5964,23 @@ function skinCss(st, kind) {
       ".BasicUI>.Panel ._34nl5vUoFCDYYnmHNL7axB{width:276px !important;box-sizing:border-box !important;padding-right:10px !important}\n" +
       ".BasicUI>.Panel .eKmEXJCm_lgme24Fp_HWt ._1aw7cA3mAZfWt8idAlVJWi{min-width:0 !important}\n" +
       ".BasicUI>.Panel ._1QO7bWVxsVONFdHDAJGCtF:not(.tab_Friends) .eKmEXJCm_lgme24Fp_HWt{max-width:100% !important;min-width:0 !important;box-sizing:border-box !important;margin-left:0 !important;margin-right:0 !important;padding-left:12px !important;padding-right:14px !important}\n" +
-      ".BasicUI>.Panel ._1S76C3gQf4oOTbLdTMVH0m{position:relative !important;isolation:isolate;width:100% !important;height:54px !important;margin:6px 0 !important;" +
-        "background:none !important;border:0 !important;box-shadow:none !important;color:#3b4047 !important}\n" +
+      ".BasicUI>.Panel ._1S76C3gQf4oOTbLdTMVH0m{position:relative !important;isolation:isolate;width:100% !important;min-height:0 !important;height:min(54px,calc(12.5vh - 8px)) !important;margin:min(6px,.95vh) 0 !important;" +
+        "background:none !important;border:0 !important;box-shadow:none !important;color:" + icoCol + " !important}\n" +
       ".BasicUI>.Panel ._1S76C3gQf4oOTbLdTMVH0m{overflow:visible !important;transform:translateX(var(--x3b-ox,0px))}\n" +
-      tabOffsets(qamTotal(st)) +
-      ".BasicUI>.Panel ._1S76C3gQf4oOTbLdTMVH0m._2QHMua1-KysYKpszTPAW_O,.BasicUI>.Panel ._1S76C3gQf4oOTbLdTMVH0m.gpfocus{color:color-mix(in srgb," + accent + " 72%,#000) !important}\n" +
-      ".BasicUI>.Panel ._1S76C3gQf4oOTbLdTMVH0m.gpfocus svg{" +
-        "animation:x3b-bob 2.8s ease-in-out infinite,x3b-glow 2.8s ease-in-out infinite !important}\n" +
+      ".BasicUI>.Panel ._1S76C3gQf4oOTbLdTMVH0m{--x3b-ox:" + (solidWin ? 9 : 5) + "px}\n" +
+      // plugin do Decky rolado: a lista passava por cima do titulo; ele leva o mesmo pedaco do fundo
+      (mica ? "" : ".BasicUI>.Panel .tab_undefined ._34nl5vUoFCDYYnmHNL7axB{background:" + (solidWin ? menuBody(st, "-282px -14px/830px 100vh no-repeat") : menuBody(st, -(210 + QL.peek + 72) + "px " + (st.modernTopBar !== false ? "-53px/830px calc(100vh + 79px)" : "-14px/830px calc(100vh + 40px)") + " no-repeat")) + " !important;z-index:5}\n.BasicUI>.Panel .tab_undefined ._34nl5vUoFCDYYnmHNL7axB ._34nl5vUoFCDYYnmHNL7axB{background:none !important}\n" +
+        "html body .BasicUI>.Panel :is(._2_vG6TwMW2XtyLlTEaODH9,.SliderTrack){--left-track-color:color-mix(in srgb," + accent + " 30%,#fff) !important}\n" + "html body .BasicUI>.Panel ._2_vG6TwMW2XtyLlTEaODH9::before{background:color-mix(in srgb," + accent + " 30%,#fff) !important}\n" +
+        "html body .BasicUI>.Panel ._2bl0iQ9xigbq4Zd1NI6NZl::before{background:color-mix(in srgb," + accent + " 60%,#fff) !important;box-shadow:none !important}\n") +
+      ".BasicUI>.Panel :is(.p1s7AZ5q4Ao-,.p1s7AZ5q4Ao- *,.lIytNTWn4Pk-){color:rgba(255,255,255,.82) !important}\n.BasicUI>.Panel .tZJ0p3KkoMw- .ApdBYSq-TZo-{color:rgba(255,255,255,.6) !important}\n" +
+      ".BasicUI>.Panel .FriendsListSteamDeckTopSection .AddFriendButton *{color:rgba(255,255,255,.88) !important}\n" +
+      // hora das notificacoes: quase nao aparecia
+      ".BasicUI>.Panel ._6e5Lw2oBEA8-{color:rgba(255,255,255,.62) !important}\n" +
+      ".BasicUI>.Panel ._1S76C3gQf4oOTbLdTMVH0m._2QHMua1-KysYKpszTPAW_O,.BasicUI>.Panel ._1S76C3gQf4oOTbLdTMVH0m.gpfocus{color:" + focusInk + " !important}\n" +
       ".BasicUI>.Panel ._1S76C3gQf4oOTbLdTMVH0m._2QHMua1-KysYKpszTPAW_O::before,.BasicUI>.Panel ._1S76C3gQf4oOTbLdTMVH0m.gpfocus::before{content:none !important}\n" +
       // ---- menu do botao Steam com jogo aberto (coluna "Voltar ao jogo / Config. de controle / ... / Sair do jogo"): fundo do tema e linhas em vidro ou textura ----
       (mica
-        ? ".BasicUI>div.sfthxkhui6WSgvnbllI_n{background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.02) 40%),radial-gradient(120% 60% at 0% 0%,color-mix(in srgb," + accent + " 30%,transparent),transparent 70%),rgba(10,12,22,.84) !important}\n" +
+        ? ".BasicUI>div.sfthxkhui6WSgvnbllI_n{background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.02) 40%),radial-gradient(120% 60% at 0% 0%,color-mix(in srgb," + accent + " 30%,transparent),transparent 70%),rgb(16,18,28) !important}\n" +
           ".BasicUI>div.sfthxkhui6WSgvnbllI_n ._2b6L36XnXUqFHHkGE4_2mv{margin:3px 12px !important;border-radius:14px !important;background:rgba(255,255,255,.08) !important;border:1px solid rgba(255,255,255,.14) !important;color:#f2f4f8 !important}\n" +
           ".BasicUI>div.sfthxkhui6WSgvnbllI_n ._2b6L36XnXUqFHHkGE4_2mv.gpfocus{background:linear-gradient(180deg,color-mix(in srgb," + accent + " 72%,#fff),color-mix(in srgb," + accent + " 92%,#000)) !important;color:#10140a !important;box-shadow:0 0 16px color-mix(in srgb," + accent + " 60%,transparent) !important;border-color:rgba(255,255,255,.7) !important}\n"
         : ".BasicUI>div.sfthxkhui6WSgvnbllI_n{background:linear-gradient(rgba(0,0,0,.28),rgba(0,0,0,.4)),url(" + tex("background-" + ctex) + ") 0 0/100% 100% no-repeat,#17201a !important}\n" +
@@ -4916,45 +6022,9 @@ function skinCss(st, kind) {
       ".chatDialogs .chatHeader .friend .labelHolder *{color:#f6f8f6 !important}\n" +
       ".chatDialogs .chatHistory .msg,.chatDialogs .chatHistory{color:#f4f6f4 !important}\n";
   }
-  // teclado na tela do estilo Xbox: painel de vidro/prata, teclas "gelatina" com brilho, teclas de funcao coloridas (apagar vermelho, enter na cor do tema, shift azul), tecla em foco acende e cresce
-  const kbInk = mica ? "#f4f6f9" : "#23282b";
-  const kbGloss = mica
-    ? "linear-gradient(180deg,rgba(255,255,255,.3) 0,rgba(255,255,255,.1) 48%,rgba(255,255,255,.04) 52%,rgba(255,255,255,.1) 100%)"
-    : "linear-gradient(180deg,#ffffff 0,#f1f4f4 46%,#cfd5d5 52%,#e1e6e6 100%)";
-  const tint = (c1, c2) => mica
-    ? "linear-gradient(180deg,color-mix(in srgb," + c1 + " 62%,rgba(255,255,255,.2)) 0,color-mix(in srgb," + c1 + " 40%,rgba(0,0,0,.2)) 52%,color-mix(in srgb," + c2 + " 46%,rgba(0,0,0,.25)) 100%)"
-    : "linear-gradient(180deg,color-mix(in srgb," + c1 + " 55%,#fff) 0,color-mix(in srgb," + c1 + " 82%,#fff) 46%,color-mix(in srgb," + c2 + " 92%,#000) 52%,color-mix(in srgb," + c2 + " 100%,#000) 100%)";
-  const kbFocus = "linear-gradient(180deg,color-mix(in srgb," + accent + " 55%,#fff) 0,color-mix(in srgb," + accent + " 88%,#fff) 46%,color-mix(in srgb," + accent + " 96%,#000) 52%,color-mix(in srgb," + accent + " 84%,#000) 100%)";
-  const K = "[id=\"virtual keyboard\"] [data-key-row]>div";
-  const kb = (name) => K + "[class*=\"KeyTheme_" + name + "\"]";
-  const kbCss =
-    "[id=\"virtual keyboard\"]>[role=grid]{--background-color:transparent;--foreground-color:" + kbInk + ";--key-color:" + kbInk + ";--key-background-color:transparent;--key-focused-color:#10140a;--key-focused-background-color:transparent;--key-meta-color:" + kbInk + ";--key-meta-background-color:transparent;--key-tab-color:" + kbInk + ";--key-tab-background-color:transparent;--key-caps-color:" + kbInk + ";--key-caps-background-color:transparent;--key-shift-color:" + kbInk + ";--key-shift-background-color:transparent;--key-enter-color:" + kbInk + ";--key-enter-background-color:transparent;--key-backspace-color:" + kbInk + ";--key-backspace-background-color:transparent;--key-spacebar-color:" + kbInk + ";--key-spacebar-background-color:transparent;--key-toggleon-color:#10140a;--key-toggleon-background-color:transparent;--key-shift-label-color:" + (mica ? "rgba(255,255,255,.55)" : "rgba(35,40,43,.5)") + ";--key-focused-shift-label-color:rgba(16,20,10,.55);" +
-      "background:" + (mica ? "linear-gradient(180deg,rgba(255,255,255,.2) 0,rgba(255,255,255,.05) 18%),radial-gradient(120% 90% at 50% 0%,color-mix(in srgb," + accent + " 26%,transparent),transparent 70%),rgba(10,12,22,.96)" : "linear-gradient(180deg,#e4e7e5 0,#cdd1ce 40%,#b3b8b5 100%)") + " !important;backdrop-filter:" + (mica ? "blur(24px) saturate(1.2)" : "none") + ";border-top:" + (mica ? "2px solid color-mix(in srgb," + accent + " 60%,#fff)" : "4px solid #fff") + ";border-radius:18px 18px 0 0;padding:4px 6px 0;box-shadow:0 -14px 38px rgba(0,0,0,.5),0 -2px 22px color-mix(in srgb," + accent + " 45%,transparent)}\n" +
-    K + ":not([class*=\"KeyboardExtendedRow\"]){margin:3px !important;border-radius:" + (mica ? "13px" : "9px") + " !important;background:" + kbGloss + " !important;border:" + (mica ? "1px solid rgba(255,255,255,.3)" : "1px solid rgba(0,0,0,.28)") + " !important;box-shadow:" + (mica ? "inset 0 1px 0 rgba(255,255,255,.45),0 3px 8px rgba(0,0,0,.35)" : "inset 0 1px 0 #fff,0 3px 5px rgba(0,0,0,.4)") + " !important;color:" + kbInk + " !important;font-weight:600;text-shadow:" + (mica ? "0 1px 2px rgba(0,0,0,.5)" : "0 1px 0 rgba(255,255,255,.7)") + ";transition:transform .09s ease,box-shadow .09s ease}\n" +
-    K + " *{color:inherit !important}\n" +
-    kb("Backspace") + "{background:" + tint("#e0463e", "#b5251d") + " !important;color:#fff !important;text-shadow:0 1px 2px rgba(0,0,0,.55) !important}\n" +
-    kb("Enter") + "," + kb("VKClose") + "{background:" + tint(accent, accent) + " !important;color:" + (mica ? "#10140a" : "#fff") + " !important;text-shadow:" + (mica ? "none" : "0 1px 2px rgba(0,0,0,.55)") + " !important}\n" +
-    kb("Shift") + "," + kb("CapsLock") + "," + kb("Tab") + "," + kb("AltGr") + "{background:" + tint("#3f86d6", "#1f56a0") + " !important;color:#fff !important;text-shadow:0 1px 2px rgba(0,0,0,.55) !important}\n" +
-    kb("SwitchKeys") + "," + kb("VKPaste") + "{background:" + tint("#f2c230", "#c2860a") + " !important;color:#3a2a00 !important;text-shadow:0 1px 0 rgba(255,255,255,.45) !important}\n" +
-    "[id=\"virtual keyboard\"] [data-key-row].gpfocus>div,[id=\"virtual keyboard\"] [data-key-row]>div[class*=\"Focused\"],[id=\"virtual keyboard\"] [data-key-row]>div[class*=\"Touched\"],[id=\"virtual keyboard\"] [data-key-row]>div[class*=\"ToggleOn\"]{background:" + kbFocus + " !important;color:#10140a !important;text-shadow:none !important;border-color:#fff !important;transform:scale(1.09);position:relative;z-index:3;box-shadow:0 0 0 2px #fff,0 0 22px color-mix(in srgb," + accent + " 85%,transparent),0 6px 14px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.7) !important}\n";
-  // teclado "Chatpad" do controle do Xbox 360: corpo cinza-grafite, teclas arredondadas escuras com letra branca, tecla de shift verde, backspace/atalho laranja, tecla em foco acende em verde Xbox
-  const cpKey = "linear-gradient(180deg,#6a7075 0,#4a4f53 46%,#33373a 52%,#44494c 100%)";
-  const cpGreen = "linear-gradient(180deg,#a6e04a 0,#76bd1e 46%,#4f8e0c 52%,#68ad18 100%)";
-  const cpOrange = "linear-gradient(180deg,#ffb04a 0,#f08a10 46%,#c26400 52%,#e37b05 100%)";
-  const cpFocus = "linear-gradient(180deg,#d2ff7a 0,#9be03a 46%,#5fa80f 52%,#86cc28 100%)";
-  const chatCss =
-    "[id=\"virtual keyboard\"]>[role=grid]{--background-color:transparent;--foreground-color:#f1f4f5;--key-color:#f1f4f5;--key-background-color:transparent;--key-focused-color:#10200a;--key-focused-background-color:transparent;--key-meta-color:#f1f4f5;--key-meta-background-color:transparent;--key-tab-color:#f1f4f5;--key-tab-background-color:transparent;--key-caps-color:#f1f4f5;--key-caps-background-color:transparent;--key-shift-color:#f1f4f5;--key-shift-background-color:transparent;--key-enter-color:#f1f4f5;--key-enter-background-color:transparent;--key-backspace-color:#f1f4f5;--key-backspace-background-color:transparent;--key-spacebar-color:#f1f4f5;--key-spacebar-background-color:transparent;--key-toggleon-color:#10200a;--key-toggleon-background-color:transparent;--key-shift-label-color:rgba(241,244,245,.55);--key-focused-shift-label-color:rgba(16,32,10,.6);" +
-      "background:radial-gradient(130% 120% at 50% 0%,#4b5054 0,#2c3033 55%,#1d2022 100%) !important;border-top:3px solid #7d8388;border-radius:34px 34px 0 0;padding:8px 14px 0;box-shadow:0 -14px 38px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,255,255,.18),inset 0 -8px 18px rgba(0,0,0,.4)}\n" +
-    K + ":not([class*=\"KeyboardExtendedRow\"]){margin:3px !important;border-radius:16px !important;background:" + cpKey + " !important;border:1px solid #0d0f10 !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 3px 4px rgba(0,0,0,.6) !important;color:#f1f4f5 !important;font-weight:600;text-shadow:0 1px 1px rgba(0,0,0,.7);transition:transform .09s ease,box-shadow .09s ease}\n" +
-    K + " *{color:inherit !important}\n" +
-    kb("Backspace") + "," + kb("VKPaste") + "{background:" + cpOrange + " !important;color:#2b1700 !important;text-shadow:0 1px 0 rgba(255,255,255,.4) !important}\n" +
-    kb("Shift") + "," + kb("CapsLock") + "," + kb("SwitchKeys") + "{background:" + cpGreen + " !important;color:#0e2203 !important;text-shadow:0 1px 0 rgba(255,255,255,.4) !important}\n" +
-    kb("Enter") + "," + kb("VKClose") + "{background:" + cpKey + " !important;color:#bdf26a !important}\n" +
-    "[id=\"virtual keyboard\"] [data-key-row].gpfocus>div,[id=\"virtual keyboard\"] [data-key-row]>div[class*=\"Focused\"],[id=\"virtual keyboard\"] [data-key-row]>div[class*=\"Touched\"],[id=\"virtual keyboard\"] [data-key-row]>div[class*=\"ToggleOn\"]{background:" + cpFocus + " !important;color:#10200a !important;text-shadow:none !important;border-color:#fff !important;transform:scale(1.08);position:relative;z-index:3;box-shadow:0 0 0 2px #fff,0 0 22px rgba(150,230,50,.85),0 6px 14px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.7) !important}\n";
   // teclado solto (como no Moderno): so o painel, sem faixa em volta; a tela volta a ocupar a largura toda e as blades saem das laterais
   const kbFloat = st.kbTheme === false ? "" :
     "html body [id=\"virtual keyboard\"]{background:transparent !important;border:0 !important;box-shadow:none !important}\n" +
-    "html body [id=\"virtual keyboard\"]>[role=grid]{max-width:1100px !important;width:calc(100% - 220px) !important;transform:scale(1.16) !important;transform-origin:50% 100% !important;margin:0 auto 6px !important;border-radius:" + (st.kbStyle === "chatpad" ? "30px" : mica ? "20px" : "12px") + " !important;box-sizing:border-box !important;padding:7px !important}\n" +
     "html body .BasicUI.GamepadMode:has([id=\"virtual keyboard\"]){left:0 !important;right:0 !important;width:auto !important;clip-path:none !important}\n" +
     "html body:has([id=\"virtual keyboard\"]) #x3b-frame{visibility:hidden !important}\n";
   // convites: sem a caixa escura do Steam
@@ -4967,7 +6037,7 @@ function skinCss(st, kind) {
   // Propriedades do jogo: o nome no alto da lista cabe antes da fita (ate duas linhas) e usa tinta escura no prata do Classico
   const propsTitleCss = "html body .PageListColumn ._3aOHbtFJ8uSR7XH0WFQ8vv{box-sizing:border-box !important;height:auto !important;white-space:normal !important;font-size:18px !important;line-height:1.2 !important;padding:14px 48px 6px 30px !important;" +
     (mica ? "color:#fff !important;text-shadow:0 1px 4px rgba(0,0,0,.7) !important" : "color:#2f2d27 !important;text-shadow:0 1px 0 rgba(255,255,255,.75) !important") + "}\n";
-  return font + fam + vars + FX_CSS + propsTitleCss + (st.kbTheme === false ? "" : (st.kbStyle === "chatpad" ? chatCss : kbCss)) + kbFloat + kbModalCss(mica ? "rgba(6,8,14,.5)" : "rgba(2,12,2,.6)") + inviteCss + tabsCss + hideTopCss(st) +
+  return font + fam + vars + FX_CSS + propsTitleCss + kbFloat + kbModalCss(mica ? "rgba(6,8,14,.5)" : "rgba(2,12,2,.6)") + inviteCss + tabsCss + hideTopCss(st) +
     // abas e botoes da biblioteca no formato do estilo
     (mica
       ? "._3eEbSktrstBdLk0dVpnKVI{background:rgba(255,255,255,.07) !important;border:1px solid rgba(255,255,255,.16) !important;backdrop-filter:blur(12px)}\n" +
@@ -5033,12 +6103,12 @@ function skinCss(st, kind) {
     "._2mL2HfT5AkDXRi1YBnRWKa ._3f2IOwoVFEcJNNmmRXIMK8{margin-left:14px !important;margin-right:0 !important;flex:0 0 22px !important}\n" +
     "._2mL2HfT5AkDXRi1YBnRWKa ._3oALQTKb_fq_yVJAuTkwdb{justify-content:flex-start !important;width:100% !important}\n" +
     "._2mL2HfT5AkDXRi1YBnRWKa ._4niDTAfIpKQoRx-CR_3K{margin-left:10px !important;font-size:14px !important;text-align:left !important;flex:0 0 auto !important;width:auto !important;white-space:nowrap !important}\n" +
-    "._2mL2HfT5AkDXRi1YBnRWKa ._3f2IOwoVFEcJNNmmRXIMK8,._2mL2HfT5AkDXRi1YBnRWKa ._3f2IOwoVFEcJNNmmRXIMK8 *{color:" + icoCol + " !important}\n" +
-    "._2mL2HfT5AkDXRi1YBnRWKa ._4niDTAfIpKQoRx-CR_3K{color:" + lblCol + " !important" + lblShadow + "}\n" +
+    "._2mL2HfT5AkDXRi1YBnRWKa ._3f2IOwoVFEcJNNmmRXIMK8,._2mL2HfT5AkDXRi1YBnRWKa ._3f2IOwoVFEcJNNmmRXIMK8 *{color:" + (mica ? "#e6eaf0" : "#3b4047") + " !important}\n" +
+    "._2mL2HfT5AkDXRi1YBnRWKa ._4niDTAfIpKQoRx-CR_3K{color:" + (mica ? "#f2f4f8" : "#2f2d27") + " !important" + (mica ? lblShadow : "") + "}\n" +
     "._2mL2HfT5AkDXRi1YBnRWKa._1ELdDY5kb5jxjXe-FpWBo5 ._3f2IOwoVFEcJNNmmRXIMK8,._2mL2HfT5AkDXRi1YBnRWKa.gpfocus ._3f2IOwoVFEcJNNmmRXIMK8,._2mL2HfT5AkDXRi1YBnRWKa._1ELdDY5kb5jxjXe-FpWBo5 ._3f2IOwoVFEcJNNmmRXIMK8 *,._2mL2HfT5AkDXRi1YBnRWKa.gpfocus ._3f2IOwoVFEcJNNmmRXIMK8 *{" +
       "color:color-mix(in srgb," + accent + " 72%,#000) !important}\n" +
     "._2mL2HfT5AkDXRi1YBnRWKa.gpfocus ._3f2IOwoVFEcJNNmmRXIMK8{animation:x3b-bob 2.8s ease-in-out infinite,x3b-glow 2.8s ease-in-out infinite !important}\n" +
-    "._2mL2HfT5AkDXRi1YBnRWKa._1ELdDY5kb5jxjXe-FpWBo5 ._4niDTAfIpKQoRx-CR_3K,._2mL2HfT5AkDXRi1YBnRWKa.gpfocus ._4niDTAfIpKQoRx-CR_3K{" + focusLbl + "}\n" +
+    "._2mL2HfT5AkDXRi1YBnRWKa._1ELdDY5kb5jxjXe-FpWBo5 ._4niDTAfIpKQoRx-CR_3K,._2mL2HfT5AkDXRi1YBnRWKa.gpfocus ._4niDTAfIpKQoRx-CR_3K{" + (mica ? focusLbl : "color:color-mix(in srgb," + accent + " 70%,#000) !important;text-shadow:none") + "}\n" +
     "._3sUwukdeKdKRTojXu4I3ga,.DialogSeparator,hr{background:transparent !important;border:0 !important;height:0 !important;box-shadow:none !important}\n" +
     // linhas, botoes e modais: pilulas de vidro com ponta curva, foco com brilho na cor do estilo
     (mica
@@ -5188,20 +6258,20 @@ function skinCss(st, kind) {
     // barra de cima feita com o que ja existe no tema: Classico = os botoes de prata do 360 (as mesmas texturas das abas da biblioteca); Mica = a mesma pilula de vidro do dashboard (amigos, notificacoes, rede, bateria e hora numa pilula so) e o mesmo gamertile do perfil
     (mica
       ? "._1E_SL1bTibeQ3PQRBZoS_- ._17M8gvakqjyaw_cLo6ntdl{background:rgba(255,255,255,.1) !important;border:1px solid rgba(255,255,255,.22) !important;border-radius:22px !important;margin:3px 12px 3px 6px !important;height:34px !important;backdrop-filter:blur(16px)}\n" +
-        "._1E_SL1bTibeQ3PQRBZoS_- ._2HnVd7wV6yVaTiXfrBe3gq._8sPcK-HDVUh0QbFshamLa:has(svg),._1E_SL1bTibeQ3PQRBZoS_- [class*=\"_1_6kL0vUt78S\"],._1E_SL1bTibeQ3PQRBZoS_- ._1HhLUvHH6BZLIOyOE80TVh{width:46px !important;flex:0 0 46px !important;height:34px !important;margin:3px 0 !important;border-radius:0 !important;display:flex !important;align-items:center;justify-content:center;background:rgba(255,255,255,.1) !important;border:solid rgba(255,255,255,.22) !important;border-width:1px 0 !important;backdrop-filter:blur(16px);box-shadow:none !important}\n" +
+        "._1E_SL1bTibeQ3PQRBZoS_- ._2HnVd7wV6yVaTiXfrBe3gq._8sPcK-HDVUh0QbFshamLa:has(svg),._1E_SL1bTibeQ3PQRBZoS_- ._1_6kL0vUt78Sy-ZAp63E3e,._1E_SL1bTibeQ3PQRBZoS_- ._1HhLUvHH6BZLIOyOE80TVh{width:46px !important;flex:0 0 46px !important;height:34px !important;margin:3px 0 !important;border-radius:0 !important;display:flex !important;align-items:center;justify-content:center;background:rgba(255,255,255,.1) !important;border:solid rgba(255,255,255,.22) !important;border-width:1px 0 !important;backdrop-filter:blur(16px);box-shadow:none !important}\n" +
         "._1E_SL1bTibeQ3PQRBZoS_- ._2HnVd7wV6yVaTiXfrBe3gq._8sPcK-HDVUh0QbFshamLa:has(>svg._3QfCJiGtW4KNPMAZoVX9is){border-radius:22px 0 0 22px !important;border-left-width:1px !important;width:54px !important;flex:0 0 54px !important;padding-left:6px}\n" +
         "._1E_SL1bTibeQ3PQRBZoS_- ._1HhLUvHH6BZLIOyOE80TVh{width:auto !important;flex:0 0 auto !important;padding:0 20px 0 12px !important;border-radius:0 22px 22px 0 !important;border-right-width:1px !important;margin-right:10px !important;font-weight:500}\n" +
-        "._1E_SL1bTibeQ3PQRBZoS_- ._2HnVd7wV6yVaTiXfrBe3gq._8sPcK-HDVUh0QbFshamLa:has(svg).gpfocus,._1E_SL1bTibeQ3PQRBZoS_- [class*=\"_1_6kL0vUt78S\"].gpfocus{background:linear-gradient(180deg,color-mix(in srgb," + accent + " 62%,#fff),color-mix(in srgb," + accent + " 92%,#000)) !important}\n"
+        "._1E_SL1bTibeQ3PQRBZoS_- ._2HnVd7wV6yVaTiXfrBe3gq._8sPcK-HDVUh0QbFshamLa:has(svg).gpfocus,._1E_SL1bTibeQ3PQRBZoS_- ._1_6kL0vUt78Sy-ZAp63E3e.gpfocus{background:linear-gradient(180deg,color-mix(in srgb," + accent + " 62%,#fff),color-mix(in srgb," + accent + " 92%,#000)) !important}\n"
       : "._1E_SL1bTibeQ3PQRBZoS_- ._17M8gvakqjyaw_cLo6ntdl{background:url(" + tex("button-nofocus") + ") 0 0/100% 100% no-repeat !important;border:0 !important;border-radius:0 !important;margin:3px 12px 3px 6px !important;height:34px !important}\n" +
-        "._1E_SL1bTibeQ3PQRBZoS_- ._2HnVd7wV6yVaTiXfrBe3gq._8sPcK-HDVUh0QbFshamLa:has(svg),._1E_SL1bTibeQ3PQRBZoS_- [class*=\"_1_6kL0vUt78S\"],._1E_SL1bTibeQ3PQRBZoS_- ._1HhLUvHH6BZLIOyOE80TVh{height:34px !important;margin:3px 3px !important;display:flex !important;align-items:center;justify-content:center;background:url(" + tex("button-nofocus") + ") 0 0/100% 100% no-repeat !important;border:0 !important;border-radius:0 !important;box-shadow:none !important}\n" +
+        "._1E_SL1bTibeQ3PQRBZoS_- ._2HnVd7wV6yVaTiXfrBe3gq._8sPcK-HDVUh0QbFshamLa:has(svg),._1E_SL1bTibeQ3PQRBZoS_- ._1_6kL0vUt78Sy-ZAp63E3e,._1E_SL1bTibeQ3PQRBZoS_- ._1HhLUvHH6BZLIOyOE80TVh{height:34px !important;margin:3px 3px !important;display:flex !important;align-items:center;justify-content:center;background:url(" + tex("button-nofocus") + ") 0 0/100% 100% no-repeat !important;border:0 !important;border-radius:0 !important;box-shadow:none !important}\n" +
         "._1E_SL1bTibeQ3PQRBZoS_- ._2HnVd7wV6yVaTiXfrBe3gq._8sPcK-HDVUh0QbFshamLa:has(svg){width:48px !important;flex:0 0 48px !important}\n" +
-        "._1E_SL1bTibeQ3PQRBZoS_- [class*=\"_1_6kL0vUt78S\"]{width:56px !important;flex:0 0 56px !important}\n" +
+        "._1E_SL1bTibeQ3PQRBZoS_- ._1_6kL0vUt78Sy-ZAp63E3e{width:56px !important;flex:0 0 56px !important}\n" +
         "._1E_SL1bTibeQ3PQRBZoS_- ._1HhLUvHH6BZLIOyOE80TVh{width:auto !important;flex:0 0 auto !important;padding:0 16px !important;margin-right:10px !important;font-weight:500}\n" +
-        "._1E_SL1bTibeQ3PQRBZoS_- ._2HnVd7wV6yVaTiXfrBe3gq._8sPcK-HDVUh0QbFshamLa:has(svg).gpfocus,._1E_SL1bTibeQ3PQRBZoS_- [class*=\"_1_6kL0vUt78S\"].gpfocus{background:url(" + tex("button-focus") + ") 0 0/100% 100% no-repeat !important}\n" +
+        "._1E_SL1bTibeQ3PQRBZoS_- ._2HnVd7wV6yVaTiXfrBe3gq._8sPcK-HDVUh0QbFshamLa:has(svg).gpfocus,._1E_SL1bTibeQ3PQRBZoS_- ._1_6kL0vUt78Sy-ZAp63E3e.gpfocus{background:url(" + tex("button-focus") + ") 0 0/100% 100% no-repeat !important}\n" +
         "._1E_SL1bTibeQ3PQRBZoS_- ._2HnVd7wV6yVaTiXfrBe3gq._8sPcK-HDVUh0QbFshamLa:has(svg).gpfocus svg{color:#292820 !important;filter:none !important}\n") +
-    "._1E_SL1bTibeQ3PQRBZoS_- ._2HnVd7wV6yVaTiXfrBe3gq._8sPcK-HDVUh0QbFshamLa:has(svg):not([class*=\"_1_6kL0vUt78S\"]) svg{width:19px !important;height:19px !important}\n" +
-    "._1E_SL1bTibeQ3PQRBZoS_- [class*=\"_1_6kL0vUt78S\"] svg{filter:grayscale(1) contrast(1.9) brightness(1.1) drop-shadow(0 1px 2px rgba(0,0,0,.65)) !important}\n" +
-    "._1E_SL1bTibeQ3PQRBZoS_- [class*=\"_1_6kL0vUt78S\"] ._3XySIdQEX73Shjkn49cgpL{margin:0 !important}\n" +
+    "._1E_SL1bTibeQ3PQRBZoS_- ._2HnVd7wV6yVaTiXfrBe3gq._8sPcK-HDVUh0QbFshamLa:has(svg):not(._1_6kL0vUt78Sy-ZAp63E3e) svg{width:19px !important;height:19px !important}\n" +
+    "._1E_SL1bTibeQ3PQRBZoS_- ._1_6kL0vUt78Sy-ZAp63E3e svg{filter:grayscale(1) contrast(1.9) brightness(1.1) drop-shadow(0 1px 2px rgba(0,0,0,.65)) !important}\n" +
+    "._1E_SL1bTibeQ3PQRBZoS_- ._1_6kL0vUt78Sy-ZAp63E3e ._3XySIdQEX73Shjkn49cgpL{margin:0 !important}\n" +
     "._1E_SL1bTibeQ3PQRBZoS_- input{height:34px !important;color:" + (mica ? "#f4f6f8" : "#e9efe9") + " !important}\n" +
     "._1E_SL1bTibeQ3PQRBZoS_- .avatarHolder .avatarFrame,._1E_SL1bTibeQ3PQRBZoS_- .avatarHolder .avatarStatus{display:none !important}\n" +
     "._1E_SL1bTibeQ3PQRBZoS_- .avatarHolder{width:34px !important;height:34px !important}\n" +
@@ -5280,14 +6350,420 @@ function startFog(host) {
 }
 // tela do jogo: o Steam usa a janela principal transparente por cima do jogo (volume, avisos). Ali o plugin nao pinta fundo nem
 // moldura (cobririam o jogo e pareceria que "saiu para o dashboard"); so elementos pequenos e soltos, como o indicador de volume
-const onGameScreen = () => /apprunning/i.test(curPath());
+// O Steam poe o jogo na lista de "em execucao" ja no clique em Jogar, segundos antes de a janela dele existir. O tema so sai quando ha
+// jogo para ver: com janela aberta ou com o Steam deixando de cobrir a tela
+const GAME_WAIT = 20000; // rodando ha mais que isso sem janela reconhecida (ex.: launcher de outro nome): sai mesmo assim
+const gameSince = {};
+const onGameScreen = () => {
+  const ids = runningApps(), path = curPath();
+  Object.keys(gameSince).forEach((k) => { if (!ids.includes(Number(k))) delete gameSince[k]; });
+  if (!ids.length && !/apprunning/i.test(path)) return false;
+  return safe(() => {
+    const w = window.DFL.Router.WindowStore.GamepadUIMainWindowInstance, c = w.CompositionStateStore;
+    if (w.BUseSeparateOverlayWindows()) return false; // Modo Desktop: o jogo tem janela propria e o Steam nunca desenha por cima dele
+    const covers = c.GetCompositionState() === 3; // Steam opaco: nada do jogo aparece atras
+    if (!ids.length) return !covers;
+    return ids.some((id) => {
+      const s = window.appStore.GetAppOverviewByAppID(id).display_status;
+      if ((s === 1 || s === 4 || s === 36) && c.BHasAnyFocusableWindowsForAppID(id)) return true;
+      if (s === 1) return c.BHasAnyFocusableNonSteamWindows(); // iniciando
+      if (s === 4) { gameSince[id] = gameSince[id] || Date.now(); if (Date.now() - gameSince[id] > GAME_WAIT) return true; }
+      return !covers;
+    });
+  }, true);
+};
+// ---------- abertura do jogo: do clique em Jogar ate a janela do jogo aparecer ----------
+// Classico: blades prateadas fecham sobre a tela e abrem no fim. Mica: o botao vira uma barra de vidro com a luz do tema por tras. Moderno: a arte do jogo cortada em blades.
+// Fica acima da pagina e abaixo da moldura de blades (z 4 e 5). Nao recebe foco nem toque: o Steam continua no comando.
+const LAUNCH_CSS = "#x3b-lfx{position:fixed;left:0;top:0;width:1280px;transform-origin:0 0;z-index:4;pointer-events:none;overflow:hidden;color:#fff;contain:strict}#x3b-lfx.mica{font-family:'Motiva Sans','Noto Sans',sans-serif}#x3b-lfx.classic{font-family:'X3B MC360',Tahoma,sans-serif}" +
+  "#x3b-lfx *{box-sizing:border-box}#x3b-lfx>*,#x3b-lfx .vd>*{position:absolute}#x3b-lfx svg{display:block;overflow:visible;inset:0;width:1280px;height:100%}#x3b-lfx .ch{inset:0}#x3b-lfx .cc{width:1000px;text-align:center;white-space:nowrap}" +
+  "#x3b-lfx .dc{border-radius:50%;background:#aeb6bd 50% 32%/cover;overflow:hidden}#x3b-lfx .dc:before,#x3b-lfx .dc:after{content:'';position:absolute;border-radius:50%;opacity:var(--f,1)}#x3b-lfx .bs img{position:absolute;left:0;top:0;width:1280px;height:1000px;max-width:none;transform-origin:0 0;will-change:transform}#x3b-lfx .sm path,#x3b-lfx .bo path{fill:none;stroke:url(#x3bl-n)}" +
+  "#x3b-lfx .dc:before{inset:0;background:conic-gradient(from 20deg,transparent 0 8%,rgba(255,255,255,.5) 14%,transparent 22% 52%,rgba(190,230,255,.4) 60%,rgba(255,210,240,.28) 65%,transparent 72%);box-shadow:inset 0 0 0 2px rgba(232,236,240,.6)}#x3b-lfx .dc:after{inset:36%;background:radial-gradient(circle,#15191c 0 34%,#eef1f3 38%,#aeb6bd 70%,#fff 72%,#7d868e 100%)}" +
+  "#x3b-lfx .pl{width:480px;height:92px;border-radius:14px;background:linear-gradient(180deg,#fff,#dfe2e0 48%,#c2c7c5 52%,#eceeed);border:2px solid #fff;box-shadow:0 12px 30px rgba(0,0,0,.4);color:#262b2a;text-align:center;padding:4px 18px 0}#x3b-lfx .pl div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#x3b-lfx .pl .nm{font-size:31px;line-height:46px}#x3b-lfx .pl .tx{font-size:20px;line-height:32px}" +
+  "#x3b-lfx .vd{overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04)),rgba(12,14,20,.58);box-shadow:0 20px 50px rgba(0,0,0,.45);outline-offset:4px}#x3b-lfx .vd .lz{left:0;top:0;height:100%;filter:blur(18px);opacity:.92}#x3b-lfx .vd .br{inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.36),inset 0 1.5px 0 rgba(255,255,255,.5);background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,0) 46%)}" +
+  "#x3b-lfx.mica .nm,#x3b-lfx.mica .tx{width:466px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#x3b-lfx.mica .nm{font-size:33px;line-height:42px;font-weight:600;text-shadow:0 2px 6px rgba(0,0,0,.7)}#x3b-lfx.mica .tx{font-size:20px;line-height:28px;text-shadow:0 0 3px rgba(0,0,0,.8),0 1px 6px rgba(0,0,0,.9)}" +
+  "#x3b-lfx .hf{background:50% 50%/cover;filter:blur(26px) brightness(.46) saturate(.4);transform:scale(1.12)}#x3b-lfx .lg{width:270px;height:150px;object-fit:contain}#x3b-lfx .dk{font-size:17px}#x3b-lfx .dk i{display:inline-grid;place-items:center;width:25px;height:25px;border-radius:50%;font:700 14px/1 sans-serif;margin-right:7px;color:#fff;background:#3c9a1c;box-shadow:inset 0 2px 3px rgba(255,255,255,.5)}#x3b-lfx.mica .dk i{background:none;box-shadow:inset 0 0 0 1.5px #fff}" +
+  "#x3b-lfx.modern{font-family:'Motiva Sans','Noto Sans',sans-serif}#x3b-lfx.modern .ft{inset:0;will-change:transform}#x3b-lfx .ft>*,#x3b-lfx .fc *{position:absolute}#x3b-lfx .fc{top:0;height:100%;overflow:hidden}#x3b-lfx .fc .ar{top:0;width:1280px;background:62% 50%/cover}#x3b-lfx .gr{inset:0;will-change:opacity}#x3b-lfx .gr .ar{filter:grayscale(.85) brightness(.42)}#x3b-lfx .tn{inset:0}#x3b-lfx .gl,#x3b-lfx .ln{will-change:opacity}#x3b-lfx .gl path,#x3b-lfx .ln path{fill:none;stroke:url(#x3bl-n)}" +
+  "#x3b-lfx .sh{background:linear-gradient(0deg,rgba(8,7,18,.88),rgba(8,7,18,.35) 26%,transparent 44%)}#x3b-lfx.modern .nm,#x3b-lfx.modern .tx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#x3b-lfx.modern .nm{font-size:46px;line-height:56px;font-weight:300;text-shadow:0 2px 14px rgba(0,0,0,.7)}#x3b-lfx.modern .tx{font-size:21px;line-height:30px;text-shadow:0 1px 8px #000}#x3b-lfx.modern .dk i{background:none;box-shadow:inset 0 0 0 1.5px #fff}" +
+  // o painel do proprio Steam fica invisivel, mas continua com o foco dos botoes
+  "html.x3b-lfx-on .TMbLxXO0hoY-{opacity:0 !important}";
+const lfMix = (a, b, t) => a + (b - a) * t, lfC = (v) => Math.max(0, Math.min(1, v)), lfOut = (t) => 1 - Math.pow(1 - lfC(t), 3), lfIO = (t) => { t = lfC(t); return t * t * (3 - 2 * t); };
+const lfPut = (e, x, y, w, ht) => { e.style.left = x.toFixed(1) + "px"; e.style.top = y.toFixed(1) + "px"; if (w) { e.style.width = w.toFixed(1) + "px"; e.style.height = ht.toFixed(1) + "px"; } };
+const lfUrl = (u) => 'url("' + String(u).replace(/["\\\n]/g, encodeURIComponent) + '")';
+// contorno do vao entre as blades (as mesmas curvas da moldura), em telas de 1280 de largura
+function launchClip(bi) {
+  const N = BLADES.length, n = HEADER_R.length, L0 = sideL(bi) - HEAD_DX, last = bi >= N - 1;
+  const rp = last ? RIGHT_L.runner : RIGHT_L[Math.min(3, N - (bi + 1))], sc = last ? 180 / 256 : TABW / 128, x = last ? 1183 : tabR(bi + 1);
+  const pct = (i, m) => (i / (m - 1) * 100).toFixed(2) + "%", l = HEADER_R.map((v, i) => (L0 + v * TABW / 128).toFixed(1) + "px " + pct(i, n)), r = rp.map((v, i) => (x + v * sc).toFixed(1) + "px " + pct(i, rp.length)).reverse();
+  return "polygon(" + l.concat(r).join(",") + ")";
+}
+// cor do anel de luz: clara e viva; o Carbono e cinza e continua cinza
+const lfGlow = (key) => (key === "carbon" ? "#ccd6df" : "oklch(from " + (CLASSIC_ACCENTS[key] || "#7ab800") + " max(l,.8) max(c,.19) h)");
+// tons das portas nos acabamentos especiais (os mesmos das blades da moldura)
+const LF_DOOR = { chrome: ["#ffffff", "#fbfbff", "#dfe5fa", "#ffffff", "#fafbff"], onyx: ["#cdd0e6", "#a9acc2", "#26272d", "#7c7f95", "#c6c9de"] };
+function launchDoors(f) {
+  const { e, H, cx, oy, st } = f, sfx = bladeSuffix().slice(1), key = themeKey(st, texOfBlade(skinBladeId())), acc = CLASSIC_ACCENTS[key] || "#7ab800", dark = /^(carbon|preto)$/.test(sfx), tint = !dark && (sfx === "glass" ? acc : CLASSIC_ACCENTS[sfx]);
+  const tone = (c) => (tint ? "color-mix(in srgb," + tint + (sfx === "glass" ? " 40%," : " 58%,") + c + ")" : c), S = LF_DOOR[sfx] || (dark ? ["#4b5157", "#363b40", "#1b1f22", "#444a50", "#2c3135"] : ["#f3f4f1", "#e6e8e5", "#b2b6b3", "#f1f2ef", "#e3e5e2"].map(tone)), edge = tint && sfx !== "glass" ? null : key === "carbon" ? "#8b98a4" : acc; // blades sem cor propria: a borda leva a cor do tema
+  const m = H / 2, left = "M-1300 0L-33 0Q33 " + m + " -33 " + H + "L-1300 " + H + "Z", right = "M1300 0L33 0Q-33 " + m + " 33 " + H + "L1300 " + H + "Z";
+  const leaf = (p, k, s) => '<g class="' + k + '"><path d="' + p + '" fill="#000" opacity=".55" filter="url(#x3bl-s)"/><path d="' + p + '" fill="url(#x3bl-b)" stroke="#fff" stroke-opacity="' + (dark ? .4 : 1) + '" stroke-width="3"/><path d="' + p + '" fill="none" stroke="' + (dark ? "#000" : "#4d5250") + '" stroke-width="1.2" transform="translate(' + s * 2.4 + ' 0)"/>' + (edge ? '<path d="M' + -33 * s + " -4Q" + 33 * s + " " + m + " " + -33 * s + " " + (H + 4) + '" fill="none" stroke="' + edge + '" stroke-width="4" transform="translate(' + s * -4 + ' 0)"/>' : "") + '</g>';
+  const color = lfGlow(key);
+  e.innerHTML = '<svg><defs><linearGradient id="x3bl-b" x2="0" y2="1">' + [0, .34, .62, .68, 1].map((o, i) => '<stop offset="' + o + '" style="stop-color:' + S[i] + '"/>').join("") + '</linearGradient><linearGradient id="x3bl-p" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#d9dbd8"/><stop offset="1" stop-color="#a5a9a8"/></linearGradient><filter id="x3bl-s" x="-20%" width="140%"><feGaussianBlur stdDeviation="7"/></filter><filter id="x3bl-g" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="7"/></filter></defs>' +
+    [0, 1, 2].map((k) => leaf(right, "d" + k, -1)).join("") + [2, 1, 0].map((k) => leaf(left, "e" + k, 1)).join("") +
+    '<g class="ar"><circle r="128" cy="7" fill="rgba(0,0,0,.35)"/><circle r="126" fill="url(#x3bl-p)" stroke="#fff" stroke-width="2"/><circle r="107" fill="#33383a"/><g class="qh" fill="none" stroke-width="22" filter="url(#x3bl-g)"></g><g class="q" fill="none" stroke-width="15"></g><circle r="80" fill="url(#x3bl-p)" stroke="#8d9291"/></g></svg><div class="dc"></div><div class="pl"><div class="nm"></div><div class="tx"></div></div><div class="cc dk" style="color:' + (dark ? "#eef1f3" : "#262b2a") + '"></div>';
+  const $ = (q) => e.querySelector(q), E = [0, 1, 2].map((k) => $(".e" + k)), D = [0, 1, 2].map((k) => $(".d" + k)), ring = $(".ar"), disc = $(".dc"), plate = $(".pl"), Q = Math.PI / 2, R0 = 94, gap = .13;
+  const pt = (a) => (R0 * Math.sin(a)).toFixed(2) + " " + (-R0 * Math.cos(a)).toFixed(2), arc = (n, p) => "M" + pt(n * Q + gap / 2) + "A" + R0 + " " + R0 + " 0 0 1 " + pt(n * Q + gap / 2 + (Q - gap) * p);
+  const qs = [$(".qh"), $(".q")].map((g) => { g.innerHTML = ('<path style="stroke:' + color + '"/>').repeat(4); return Array.from(g.children); });
+  lfPut($(".dk"), cx - 500, oy + 640);
+  return (o) => {
+    const away = (k) => 1 - lfOut((o.t - k * .07) / .5) + lfIO(o.x * 1.25 - k * .06) * 1.05;
+    for (let k = 0; k < 3; k++) {
+      E[k].setAttribute("transform", "translate(" + (cx - 92 + k * 46 - away(2 - k) * 760).toFixed(1) + " 0)");
+      D[k].setAttribute("transform", "translate(" + (cx - 60 + [0, 106, 152][k] + away(k) * 760).toFixed(1) + " 0)");
+    }
+    const b = lfOut((o.t - .42) / .4) * (1 - lfIO(o.x * 3)), s = lfMix(.6, 1, b), d = 148 * s;
+    ring.setAttribute("transform", "translate(" + cx + " " + (oy + 268) + ") scale(" + s.toFixed(3) + ")"); ring.style.opacity = disc.style.opacity = plate.style.opacity = b;
+    for (let n = 0; n < 4; n++) {
+      let p = 1, a = 1;
+      if (!o.end && o.p != null) p = lfC(o.p * 4 - n); else if (!o.end) a = Math.max(.07, 1 - (((o.t * 1.35 - n / 4) % 1 + 1) % 1) * 1.25);
+      const path = p > .02 ? arc(n, p) : "";
+      qs.forEach((g, i) => { if (g[n].getAttribute("d") !== path) g[n].setAttribute("d", path); g[n].style.opacity = (a * (i ? 1 : .8)).toFixed(2); });
+    }
+    lfPut(disc, cx - d / 2, oy + 268 - d / 2, d, d); disc.style.transform = "rotate(" + (o.t * 200 % 360).toFixed(1) + "deg)";
+    lfPut(plate, cx - 240, oy + 438 + 20 * (1 - b));
+  };
+}
+function launchGlass(f) {
+  const { e, H, cx, oy, st, from } = f, [a, b] = kbPair(st), art = heroArt(f.game), mix = (c, p, w) => "color-mix(in srgb," + c + " " + p + "%," + w + ")";
+  e.innerHTML = '<div class="ch bg" style="background:#0c0e14"></div><div class="ch hf"></div><div class="ch f2"></div><img class="lg" alt=""><div class="vd"><div class="lz"></div><div class="br"></div></div><div class="dc"></div><div class="nm"></div><div class="tx"></div><div class="cc dk"></div>';
+  const $ = (q) => e.querySelector(q), bg = [$(".bg"), $(".hf"), $(".f2")], logo = $(".lg"), bar = $(".vd"), light = $(".lz"), disc = $(".dc"), txt = [$(".nm"), $(".tx")];
+  if (art.hero) bg[1].style.backgroundImage = lfUrl(art.hero);
+  bg[2].style.background = "linear-gradient(100deg," + mix(mix(a, 58, "#000"), 74, "transparent") + "," + mix(mix(a, 34, "#0a0c12"), 58, "transparent") + " 48%," + mix(mix(b, 58, "#000"), 66, "transparent") + ")";
+  logo.onerror = () => { logo.style.visibility = "hidden"; };
+  if (art.logo) logo.src = art.logo; else logo.onerror();
+  lfPut($(".dk"), cx - 500, oy + 622); lfPut(txt[0], cx - 148, oy + 417); lfPut(txt[1], cx - 148, oy + 460);
+  return (o) => {
+    const g = lfOut(o.t / .55), v = lfOut((o.t - .34) / .4), W = lfMix(from.w, 640, g), h2 = lfMix(from.h, 124, g), x = lfMix(from.x, cx - 320, g), y = lfMix(from.y, oy + 398, g);
+    bg.forEach((n) => { n.style.opacity = lfIO(o.t / .4); });
+    lfPut(bar, x, y, W, h2); bar.style.borderRadius = (h2 / 2).toFixed(1) + "px"; bar.style.outline = "1.5px solid " + mix(b, Math.round(40 + 50 * lfIO(o.x * 2)), "transparent");
+    let lx = 0, lw = W;
+    if (!o.end) { if (o.p != null) lw = lfMix(h2, W, o.p); else { lw = W * .52; lx = lfMix(-.12, .6, .5 - .5 * Math.cos(o.t * 2.5)) * W; } }
+    light.style.left = lx.toFixed(1) + "px"; light.style.width = lw.toFixed(1) + "px";
+    light.style.background = "linear-gradient(100deg," + mix(a, 46, "#000") + "," + mix(a, 78, "#000") + " " + (30 + 12 * Math.sin(o.t * 1.4)).toFixed(1) + "%," + mix(b, 72, "#000") + " " + (78 + 10 * Math.sin(o.t + 1)).toFixed(1) + "%," + mix(b, 82, "#fff") + ")";
+    const d = lfMix(Math.min(40, from.h * .6), 92, g); lfPut(disc, x + 16, y + (h2 - d) / 2, d, d); disc.style.opacity = g; disc.style.transform = "rotate(" + (o.t * 150 % 360).toFixed(1) + "deg)";
+    txt.forEach((n) => { n.style.opacity = v; }); logo.style.opacity = v; lfPut(logo, cx - 135, oy + 128 + 24 * (1 - v));
+    e.style.opacity = 1 - lfIO(o.x);
+  };
+}
+// bordas da pagina no Moderno (as da moldura: a curva entra 30 px no meio da tela); fora das paginas, a tela inteira
+const launchModEdges = (page, bi) => (page ? [MF_OUT + (bi + 1) * MF_STEP, 1280 - MF_OUT - (M_BLADES.length - 1 - bi) * MF_STEP] : [-32, 1312]);
+function launchModClip(l, r) {
+  const n = 32, q = (t) => 60 * 2 * t * (1 - t) - 30, p = []; // -30 nas pontas, 0 no meio
+  for (let i = 0; i <= n; i++) p.push((l + q(i / n)).toFixed(1) + "px " + (i / n * 100).toFixed(2) + "%");
+  for (let i = n; i >= 0; i--) p.push((r - q(i / n)).toFixed(1) + "px " + (i / n * 100).toFixed(2) + "%");
+  return "polygon(" + p.join(",") + ")";
+}
+// Moderno: a arte do jogo chega cortada em cinco blades, que descem e sobem ate se encaixar; cada uma ganha cor conforme o jogo carrega
+function launchSlices(f) {
+  const { e, H, st, edges: [l, r] } = f, N = 5, [a, b] = kbPair(st), art = heroArt(f.game), h2 = H + 6, mix = (c, p, w) => "color-mix(in srgb," + c + " " + p + "%," + w + ")";
+  const X = (k) => l - 30 + (r - l + 60) * k / N, C = (k) => lfMix(60, -60, k / N), mid = (k) => X(k) + C(k) / 2, seam = (k, dx) => "M" + (X(k) - (dx || 0)).toFixed(1) + " 0Q" + (X(k) + C(k) - (dx || 0)).toFixed(1) + " " + h2 / 2 + " " + (X(k) - (dx || 0)).toFixed(1) + " " + h2;
+  const img = [art.hero, artUrl(f.game)].filter(Boolean).map(lfUrl).join(","), neon = [mix(a, 74, "#fff"), mix(b, 78, "#fff")];
+  let s = '<div class="ch" style="background:#0c0a14"></div><div class="ch hf"></div><div class="ch" style="background:linear-gradient(110deg,' + mix(a, 42, "transparent") + ",rgba(10,9,20,.3) 45%," + mix(b, 38, "transparent") + ')"></div>';
+  for (let k = 0; k < N; k++) {
+    const x0 = Math.floor(Math.min(X(k), mid(k))) - (k ? 1 : 12), x1 = Math.ceil(Math.max(X(k + 1), mid(k + 1))) + (k < N - 1 ? 1 : 12), pt = (v) => (v - x0).toFixed(1), pl = k ? 0 : 10, pr = k < N - 1 ? 0 : 10;
+    const clip = "M" + pt(X(k) - pl) + " 0Q" + pt(X(k) + C(k) - pl) + " " + h2 / 2 + " " + pt(X(k) - pl) + " " + h2 + "L" + pt(X(k + 1) + pr) + " " + h2 + "Q" + pt(X(k + 1) + C(k + 1) + pr) + " " + h2 / 2 + " " + pt(X(k + 1) + pr) + " 0Z";
+    const pos = "left:" + -x0 + "px;height:" + h2 + "px";
+    s += '<div class="ft"><div class="fc" style="left:' + x0 + "px;width:" + (x1 - x0) + "px;clip-path:path('" + clip + '\')"><div class="ar" style="' + pos + '"></div><div class="gr"><div class="ar" style="' + pos + '"></div><div class="tn"></div></div></div>' +
+      (k < N - 1 ? '<svg class="gl">' + [30, 22, 15, 9].map((w) => '<path d="' + seam(k + 1) + '" stroke-width="' + w + '" stroke-opacity=".13"/>').join("") + '</svg><svg class="ln"><path d="' + seam(k + 1) + '" stroke-width="3.5"/></svg>' : "") + "</div>";
+  }
+  e.innerHTML = s + '<svg><defs><linearGradient id="x3bl-n" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="' + h2 + '"><stop style="stop-color:' + neon[0] + '"/><stop offset="1" style="stop-color:' + neon[1] + '"/></linearGradient><filter id="x3bl-m" filterUnits="userSpaceOnUse" x="-60" y="-20" width="1400" height="' + (h2 + 40) + '"><feGaussianBlur stdDeviation="8"/></filter></defs>' +
+    (f.page ? '<path d="' + seam(0) + '" stroke="#000" stroke-opacity=".6" stroke-width="16" fill="none" filter="url(#x3bl-m)"/><path d="' + seam(N) + '" stroke="#000" stroke-opacity=".6" stroke-width="16" fill="none" filter="url(#x3bl-m)"/>' : "") + '</svg><div class="ch sh"></div><div class="nm"></div><div class="tx"></div><div class="dk"></div>';
+  if (img) Array.from(e.querySelectorAll(".ar,.hf")).forEach((n) => { n.style.backgroundImage = img; });
+  Array.from(e.querySelectorAll(".tn")).forEach((n) => { n.style.background = "linear-gradient(180deg," + mix(mix(a, 88, "#000"), 62, "transparent") + "," + mix(mix(b, 88, "#000"), 50, "transparent") + ")"; });
+  const x = Math.max(l, 0) + 43, $ = (q) => e.querySelector(q), txt = [$(".nm"), $(".tx")], shade = $(".sh");
+  lfPut(txt[0], x, H - 172); lfPut(txt[1], x + 2, H - 112); lfPut($(".dk"), x + 2, H - 68); txt.forEach((n) => { n.style.maxWidth = Math.min(r, 1280) - x - 60 + "px"; });
+  const F = Array.from(e.querySelectorAll(".ft")).map((n) => ({ n, g: n.querySelector(".gr"), gl: n.querySelector(".gl"), ln: n.querySelector(".ln"), L: 0 }));
+  let was = 0;
+  return (o) => {
+    const out = lfIO(o.x * 1.8), ease = 1 - Math.exp(-Math.max(0, Math.min(.1, o.t - was)) * 20); was = o.t;
+    F.forEach((s, k) => {
+      const j = lfOut((o.t - k * .075) / .55);
+      s.n.style.transform = "translateY(" + ((k % 2 ? 1 : -1) * (H + 40) * (1 - j)).toFixed(1) + "px)";
+      const m = ((o.t * .85 - k * .16) % 1.25 + 1.25) % 1.25, to = o.end ? 1 : o.p != null ? lfC(o.p * N - k) : .12 + .88 * Math.pow(Math.max(0, Math.sin(Math.PI * lfC(m))), 1.6);
+      s.L += (to - s.L) * ease;
+      s.g.style.opacity = (1 - s.L).toFixed(3);
+      if (s.gl) { s.gl.style.opacity = ((.35 + .65 * s.L) * (1 - out)).toFixed(3); s.ln.style.opacity = (1 - out).toFixed(3); }
+    });
+    const v = lfOut((o.t - .55) / .4) * (1 - lfIO(o.x * 2.4));
+    txt.forEach((n) => { n.style.opacity = v; n.style.transform = "translateX(" + (-30 * (1 - v)).toFixed(1) + "px)"; }); shade.style.opacity = v;
+    e.style.opacity = 1 - lfIO((o.x - .5) / .5);
+  };
+}
+// ---------- volta do jogo: o par da abertura, quando o jogo fecha e a pagina (ou a dashboard) aparece ----------
+// Classico: as blades fecham sobre a arte, o anel se apaga em quartos, elas abrem e o disco volta. Mica: a luz se recolhe e a capsula volta para o botao.
+// Moderno: a arte se parte nas cinco blades e se remonta na imagem do jogo que esta na tela.
+const lfVai = (t) => { t = lfC(t); return t < .5 ? 4 * t * t * t : 1 - Math.pow(2 - 2 * t, 3) / 2; };
+const backText = (ms) => { const m = Math.floor(ms / 6e4), a = Math.floor(m / 60), b = m % 60; return L("Você jogou") + " " + (m < 1 ? L("menos de 1 min") : [a ? a + " h" : "", b ? b + " min" : ""].filter(Boolean).join(" ")); };
+// onde a imagem do jogo esta agora na tela (medidas de uma tela de 1280)
+function backSpot(f, url) {
+  return safe(() => {
+    const tail = (u) => String(u || "").split("?")[0].split("/").slice(-2).join("/"), want = tail(url); if (!want) return null;
+    const l = Array.from(f.e.ownerDocument.querySelectorAll("#popup_target img")).filter((i) => tail(i.src) === want && !i.classList.contains("bk")).map((i) => { const r = i.getBoundingClientRect(); return { x: r.left / f.k, y: r.top / f.k, w: r.width / f.k, h: r.height / f.k }; });
+    return l.filter((r) => r.w > 90 && r.h > 90 && r.y > -r.h * .6 && r.y < f.H * .8 && r.x > -20 && r.x < 1240).sort((a, b) => b.w * b.h - a.w * a.h)[0] || null;
+  }, null);
+}
+function backArt(f, first) {
+  const n = f.e.ownerDocument.createElement("div"), hero = heroArt(f.game).hero, cover = artUrl(f.game);
+  n.className = "ch"; n.style.background = "#0c0e14 62% 50%/cover";
+  // a capa em pe so entra quando nao existe a imagem larga (senao ela piscava enquanto a outra carregava)
+  const u = hero && !(backGame && backGame.bad) ? hero : cover; if (u) n.style.backgroundImage = lfUrl(u);
+  if (first) f.e.prepend(n); else f.e.append(n);
+  return n;
+}
+function backDoors(f) {
+  const base = launchDoors(f), art = backArt(f, true), disc = f.e.querySelector(".dc"); let to = null;
+  f.dur = 1.95;
+  return (t) => {
+    if (t < 1.2) { const c = backSpot(f, artUrl(f.game)), b = !c && launchBtn(f, true); to = c ? { ...c, cover: true } : b ? { x: b.x + 6, y: b.y + (b.h - 60) / 2, w: 60, h: 60 } : null; }
+    art.style.display = t < .52 ? "" : "none";
+    base({ t: t * 1.3, x: lfC((t - 1.2) / .62), p: 1 - lfC((t - .62) / .5), end: false });
+    const b = lfOut((t * 1.3 - .42) / .4), v = lfVai((t - 1.2) / .6), d = 148 * lfMix(.6, 1, b), T = to || { x: f.cx - 37, y: f.oy + 231, w: 74, h: 74 }, m = to && to.cover ? lfIO((v - .3) / .6) : 0;
+    lfPut(disc, lfMix(f.cx - d / 2, T.x, v), lfMix(f.oy + 268 - d / 2, T.y, v) - Math.sin(Math.PI * v) * 40, lfMix(d, T.w, v), lfMix(d, T.h, v));
+    disc.style.borderRadius = (50 * (1 - m)).toFixed(1) + "%"; disc.style.setProperty("--f", (1 - m).toFixed(2));
+    disc.style.transform = "rotate(" + (360 * lfOut(t / 1.8)).toFixed(1) + "deg)"; disc.style.opacity = (b * (1 - lfIO((t - (to ? 1.75 : 1.45)) / .2))).toFixed(3);
+  };
+}
+function backGlass(f) {
+  const base = launchGlass(f), art = backArt(f); f.dur = 1.75;
+  return (t) => {
+    if (t < 1) { const b = launchBtn(f, true); if (b) Object.assign(f.from, b); }
+    art.style.opacity = 1 - lfIO(t / .32); art.style.display = t < .33 ? "" : "none";
+    // a cena da abertura tocada ao contrario, depois que a luz se recolhe
+    base({ t: t < 1 ? .8 + (1 - t) * .5 : .8 * (1 - lfIO((t - 1) / .6)), x: lfC((t - 1.52) / .23), p: 1 - lfVai((t - .28) / .72), end: false });
+  };
+}
+function backSlices(f) {
+  const { e, H, st } = f, N = 5, [a, b] = kbPair(st), art = heroArt(f.game), urls = [art.hero, artUrl(f.game)].filter(Boolean), mix = (c, p, w) => "color-mix(in srgb," + c + " " + p + "%," + w + ")";
+  f.dur = 1.6;
+  e.innerHTML = '<div class="ch bg" style="background:#07060f"></div>' + '<div class="ch bs"><img alt=""></div>'.repeat(N) +
+    '<svg><defs><linearGradient id="x3bl-n" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="200" y2="' + H + '"><stop style="stop-color:' + mix(a, 74, "#fff") + '"/><stop offset="1" style="stop-color:' + mix(b, 78, "#fff") + '"/></linearGradient></defs>' +
+    ('<g class="sm">' + [26, 17, 10].map((w) => '<path stroke-width="' + w + '" stroke-opacity=".14"/>').join("") + '<path stroke-width="3.4"/></g>').repeat(N - 1) + '<g class="bo">' + [22, 14, 8].map((w) => '<path stroke-width="' + w + '" stroke-opacity=".16"/>').join("") + '<path stroke-width="3.4"/></g></svg>';
+  const $ = (q) => Array.from(e.querySelectorAll(q)), F = $(".bs"), S = $(".sm").map((g) => Array.from(g.children)), G = $(".sm"), bg = $(".bg")[0], edge = $(".bo")[0], q = (u) => 2 * u * (1 - u);
+  let A = 1920 / 620, to = null;
+  F.forEach((n, k) => { const i = n.firstChild; let j = 0; i.onload = () => { A = i.naturalWidth / i.naturalHeight || A; }; i.onerror = () => { j++; if (urls[j]) i.src = urls[j]; else i.style.visibility = "hidden"; }; if (urls[0]) i.src = urls[0]; else i.onerror(); });
+  return (t) => {
+    const [l, r] = f.edges;
+    if (t < .36) to = backSpot(f, urls[0]);
+    // sem a imagem do jogo na tela: as blades saem para cima e para baixo, como entraram na abertura
+    const T = to || { x: l, y: 0, w: r - l, h: H }, ab = lfOut(t / .32), i0 = Math.max(1280, H * A), i1 = Math.max(T.w, T.h * A);
+    bg.style.opacity = (1 - lfIO((t - .42) / .5)).toFixed(3);
+    F.forEach((n, k) => {
+      const v = lfVai((t - .36 - [2, 1, 3, 0, 4].indexOf(k) * .055) / .62), s = k % 2 ? 1 : -1, g = to ? v : 0;
+      const dy = s * 30 * ab * (1 - v) - s * Math.sin(Math.PI * v) * (to ? 26 : 0) + (to ? 0 : s * (H + 60) * v), x = lfMix(l, T.x, g), y = lfMix(0, T.y, g) + dy, w = lfMix(r - l, T.w, g), h = lfMix(H, T.h, g), gap = 6 * ab * (1 - g), z = h / H;
+      const B = (i) => x + w * i / N + (i ? i === N ? 60 * (1 - g) : 0 : -60 * (1 - g)), C = (i) => (i && i < N ? lfMix(60, -60, i / N) * z : 0), P = [], M = 14;
+      for (let i = 0; i <= M; i++) P.push((B(k) + (k ? gap : 0) + C(k) * (q(i / M) - .25)).toFixed(1) + "px " + (y + h * i / M).toFixed(1) + "px");
+      for (let i = M; i >= 0; i--) P.push((B(k + 1) - (k < N - 1 ? gap : 0) + C(k + 1) * (q(i / M) - .25)).toFixed(1) + "px " + (y + h * i / M).toFixed(1) + "px");
+      n.style.clipPath = "polygon(" + P.join(",") + ")"; n.style.opacity = (1 - lfIO((t - 1.24) / .24)).toFixed(3);
+      const iw = lfMix(i0, i1, g), ih = iw / A;
+      n.firstChild.style.transform = "translate(" + lfMix(-(i0 - 1280) * .62, T.x - (i1 - T.w) / 2, g).toFixed(1) + "px," + (y + (h - ih) / 2).toFixed(1) + "px) scale(" + (iw / 1280).toFixed(4) + "," + (ih / 1000).toFixed(4) + ")";
+      if (k < N - 1) {
+        const c = C(k + 1), X = B(k + 1) - gap, D = "M" + (X - c * .25).toFixed(1) + " " + y.toFixed(1) + "Q" + (X + c * .75).toFixed(1) + " " + (y + h / 2).toFixed(1) + " " + (X - c * .25).toFixed(1) + " " + (y + h).toFixed(1);
+        S[k].forEach((p) => p.setAttribute("d", D)); G[k].style.opacity = (ab * (1 - lfIO((t - 1.08) / .24))).toFixed(3);
+      }
+    });
+    if (to && t > .9 && !edge.dataset.d) { edge.dataset.d = 1; const D = f.path === HOME_ROUTE ? "M" + T.x + " " + (T.y - 2) + "h" + T.w + "v" + (T.h + 4) + "h-" + T.w + "Z" : "M" + (T.x - 40) + " " + (T.y + T.h) + "h" + (T.w + 80); Array.from(edge.children).forEach((p) => p.setAttribute("d", D)); }
+    edge.style.opacity = (lfIO((t - .98) / .14) * (1 - lfIO((t - 1.18) / .4))).toFixed(3);
+  };
+}
+// o jogo em uso; o tempo so conta com o aparelho acordado
+let backGame = null;
+function syncBack(on, stat) {
+  const now = Date.now(), g = backGame;
+  if (g && stat(g.id) === 4) { g.ms += Math.min(now - g.at, 5000); g.at = now; g.cl = 0; g.seen = g.seen || steamApart() || onGameScreen(); return; }
+  if (!g) {
+    const id = runningApps().find((n) => stat(n) === 4); if (!id) return;
+    const b = backGame = { id, ms: 0, at: now, seen: false, bad: false };
+    // a imagem ja fica pronta, e a saida do jogo e percebida na hora (a conferencia geral, a cada 150 ms, deixava a pagina aparecer antes)
+    safe(() => { const i = b.img = mainDoc().createElement("img"), h = heroArt({ id, shortcut: safe(() => window.appStore.GetAppOverviewByAppID(id).BIsModOrShortcut(), false) }).hero; i.onerror = () => { b.bad = true; }; if (h) i.src = h; else b.bad = true; });
+    b.iv = setInterval(() => { if (!isLive() || backGame !== b) { clearInterval(b.iv); return; } if (stat(id) !== 4) syncLaunchFx(); }, 40);
+    return;
+  }
+  const s = stat(g.id);
+  if (s === 1) return;
+  // fechando: espera a janela do jogo sair da frente
+  if (s === 36 && now - (g.cl = g.cl || now) < 10000 && (steamApart() ? !mainDoc().hasFocus() : onGameScreen())) return;
+  const path = curPath();
+  if (!on || !g.seen || g.ms < 3000 || !(path === HOME_ROUTE || path === "/library/app/" + g.id || /apprunning/i.test(path)) || mainDoc().querySelector(".ModalPosition")) { backGame = null; return; }
+  safe(() => launchOpen(g.id, g.ms));
+  backGame = null;
+}
+let launchFx = null, launchAct = null, launchSkip = 0;
+// etapa atual, com o texto do proprio Steam (ja no idioma dele)
+function launchStep(f) {
+  if (launchAct) safe(() => window.SteamClient.Apps.GetGameActionDetails(launchAct, (r) => { if (r && r.strActionName === "LaunchApp") f.act = r; }));
+  const r = f.act || {}, task = String(r.strTaskName || ""), T = (k) => safe(() => window.LocalizationManager.LocalizeString("#LaunchApp_Action_" + k), "");
+  const done = Number(r.numDone ?? r.strNumDone) || 0, all = Number(r.numTotal ?? r.strNumTotal) || 0, pct = all > 0 && done <= all ? Math.floor(done * 100 / all) : 0;
+  let s = "", p = null;
+  if (/^(DownloadingDepots|DownloadingWorkshop|DelayLaunch|ProcessingShaderCache)$/.test(task)) { s = T(task).replace("%1$s", pct); if (all > 0) p = pct / 100; }
+  else if (/^(UpdatingAppInfo|ShowEula|UpdatingDRM|GettingLegacyKey|SynchronizingCloud|VerifyingFiles|CreatingProcess|WaitingGameWindow|ConnectingToSteam)$/.test(task)) s = T(task);
+  f.p = p;
+  const text = s || T("Starting") || L("Iniciando…"); if (f.tx.textContent !== text) f.tx.textContent = text;
+  // a dica diz o que o botao A faz de verdade agora: o nome do botao do Steam que esta com o foco
+  const foc = Date.now() - f.born > 2900 && f.path !== HOME_ROUTE && !f.end ? safe(() => mainDoc().querySelector("#popup_target button.gpfocus,#popup_target .DialogButton.gpfocus").innerText.trim().split("\n")[0], "") : "";
+  if (f.foc !== foc) { f.foc = foc; f.dk.textContent = ""; if (foc && foc.length < 28) { const i = f.dk.ownerDocument.createElement("i"); i.textContent = "A"; f.dk.append(i, foc); } }
+}
+// o botao que foi apertado (ou, na volta, o botao Jogar da pagina)
+function launchBtn(f, play) {
+  return safe(() => { const d = mainDoc(), k = f.k, fit = (n) => { const r = n && n.getBoundingClientRect(); return r && r.width / k > 120 && r.width / k < 700 && r.height / k > 30 && r.height / k < 140 ? { x: r.left / k, y: r.top / k, w: r.width / k, h: r.height / k } : null; };
+    // com mouse ou toque nao ha foco: usa o botao Jogar da pagina (o primeiro botao desse tamanho)
+    return (!play && fit(d.querySelector("#popup_target .gpfocus"))) || (f.page && Array.from(d.querySelectorAll("#popup_target [role=button]")).map(fit).find(Boolean)) || null; }, null);
+}
+// back = tempo jogado (ms): a mesma tela, na volta do jogo
+function launchOpen(id, back) {
+  const d = mainDoc(), win = d.defaultView, st = settingsNow, mica = st.style === "mica", mod = st.style === "modern", path = curPath(), k = win.innerWidth / 1280, H = win.innerHeight / k;
+  launchDrop();
+  let c = d.getElementById("x3b-lfx-css");
+  if (!c) { c = d.createElement("style"); c.id = "x3b-lfx-css"; d.head.appendChild(c); }
+  const css = cls(LAUNCH_CSS); if (c.textContent !== css) c.textContent = css;
+  const page = path !== HOME_ROUTE && st.frame !== false, bi = frameBlade(path), pf = page ? pageFrame(bi) : null, cx = pf ? (pf.left * 12.8 + 1280 - pf.right * 12.8) / 2 : 640, oy = (H - 720) / 2;
+  const e = d.createElement("div"); e.id = "x3b-lfx"; e.className = mod ? "modern" : mica ? "mica" : "classic"; e.style.height = (H + 3) + "px"; e.style.transform = "scale(" + k + ")";
+  const edges = mod ? launchModEdges(page, bi) : null;
+  if (page) e.style.clipPath = mod ? launchModClip(edges[0], edges[1]) : launchClip(bi);
+  // a barra do Mica nasce do botao que foi apertado
+  const from = launchBtn({ k, page }) || { x: cx - 143, y: oy + 424, w: 286, h: 72 };
+  const ov = window.appStore.GetAppOverviewByAppID(id), game = { id, shortcut: safe(() => ov.BIsModOrShortcut(), false) };
+  const f = { e, id, st, k, H, cx, oy, from, game, path, page, edges, born: Date.now(), t0: win.performance.now(), end: 0, x: 0, p: null, act: null, foc: "" };
+  const draw = back != null ? (mod ? backSlices(f) : mica ? backGlass(f) : backDoors(f)) : mod ? launchSlices(f) : mica ? launchGlass(f) : launchDoors(f), cover = mod ? null : artUrl(game);
+  if (cover) e.querySelector(".dc").style.backgroundImage = lfUrl(cover);
+  const nm = e.querySelector(".nm"); if (nm) nm.textContent = String(ov.display_name || "");
+  if (back != null) {
+    f.back = true; f.draw = draw; if (nm) e.querySelector(".tx").textContent = backText(back);
+    launchFx = f; let t = 0;
+    const frame = (now) => {
+      if (launchFx !== f || !e.isConnected) return;
+      t += Math.max(0, Math.min(.045, (now - f.t0) / 1000)); f.t0 = now;
+      if (f.end) f.x = Math.min(1, (now - f.end) / 200);
+      if (t >= f.dur || f.x >= 1) { launchDrop(); return; }
+      safe(() => draw(t)); if (f.end) e.style.opacity = 1 - f.x;
+      f.raf = win.requestAnimationFrame(frame);
+    };
+    safe(() => draw(0)); d.body.appendChild(e); f.raf = win.requestAnimationFrame(frame);
+    f.to = setTimeout(() => { if (launchFx === f) launchDrop(); }, 4500); // janela escondida nao desenha
+    return;
+  }
+  f.tx = e.querySelector(".tx"); f.dk = e.querySelector(".dk");
+  launchFx = f; launchStep(f);
+  f.iv = setInterval(() => safe(() => launchStep(f)), 150);
+  let odd = 0, t = 0;
+  const frame = (now) => {
+    if (launchFx !== f || !e.isConnected) return;
+    // enquanto o Steam carrega a pagina ele engasga: a animacao espera em vez de pular pedacos
+    t += f.end ? (now - f.t0) / 1000 : Math.max(0, Math.min(.045, (now - f.t0) / 1000)); f.t0 = now;
+    if (f.end) { f.x = Math.min(1, (now - f.end) / 450); if (f.x >= 1) { launchDrop(); return; } }
+    odd ^= 1; if (f.end || t < 12 || odd) safe(() => draw({ t, x: f.x, p: f.p, end: !!f.end || f.ready })); // espera longa: metade dos quadros
+    f.raf = win.requestAnimationFrame(frame);
+  };
+  safe(() => draw({ t: 0, x: 0, p: null, end: false }));
+  d.body.appendChild(e); d.documentElement.classList.add("x3b-lfx-on");
+  f.raf = win.requestAnimationFrame(frame);
+}
+function launchDrop() {
+  const f = launchFx; launchFx = null;
+  if (f) { clearInterval(f.iv); clearTimeout(f.to); safe(() => f.e.ownerDocument.defaultView.cancelAnimationFrame(f.raf)); safe(() => f.e.remove()); }
+  // o painel do Steam ainda leva quase 1 s para sair: continua escondido ate la
+  setTimeout(() => safe(() => { if (!launchFx) mainDoc().documentElement.classList.remove("x3b-lfx-on"); }), 900);
+}
+function launchClose() {
+  const f = launchFx; if (!f || f.end) return;
+  f.end = safe(() => f.e.ownerDocument.defaultView.performance.now(), 1);
+  f.to = setTimeout(() => { if (launchFx === f) launchDrop(); }, 900); // janela escondida nao desenha: sai do mesmo jeito
+}
+function syncLaunchFx() {
+  safe(() => {
+    const st = settingsNow, path = curPath(), stat = (id) => safe(() => window.appStore.GetAppOverviewByAppID(id).display_status, 0);
+    const on = enabledNow && st.skin !== false && (st.style === "classic" || st.style === "mica" || (st.style === "modern" && mAnim(st)));
+    if (launchSkip && stat(launchSkip) !== 1) launchSkip = 0;
+    const f = launchFx;
+    if (f && f.back) {
+      if (!on || onGameScreen() || mainDoc().querySelector(".ModalPosition") || runningApps().some((n) => stat(n) === 1)) { backGame = null; launchDrop(); return; }
+      // logo depois de fechar o Steam ainda pode trocar de pagina sozinho; mais tarde, foi a pessoa
+      if (path !== f.path) { if (Date.now() - f.born < 500 || /apprunning/i.test(f.path)) f.path = path; else launchClose(); }
+      return;
+    }
+    if (!f) { syncBack(on, stat); if (launchFx) return; }
+    if (f) {
+      if (!on || onGameScreen()) { launchDrop(); return; } // o jogo apareceu: sai na hora
+      if (path !== f.path && !/apprunning/i.test(path) && path !== "/library/app/" + f.id) { launchSkip = f.id; launchClose(); return; } // a pessoa foi para outra tela
+      const s = stat(f.id);
+      f.ready = s === 4;
+      // uma pergunta do Steam (nuvem, contrato, opcoes) precisa ficar visivel
+      const ask = !!f.e.ownerDocument.querySelector(".ModalPosition,.ModalOverlayContent.active");
+      f.e.style.visibility = ask ? "hidden" : ""; f.e.ownerDocument.documentElement.classList.toggle("x3b-lfx-on", !ask);
+      if (s !== 1 && !(s === 4 && !steamApart())) launchClose();
+      return;
+    }
+    if (!on) return;
+    const id = runningApps().find((n) => n !== launchSkip && stat(n) === 1);
+    if (!id || onGameScreen() || !(path === HOME_ROUTE || path === "/library/app/" + id)) return;
+    if (mainDoc().querySelector(".ModalPosition")) return;
+    launchOpen(id);
+  });
+}
+function startLaunchFx() {
+  const reg = safe(() => window.SteamClient.Apps.RegisterForGameActionStart((id, gid, action) => { if (action === "LaunchApp") { launchAct = id; [0, 30, 80].forEach((ms) => setTimeout(() => { if (isLive()) syncLaunchFx(); }, ms)); } }), null);
+  return () => { safe(() => reg.unregister()); launchDrop(); safe(() => { const d = mainDoc(); d.documentElement.classList.remove("x3b-lfx-on"); const c = d.getElementById("x3b-lfx-css"); if (c) c.remove(); }); };
+}
+// painel "Iniciando..." do Steam: as caixinhas de informacao do jogo ficavam por cima dele
+function syncLaunch() {
+  safe(() => {
+    const m = /^\/library\/app\/(\d+)/.exec(curPath());
+    mainDoc().documentElement.classList.toggle("x3b-launch", !!m && enabledNow && safe(() => window.appStore.GetAppOverviewByAppID(Number(m[1])).display_status, 0) === 1);
+  });
+}
+// CSS dos dialogos e modais (Sair do jogo, confirmacoes): fica ativo mesmo com jogo aberto, porque esses dialogos aparecem na janela principal
+function dialogSkinCss(st) {
+  if (st.style === "modern") {
+    const p = mPal(st), acc = p.acc;
+    const glow = "box-shadow:0 0 0 2.5px " + acc + ",0 0 16px color-mix(in srgb," + acc + " 70%,transparent) !important";
+    return cls("html body .ModalOverlayContent.ModalOverlayBackground{background:rgba(5,6,10,.7) !important}\n" +
+      "html body .GenericDialogBase,html body .ModalPosition .DialogContent:not(:has(.x3b-gr)){background:" + (mMica(st) ? (p.dark ? "rgba(18,21,28,.86)" : "rgba(244,246,249,.92)") : p.panel) + " !important;color:" + p.ink + " !important;border-radius:18px !important;border:1.5px solid color-mix(in srgb," + acc + " 55%,transparent) !important;box-shadow:0 20px 60px rgba(0,0,0,.55),0 0 22px color-mix(in srgb," + acc + " 22%,transparent) !important}\n" +
+      "html body .GenericDialogBase .DialogHeader{font-weight:300 !important;font-size:26px !important;color:" + p.ink + " !important}\n" +
+      "html body .GenericDialogBase .DialogBody,html body .GenericDialogBase .DialogBodyText{color:" + p.ink + " !important}\n" +
+      "html body .GenericDialogBase .DialogButton{border-radius:9px !important;border:0 !important;background:" + (p.dark ? "rgba(255,255,255,.1)" : "#ffffff") + " !important;color:" + p.ink + " !important}\n" +
+      "html body .GenericDialogBase .DialogButton.Primary{background:" + p.fillBg + " !important;color:#fff !important}\n" +
+      "html body .GenericDialogBase .DialogButton.gpfocus{" + glow + "}\n" +
+      "html body ._1-nHjRywUoX7Mpyc6JOPaQ{background:" + (p.dark ? "rgba(255,255,255,.16)" : "rgba(0,0,0,.14)") + " !important}\n" +
+      "html body ._1-nHjRywUoX7Mpyc6JOPaQ ._2_0JonK7eKEvh8IoOvq0-B,html body ._1-nHjRywUoX7Mpyc6JOPaQ._15MHlcA_l7Joagx8EUsOSP ._2_0JonK7eKEvh8IoOvq0-B{background:" + acc + " !important;box-shadow:0 0 8px " + acc + "}\n");
+  }
+  const mica = st.style === "mica";
+  const pal = skinPal(st);
+  const ctex = themeKey(st, texOfBlade(skinBladeId()));
+  const accent = mica ? pal.accent : CLASSIC_ACCENTS[ctex] || CLASSIC_ACCENTS.green;
+  if (mica) {
+    return cls("html body .ModalOverlayContent.ModalOverlayBackground{background:rgba(5,6,10,.7) !important}\n" +
+      "html body .GenericDialogBase,html body .ModalPosition .DialogContent{background:linear-gradient(180deg,rgba(24,26,38,.94),rgba(10,11,18,.96)) !important;" +
+        "border-radius:28px !important;border:1px solid rgba(255,255,255,.2) !important;box-shadow:0 18px 50px rgba(0,0,0,.65) !important}\n" +
+      "html body .GenericDialogBase .DialogHeader{color:#f4f6f8 !important}\n" +
+      "html body .GenericDialogBase .DialogBody,html body .GenericDialogBase .DialogBodyText{color:#f4f6f8 !important}\n" +
+      "html body .GenericDialogBase .DialogButton{border-radius:26px !important;background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.07)) !important;" +
+        "border:1px solid rgba(255,255,255,.22) !important;box-shadow:none !important;color:#f4f6f8 !important}\n" +
+      "html body .GenericDialogBase .DialogButton.Primary{background:linear-gradient(180deg,color-mix(in srgb," + accent + " 70%,#fff),color-mix(in srgb," + accent + " 92%,#000)) !important;color:#10140a !important;border-color:rgba(255,255,255,.7) !important}\n" +
+      "html body .GenericDialogBase .DialogButton.gpfocus{border-color:" + accent + " !important;box-shadow:0 0 0 2px " + accent + ",0 0 20px color-mix(in srgb," + accent + " 65%,transparent) !important}\n");
+  }
+  return cls("html body .ModalOverlayContent.ModalOverlayBackground{background:rgba(5,6,10,.7) !important}\n" +
+    "html body .GenericDialogBase,html body .ModalPosition .DialogContent{background:linear-gradient(180deg,color-mix(in srgb," + accent + " 55%,#000),color-mix(in srgb," + accent + " 30%,#000)) !important;" +
+      "border-radius:6px !important;border:1px solid rgba(255,255,255,.55) !important;box-shadow:0 10px 30px rgba(0,0,0,.55) !important}\n" +
+    "html body .GenericDialogBase .DialogHeader{color:#e9efe9 !important}\n" +
+    "html body .GenericDialogBase .DialogBody,html body .GenericDialogBase .DialogBodyText{color:#e9efe9 !important}\n" +
+    "html body .GenericDialogBase .DialogButton{border-radius:0 !important;background:url(" + tex("button-nofocus") + ") 0 0/100% 100% no-repeat !important;border:0 !important;box-shadow:none !important;color:#e9efe9 !important}\n" +
+    "html body .GenericDialogBase .DialogButton.Primary,html body .GenericDialogBase .DialogButton.gpfocus{background:url(" + tex("button-focus") + ") 0 0/100% 100% no-repeat !important;color:#292820 !important;box-shadow:none !important}\n");
+}
 // com o nosso indicador de volume ligado, o do Steam fica escondido em todas as janelas do Steam. Ha mais de um componente "VolumePopin"
 // (o nome da classe vem do proprio Steam); a regra e conferida de tempos em tempos porque a janela pode nascer depois do plugin
 let hudClassCache = null;
 function steamVolumeClasses() {
   if (hudClassCache) return hudClassCache;
   const found = safe(() => window.DFL.findAllModules((m) => m && typeof m === "object" && typeof m.VolumePopin === "string").map((m) => m.VolumePopin), []) || [];
-  const list = Array.from(new Set(found.concat(["_2iUUMqGBsJmkgjGawC2D5V", "_2WOJ5vuet4jTXjqBCtL2Zh"]))).filter((c) => /^[A-Za-z0-9_-]+$/.test(c));
+  const list = Array.from(new Set(found.concat(["_2iUUMqGBsJmkgjGawC2D5V", "_2WOJ5vuet4jTXjqBCtL2Zh"].flatMap((c) => [c, STEAM_CLS[c]])))).filter((c) => /^[A-Za-z0-9_-]+$/.test(c));
   if (found.length) hudClassCache = list;
   return list;
 }
@@ -5315,7 +6791,7 @@ function hudHideSync() {
 function syncForeignKb() {
   safe(() => {
     const d = mainDoc(); if (!d) return;
-    const ours = enabledNow && settingsNow.skin !== false && settingsNow.kbLook !== "steam" && !onGameScreen();
+    const ours = enabledNow && settingsNow.skin !== false && settingsNow.kbLook !== "steam";
     d.querySelectorAll("style").forEach((s) => {
       if (String(s.id).startsWith("x3b")) return;
       if (!ours) { if (s.hasAttribute("data-x3b-kb-off")) { s.disabled = false; s.removeAttribute("data-x3b-kb-off"); } return; }
@@ -5325,6 +6801,66 @@ function syncForeignKb() {
     });
   });
 }
+// Amigos e conversa no Classico e no Mica com o acabamento do Moderno: amigos em cartoes, abas em botoes, cabecalho e campo de digitar
+// proprios
+function chatLookCss(st) {
+  if (st.style === "modern") return "";
+  const mica = st.style === "mica", acc = mica ? skinPal(st).accent : CLASSIC_ACCENTS[themeKey(st, texOfBlade(skinBladeId()))] || CLASSIC_ACCENTS.green;
+  const T = "html body .BasicUI>.Panel .tab_Friends", F = T + " .friendlist .friend", r = mica ? "12px" : "6px";
+  const card = mica ? "rgba(255,255,255,.1)" : "rgba(0,0,0,.24)", field = mica ? "rgba(255,255,255,.14)" : "rgba(0,0,0,.34)", line = mica ? "rgba(255,255,255,.22)" : "rgba(255,255,255,.26)";
+  const ink = "#f4f6f8", sub = mica ? "rgba(255,255,255,.72)" : "rgba(255,255,255,.84)";
+  const on = mica ? "color-mix(in srgb," + acc + " 62%,#000)" : "linear-gradient(90deg,rgba(255,255,255,.72),#fff 45%,rgba(255,255,255,.8))", onInk = mica ? "#fff" : "#1d2419";
+  const box = "border:1px solid " + line + " !important;border-radius:" + r + " !important;box-shadow:none !important;background-image:none !important";
+  const btn = [".FriendActionsButton", ".oneOnOneVoiceChatButton", ".inviteAnotherFriendButton"].map((x) => T + " .chatHeader " + x).join(",");
+  // a lista nunca passa dos 276 px visiveis, mesmo com uma conversa carregada ao lado
+  const fit = ["", " .friendlist", " .friendlist>.Panel", " .FriendsListSteamDeckTopSection", " .FriendsListSteamDeckTabs", " .FriendsListTabPanelContainer", " .FriendsTabList", " .FriendsListContent"].map((x) => T + " .DTweUDZF7UEhll6ISmNG2" + x).join(",") + "{width:276px !important;max-width:276px !important;min-width:0 !important;box-sizing:border-box !important}\n" +
+    T + " .DTweUDZF7UEhll6ISmNG2{flex:0 0 276px !important}\n" + T + " .TabPanelHeader{width:auto !important;max-width:248px !important}\n" + F + "{width:auto !important;max-width:260px !important}\n";
+  return fit + T + " .friendlist," + T + " .chatDialogs," + T + " .chatWindow," + T + " .chatBody," + T + " .chatHistoryScroll," + T + " .multiChatDialog," + T + " .SteamDeckChats{background:transparent !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;backdrop-filter:none !important}\n" +
+    F + "{margin:0 8px 5px 8px !important;min-height:50px !important;height:auto !important;padding:3px 8px !important;box-sizing:border-box !important;background:" + card + " !important;" + box + "}\n" +
+    F + ".gpfocus{background:" + on + " !important;box-shadow:0 0 0 2px " + acc + " !important}\n" + F + ".gpfocus .labelHolder," + F + ".gpfocus .labelHolder *{color:" + onInk + " !important}\n" +
+    T + " .friendGroup{border:0 !important;box-shadow:none !important}\n" + T + " .friendGroup::before," + T + " .friendGroup::after{display:none !important}\n" + T + " .SteamPlayerGroupLines{display:none !important}\n" +
+    T + " .friendGroup .groupName," + T + " .friendGroup .groupName *{color:" + sub + " !important;text-transform:none !important;letter-spacing:0 !important}\n" +
+    T + " .FriendsListTab{width:42px !important;height:32px !important;display:flex !important;align-items:center;justify-content:center;margin:0 2px !important;background:" + card + " !important;" + box + "}\n" +
+    T + " .FriendsListTab *{margin:0 !important;color:" + sub + " !important}\n" +
+    T + " .FriendsListTab.Active{background:" + on + " !important}\n" + T + " .FriendsListTab.Active *{color:" + onInk + " !important;fill:" + onInk + " !important}\n" +
+    // conversa: uma linha separa as colunas; o cabecalho deixa de ser um bloco cinza
+    T + " .SteamDeckChats:not(.SteamDeckChatsHidden){box-shadow:-1px 0 0 " + line + " !important}\n" +
+    T + " .chatDialogs .chatHeader{background:transparent !important;border:0 !important;border-bottom:1px solid " + line + " !important;box-shadow:none !important}\n" +
+    T + " .chatDialogs .chatHeader .friend{background:transparent !important;border:0 !important}\n" + T + " .chatDialogs .chatHeader .friend .labelHolder>div:first-child *{color:" + ink + " !important}\n" +
+    btn + "{background:" + card + " !important;" + box + "}\n" + btn.split(",").map((x) => x + " *").join(",") + "{color:" + ink + " !important}\n" +
+    btn.split(",").map((x) => x + ".gpfocus").join(",") + "{background:" + on + " !important;box-shadow:0 0 0 2px " + acc + " !important}\n" +
+    T + " .chatEntry form," + T + " .chatEntry>.Panel," + T + " .chatEntry>div:only-child{background:transparent !important}\n" +
+    T + " .chatEntry form{background:" + field + " !important;" + box + ";border-radius:" + (mica ? "22px" : "6px") + " !important}\n" + T + " .chatEntry textarea{background:transparent !important;color:" + ink + " !important}\n";
+}
+// conversa aberta no menu rapido: a janela do Steam tem 855 px; se a tela for mais estreita, o que sobra ficava fora dela, com os icones.
+// O menu passa a caber na tela, e o campo de digitar nao some no esmaecido do rodape
+function chatFitCss() {
+  const sw = Math.round(safe(() => mainDoc().defaultView.innerWidth, 0)) || 1280;
+  const P = ".QAMFriendExpanded #QuickAccess-Menu", cut = "max(0px,calc(100vw - " + sw + "px))";
+  return "html body " + P + "{margin-left:" + cut + " !important;width:calc(100vw - " + cut + ") !important;max-width:none !important;box-sizing:border-box !important}\n" +
+    "html body " + P + ">.Panel>.Panel:last-child{-webkit-mask-image:none !important;mask-image:none !important;min-width:0 !important;max-width:none !important}\n";
+}
+// teclado: folha propria, que continua valendo com um jogo aberto (a do resto do tema sai) e nao e refeita junto com as telas.
+// Assim o teclado ja nasce pronto, sem mostrar antes o do Steam
+const isKbRule = (l) => l.includes("virtual keyboard");
+let kbWatch = null;
+function applyKbSkin(doc, css) {
+  let k = doc.getElementById("x3b-kb");
+  if (!css) { if (k) k.remove(); }
+  else {
+    if (!k) { k = doc.createElement("style"); k.id = "x3b-kb"; doc.head.appendChild(k); }
+    if (k.textContent !== css) k.textContent = css;
+  }
+  // teclado de outro plugin que chegar depois e desligado na hora, antes de aparecer na tela
+  if (kbWatch && kbWatch.head === doc.head) return;
+  stopKbWatch();
+  const W = doc.defaultView && doc.defaultView.MutationObserver;
+  if (!W) return;
+  const o = new W((l) => { if (!isLive()) { o.disconnect(); return; } if (l.some((m) => Array.from(m.addedNodes).some((n) => n.nodeName === "STYLE" && !String(n.id).startsWith("x3b")))) syncForeignKb(); });
+  o.observe(doc.head, { childList: true });
+  kbWatch = { head: doc.head, stop: () => o.disconnect() };
+}
+function stopKbWatch() { if (kbWatch) kbWatch.stop(); kbWatch = null; }
 function applySkin() {
   if (!isLive()) return;
   syncForeignKb();
@@ -5334,22 +6870,33 @@ function applySkin() {
     const st = settingsNow;
     const on = enabledNow && st.skin !== false;
     const mainOn = on && !onGameScreen();
-    const css = mainOn ? skinCss(st, "main") + kbLookCss(st) + cfgLookCss(st) : "";
+    // a busca do Steam pinta um fundo preto proprio: aparecia como um retangulo reto, com cantos de outra cor junto da curva das blades
+    const full = on ? kbFit(skinCss(st, "main") + kbLookCss(st)).split("\n") : [];
+    const kbCss = mainOn || (on && st.kbLook !== "steam") ? cls(full.filter(isKbRule).join("\n")) : "";
+    const css = mainOn ? cls(full.filter((l) => !isKbRule(l)).join("\n") + cfgLookCss(st) + "#x3b-ginfo{transition:opacity .2s}\nhtml.x3b-launch #x3b-ginfo{opacity:0}\nhtml body .P_AlEAb9tP0lcq1K5lA_z{background:transparent !important}\nhtml body .P_AlEAb9tP0lcq1K5lA_z ._2pEfNHw1jpQ-{color:rgba(255,255,255,.88) !important;text-shadow:0 1px 3px rgba(0,0,0,.55)}\n" + safe(() => roundCss(st), "")) : "";
     syncCfgBars();
-    const menuCss = on ? skinCss(st, "menu") : "";
+    const menuCss = on ? GAME_TOAST_CSS + cls(skinCss(st, "menu") + GAME_PANEL_CSS + chatLookCss(st) + qamGameCss(st)) + railCss(st) + chatFitCss() + ".BasicUI:not(.QAMFriendExpanded) .SteamDeckChats{opacity:0 !important}\n" + (st.style === "modern" ? ".nYSRqsISvko-:not(.K5gxAOC-Crk-){transform:translate(" + (348 + QAM_PEEK) + "px) !important}\n.nYSRqsISvko-.Zvt57afU2Ro-:not(.K5gxAOC-Crk-){transform:translate(" + (854 + QAM_PEEK) + "px) !important}\n" : st.footer === false ? ".nYSRqsISvko-:not(.K5gxAOC-Crk-){transform:translate(" + (348 + QL.peek) + "px) !important}\n.nYSRqsISvko-.Zvt57afU2Ro-:not(.K5gxAOC-Crk-){transform:translate(" + (854 + QL.peek) + "px) !important}\n" : "") : "";
     const doc = mainDoc();
     hudHideSync();
     if (doc && doc.head && doc.body) {
+      applyKbSkin(doc, kbCss);
       let s = doc.getElementById("x3b-skin");
       let bg = doc.getElementById("x3b-skin-bg");
+      // dialogos e modais (Sair do jogo?, confirmacoes): ficam estilizados mesmo com jogo aberto
+      let dlg = doc.getElementById("x3b-skin-dlg");
+      if (on) {
+        if (!dlg) { dlg = doc.createElement("style"); dlg.id = "x3b-skin-dlg"; doc.head.appendChild(dlg); }
+        const dlgCss = dialogSkinCss(st);
+        if (dlg.textContent !== dlgCss) dlg.textContent = dlgCss;
+      } else { if (dlg) dlg.remove(); }
       if (!mainOn) { stopFog(); if (s) s.remove(); if (bg) bg.remove(); unmountFrame(doc); ["x3b-inset", "x3b-qamstrip", "x3b-notice", "x3b-ginfo"].forEach((i) => { const e = doc.getElementById(i); if (e) e.remove(); }); }
       else {
-        if (!s) { s = doc.createElement("style"); s.id = "x3b-skin"; doc.head.appendChild(s); }
+        if (!s) { s = doc.createElement("style"); s.id = "x3b-skin"; doc.head.insertBefore(s, doc.getElementById("x3b-kb")); }
         if (!bg) { bg = doc.createElement("div"); bg.id = "x3b-skin-bg"; bg.style.cssText = "position:fixed;inset:0;z-index:0;pointer-events:none"; doc.body.insertBefore(bg, doc.body.firstChild); }
         const sbi = frameBlade(curPath());
         const gm = /\/library\/app\/(\d+)/.exec(curPath());
         const appId = (st.bg === "game" || st.style === "modern") && gm ? gm[1] : null;
-        const key = (appId || "") + "|" + st.modernTopBar + st.modernMica + st.modernDark + st.modernAccent + "|" + (st.bgVideoFit || "") + "|" + (st.bgVideo || "") + "|" + st.style + "|" + st.palette + "|" + st.classicColor + "|" + st.themeColor + "|" + st.micaColor + "|" + st.kbLook + st.cfgLook + st.kbPalette + st.kbSize + "|" + bgMode(st) + "|" + (sect(st) ? 1 + "|" + sbi + "|" + skinBladeId() : 0);
+        const key = (appId || "") + "|" + st.modernTopBar + st.modernMica + st.modernDark + (st.style === "modern" ? mAccent(st) + (st.bgVideoFit === "center" && bgMode(st) === "video" ? sbi + effMode(st, curPath()) : "") : "") + st.modernAccent + "|" + (st.bgVideoFit || "") + "|" + (st.bgVideo || "") + "|" + st.style + "|" + st.palette + "|" + st.classicColor + "|" + st.themeColor + "|" + st.micaColor + "|" + st.kbLook + st.cfgLook + "|" + bgMode(st) + "|" + (sect(st) ? 1 + "|" + sbi + "|" + skinBladeId() : 0);
         safe(() => doc.documentElement.classList.toggle("x3b-carbon", bladeSuffix() === "-carbon" || bladeSuffix() === "-preto"));
         if (s.textContent !== css) s.textContent = css;
         if (bg.dataset.key !== key) { bg.innerHTML = skinBgHtml(st, sbi, appId); bg.dataset.key = key; startFog(bg); }
@@ -5359,7 +6906,9 @@ function applySkin() {
     if (syncMenuSkin) syncMenuSkin(menuCss);
     if (syncWebSkin) {
       const path = safe(() => curPath(), "");
-      syncWebSkin(on && st.frame !== false && /^\/steamweb/.test(path) ? safe(() => webSkinCss(frameBlade(path), effMode(st, path) === "menu"), "") : "");
+      // vai pronto mesmo fora da loja: assim ela ja abre com o visual do tema
+      const wp = /^\/(steamweb|externalweb)/.test(path) ? path : "/steamweb";
+      syncWebSkin(on && st.frame !== false ? safe(() => webSkinCss(frameBlade(wp), effMode(st, wp) === "menu"), "") : "");
     }
   });
 }
@@ -5385,6 +6934,11 @@ function startPad() {
 // ---------- protecao de tela: depois de um tempo parado no dashboard, com nenhum jogo aberto, as blades escurecem e relogio + estrelas flutuam ----------
 const SAVER_OPTS = [[0, "Desligada"], [2, "2 minutos"], [5, "5 minutos"], [10, "10 minutos"], [20, "20 minutos"]];
 const saverMin = (st) => (typeof st.saver === "number" ? st.saver : 5);
+const longDate = (now) => {
+  const dias = LANG === "es" ? ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"] : ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
+  const meses = LANG === "es" ? ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"] : ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+  return isEn() ? EN_DAYS[now.getDay()] + ", " + EN_MONTHS[now.getMonth()] + " " + now.getDate() : dias[now.getDay()] + ", " + now.getDate() + " de " + meses[now.getMonth()];
+};
 let saverModal = null, saverLast = Date.now();
 function SaverModal({ closeModal }) {
   const [now, setNow] = R.useState(new Date());
@@ -5393,8 +6947,6 @@ function SaverModal({ closeModal }) {
   const GB = safe(() => window.DFL.GamepadButton, {});
   const out = (e) => { safe(() => { e.preventDefault(); e.stopPropagation(); }); closeModal(); };
   const ct = clockText(now).split(":"), hh = ct[0], mm = ct[1];
-  const dias = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
-  const meses = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
   return h(window.DFL.ModalRoot, { closeModal, onCancel: () => { closeModal(); return true; } },
     h(window.DFL.Focusable, { noFocusRing: true, onGamepadDirection: out, onButtonDown: out, onOKButton: closeModal, onCancelButton: closeModal, onClick: closeModal, style: { position: "absolute", inset: 0 } },
       h("div", { className: "x3b-gr x3b-saver", style: { position: "absolute", inset: 0, background: "radial-gradient(ellipse at 50% 50%,rgba(6,8,16,.78),rgba(0,0,0,.94))", overflow: "hidden" } },
@@ -5402,12 +6954,12 @@ function SaverModal({ closeModal }) {
         h("div", { className: "x3b-saver-clock", style: { position: "absolute", left: "50%", top: "50%", textAlign: "center", color: "#f4f6f8", textShadow: st.style === "modern" ? "none" : "0 0 40px " + (pal.accent || "#fff") + ",0 4px 18px rgba(0,0,0,.6)", fontFamily: st.style === "modern" ? '"Motiva Sans","Open Sans",sans-serif' : undefined } },
           st.style === "modern" ? h("svg", { width: 40, height: 40, viewBox: "0 0 24 24", "aria-hidden": "true", style: { marginBottom: 18, color: mAccent(st) } }, h("defs", null, h("linearGradient", { id: "x3b-saver-grad", x1: 0, y1: 0, x2: 1, y2: 1 }, h("stop", { offset: "15%", stopColor: mAccent(st) }), h("stop", { offset: "85%", stopColor: mAcc2(st) }))), h("path", { fill: "url(#x3b-saver-grad)", d: STEAM_PATH })) : null,
           h("div", { style: { fontSize: 150, fontWeight: 300, letterSpacing: ".04em", lineHeight: 1 } }, hh + ":" + mm),
-          h("div", { style: { fontSize: 26, opacity: .78, marginTop: 8 } }, isEn() ? EN_DAYS[now.getDay()] + ", " + EN_MONTHS[now.getMonth()] + " " + now.getDate() : dias[now.getDay()] + ", " + now.getDate() + " de " + meses[now.getMonth()]),
+          h("div", { style: { fontSize: 26, opacity: .78, marginTop: 8 } }, longDate(now)),
           h("div", { style: { fontSize: 17, opacity: .5, marginTop: 30, letterSpacing: ".12em", textTransform: "uppercase" } }, "Aperte qualquer botão")))));
 }
 const SAVER_CSS = "@keyframes x3b-saver-move{0%{transform:translate(-62%,-62%)}25%{transform:translate(-38%,-58%)}50%{transform:translate(-40%,-40%)}75%{transform:translate(-64%,-44%)}100%{transform:translate(-62%,-62%)}}.x3b-saver-clock{animation:x3b-saver-move 120s ease-in-out infinite}\n" +
   // a barra de cima do Steam (perfil, amigos, hora) ficava por cima da protecao de tela
-  "._1E_SL1bTibeQ3PQRBZoS_-{opacity:0 !important;visibility:hidden !important}\n";
+  cls("._1E_SL1bTibeQ3PQRBZoS_-{opacity:0 !important;visibility:hidden !important}\n");
 function closeSaver() {
   const m = saverModal; saverModal = null; saverLast = Date.now();
   safe(() => m && m.Close && m.Close());
@@ -5453,6 +7005,164 @@ function startPageSound() {
   }, 350);
   return () => clearInterval(iv);
 }
+// ---------- Biblioteca do Moderno: arte, logo e dados do jogo escolhido no topo ----------
+// A faixa entra na caixa da pagina (atras das abas e da grade). A grade ja nasce mais baixa (senao o Steam perde a posicao ao voltar de um jogo);
+// abas sem jogos recebem data-x3no e ficam como eram. Os textos e imagens moram num bloco isolado (shadow): trocar o jogo nao refaz os estilos da pagina toda
+const LIB_PG = ".g6lu19dQygE->.zlF-Nsad4p4-";
+function libArtBase(st) {
+  return { u: (d) => (d / 12.8).toFixed(3) + "vw", a: mAccent(st), b: mAcc2(st), neon: (c) => "color-mix(in srgb," + c + " 72%,#fff)", ring: (c) => "color-mix(in srgb," + c + " 50%,#fff)" };
+}
+function libArtCss(st) {
+  const { u, a, b, ring } = libArtBase(st);
+  const H = "html body .BasicUI.GamepadMode " + LIB_PG + ":not([data-x3no])", A = "html body #x3b-libart", IT = H + " .E6FHi-jyiIw-", IM = " .pkvzFzigwfA-.pkvzFzigwfA-", FO = IT + ":is(.gpfocus,.gpfocuswithin)";
+  return H + "{isolation:isolate;overflow:visible !important}\n" +
+    A + "{position:absolute;top:0;bottom:0;left:calc(0px - var(--x3l));right:calc(0px - var(--x3r));z-index:-1;pointer-events:none;clip-path:var(--x3c);color:#fff}\n" +
+    // abas por cima da arte: sem a faixa escura atras
+    H + ">.k18sWxCDbgs-::before{background:none !important;backdrop-filter:none !important}\n" +
+    H + " [role=tabpanel]{top:" + u(305) + " !important;height:calc(100% - " + u(305) + ") !important;box-sizing:border-box !important;padding:" + u(4) + " " + u(11) + " " + u(18) + " !important;scroll-padding:" + u(18) + " 0 !important;-webkit-mask-image:linear-gradient(180deg,transparent,#000 " + u(16) + ") !important;mask-image:linear-gradient(180deg,transparent,#000 " + u(16) + ") !important}\n" +
+    H + " [role=tab]:not([aria-selected=true]){background:rgba(24,26,38,.8) !important}" + H + " [role=tab][aria-selected=true] *{color:#fff !important}\n" +
+    // capa escolhida: cresce e o contorno de luz abre do centro de cima, como o feixe do volume
+    IT + "{position:relative}" + FO + "{transform:scale(1.075) !important;z-index:5}\n" +
+    IT + IM + "{transition:filter .2s ease,box-shadow .2s ease}" + FO + IM + "{box-shadow:0 0 " + u(26) + " color-mix(in srgb," + a + " 78%,transparent),0 .5vw 1.4vw rgba(0,0,0,.45) !important}" + IT + " ._8yMpZzQWXLQ-{box-shadow:none !important;outline:none !important}\n" +
+    FO + "::after{content:'';position:absolute;inset:-" + u(7) + ";padding:" + u(3.2) + ";border-radius:" + u(15) + ";background:linear-gradient(135deg," + ring(a) + "," + ring(b) + ");-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none;z-index:6;animation:x3la-ring .32s cubic-bezier(.3,.7,.2,1)}\n" +
+    "@keyframes x3la-ring{from{clip-path:inset(0 50% 100% 50%)}55%{clip-path:inset(0 0 60% 0)}to{clip-path:inset(0)}}\n" +
+    // nao instalado: capa apagada e a setinha
+    IT + "[data-x3ni]:not(.gpfocus,.gpfocuswithin)" + IM + "{filter:brightness(.62) saturate(.7)}\n" +
+    IT + "[data-x3ni]::before{content:'';position:absolute;right:" + u(8) + ";top:" + u(8) + ";width:" + u(26) + ";height:" + u(26) + ";border-radius:" + u(7) + ";z-index:4;pointer-events:none;background:rgba(10,11,20,.78) url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11M7 11l5 5 5-5M5 20h14'/%3E%3C/svg%3E\") center/62% no-repeat}\n";
+}
+function libArtIn(st) {
+  const { u, a, b, neon } = libArtBase(st);
+  return ".bx{position:absolute;left:0;right:0;top:0;height:" + u(322) + ";overflow:hidden;-webkit-mask-image:linear-gradient(180deg,#000 78%,transparent);mask-image:linear-gradient(180deg,#000 78%,transparent)}\n" +
+    ".h{position:absolute;inset:0;background-size:cover;background-position:50% 22%;opacity:0;transition:opacity .28s ease}" + ".h.on{opacity:1}\n" +
+    ".s{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,9,16,.66),transparent 34%),linear-gradient(90deg,rgba(8,9,16,.74),rgba(8,9,16,.14) 48%,transparent),linear-gradient(0deg,rgba(8,9,16,.74),transparent 54%)}\n" +
+    ".x{position:absolute;left:" + u(66) + ";right:" + u(60) + ";top:0;height:" + u(322) + "}\n" +
+    ".l{position:absolute;left:0;top:" + u(104) + ";height:" + u(104) + ";width:" + u(290) + "}" + ".l img{width:100%;height:100%;object-fit:contain;object-position:0 50%;filter:drop-shadow(0 .2vw .7vw rgba(0,0,0,.65))}\n" +
+    ".l b{position:absolute;left:0;bottom:" + u(8) + ";width:" + u(760) + ";font-size:" + u(34) + ";line-height:1.15;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 .15vw .6vw rgba(0,0,0,.7)}\n" +
+    ".c{position:absolute;left:0;top:" + u(232) + ";display:flex;gap:" + u(44) + "}" + ".c span{display:block;font-size:" + u(14) + ";line-height:1.2;color:rgba(255,255,255,.82)}" + ".c b{display:block;margin-top:" + u(3) + ";font-size:" + u(20) + ";line-height:1.25;font-weight:700;white-space:nowrap}\n" +
+    ".c em{display:block;height:" + u(5) + ";margin-top:" + u(6) + ";border-radius:9px;background:rgba(255,255,255,.28);overflow:hidden}" + ".c u{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg," + neon(a) + "," + neon(b) + ")}\n";
+}
+const LIB_IT = ".E6FHi-jyiIw-";
+function libApp(e) {
+  let f = e && e[Object.keys(e).find((k) => k.startsWith("__reactFiber"))];
+  for (let i = 0; f && i < 9; i++, f = f.return) { const a = f.memoizedProps && f.memoizedProps.app; if (a && a.appid) return a; }
+  return null;
+}
+function libWhen(sec) {
+  if (!sec) return L("Nunca");
+  const day = (x) => { const q = new Date(x); return Math.round(Date.UTC(q.getFullYear(), q.getMonth(), q.getDate()) / 864e5); }, d = day(Date.now()) - day(sec * 1000);
+  const m = Math.floor(d / 30), y = Math.floor(d / 365);
+  return L(d <= 0 ? "Hoje" : d === 1 ? "Ontem" : d < 30 ? "Há " + d + " dias" : d < 60 ? "Há 1 mês" : d < 365 ? "Há " + m + " meses" : y < 2 ? "Há 1 ano" : "Há " + y + " anos");
+}
+const libHours = (m) => L(!m ? "Nunca jogado" : m < 60 ? m + " min" : (m / 60).toLocaleString("pt-BR", { maximumFractionDigits: m < 6000 ? 1 : 0 }) + " horas");
+const libSafe = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const libHere = (a) => a.app_type === 1073741824 || !!a.installed; // atalhos de fora do Steam contam como instalados
+const libFx = { el: null, box: null, css: "", obs: null, host: null, tab: "", id: 0, raf: 0, t: 0, key: "", none: 0, left: 0, foc: 0, ft: 0 };
+function libArtDrop() {
+  if (libFx.obs) safe(() => libFx.obs.disconnect());
+  clearTimeout(libFx.t); clearTimeout(libFx.ft); libAsk(0);
+  safe(() => { const d = mainDoc(); d.querySelectorAll("#x3b-libart").forEach((e) => e.remove()); d.querySelectorAll("[data-x3ni]").forEach((e) => e.removeAttribute("data-x3ni")); d.querySelectorAll("[data-x3no]").forEach((e) => e.removeAttribute("data-x3no")); });
+  Object.assign(libFx, { el: null, box: null, css: "", obs: null, host: null, tab: "", id: 0, raf: 0, key: "", none: 0, left: 0, foc: 0, ft: 0 });
+}
+// enderecos possiveis da arte e do logo: a escolhida pela pessoa, o antigo (sem codigo) e o que o Steam informa nos detalhes do jogo (jogos novos)
+function libArtUrls(app) {
+  const id = app.appid, old = heroArt({ id, shortcut: app.app_type === 1073741824 }), det = safe(() => window.appDetailsStore.GetAppDetails(id), null), as = det && det.libraryAssets;
+  const lg = as ? safe(() => window.appDetailsStore.GetLogoImages(app).rgLogoImages, null) || safe(() => window.appDetailsStore.GetLogoImagesForAppId(id, app.local_cache_version, app.rt_store_asset_mtime).rgLogoImages, []) : [];
+  const uniq = (l) => [...new Set(l.filter(Boolean))], mine = (u) => u && !/^\/assets\//.test(u);
+  return { hero: uniq([mine(old.hero) && old.hero, as && as.strHeroURL, old.hero]), logo: uniq([mine(old.logo) && old.logo].concat(lg || [], old.logo)), full: !!as };
+}
+// tenta um endereco de cada vez
+function libTry(win, list, ok, fail) {
+  if (!list.length) { fail(); return; }
+  const im = new win.Image(); im.onload = () => ok(list[0], im); im.onerror = () => libTry(win, list.slice(1), ok, fail); im.src = list[0];
+}
+// pede ao Steam os detalhes de um jogo que ainda nao foi aberto (um por vez; 0 so desfaz o pedido anterior)
+function libAsk(id) {
+  const old = libFx.reg; libFx.reg = null;
+  if (old) safe(() => old.unregister());
+  if (id) libFx.reg = safe(() => window.appDetailsStore.RegisterForAppData(id, (x) => { if (x && libFx.miss && libFx.id === id) setTimeout(syncLibArt, 0); }), null);
+}
+function libArtShow(app) {
+  const e = libFx.box, id = app.appid, d = libFx.el.ownerDocument, win = d.defaultView;
+  const c = window.appAchievementProgressCache, ach = safe(() => { const v = c.m_achievementProgress.mapCache.get(id); if (!v && c.BGameHasAchievements(id)) c.GetAchievementProgress(id); return v && v.total ? v : null; }, null);
+  const it = (n, v, p) => "<div><span>" + L(n) + "</span><b>" + libSafe(v) + "</b>" + (p == null ? "" : '<em><u style="width:' + p + '%"></u></em>') + "</div>";
+  const html = it("Situação", L(libHere(app) ? "Instalado" : "Não instalado")) + (!app.minutes_playtime_forever && app.rt_last_time_played ? "" : it("Tempo jogado", libHours(app.minutes_playtime_forever || 0))) + it("Última vez", libWhen(app.rt_last_time_played)) + (ach ? it("Conquistas", L((ach.unlocked || 0) + " de " + ach.total), Math.round((ach.unlocked || 0) / ach.total * 100)) : "");
+  if (libFx.key !== html) { libFx.key = html; e.querySelector(".c").innerHTML = html; }
+  // os detalhes do jogo chegam depois: se a arte ou o logo faltaram, tenta de novo quando chegarem
+  if (libFx.id === id && !(libFx.miss && libArtUrls(app).full)) return;
+  const again = libFx.id === id, urls = libArtUrls(app), same = () => libFx.box === e && libFx.id === id;
+  libFx.id = id; libFx.miss = false;
+  libAsk(0);
+  const lack = () => { if (same() && !urls.full && !libFx.miss) { libFx.miss = true; libAsk(id); } };
+  const l = e.querySelector(".l"), name = d.createElement("b"); name.textContent = app.display_name || "";
+  if (!again) l.textContent = "";
+  const logo = (n) => { if (!same()) return; l.replaceChildren(n); safe(() => l.animate([{ opacity: 0, transform: "translateX(1.2vw)" }, { opacity: 1, transform: "none" }], { duration: 240, easing: "ease" })); };
+  // o logo e a arte so sao pedidos quando a pessoa para um instante numa capa: passar rapido nao carrega nada
+  clearTimeout(libFx.t);
+  libFx.t = setTimeout(() => {
+    libTry(win, urls.logo, (u, im) => { im.alt = ""; logo(im); }, () => { if (!again) logo(name); lack(); });
+    const put = (url) => { if (!same()) return; const [x, y] = e.querySelectorAll(".h"), on = x.classList.contains("on") ? x : y, off = on === x ? y : x; if (url) { off.style.backgroundImage = 'url("' + url + '")'; off.classList.add("on"); } on.classList.remove("on"); };
+    libTry(win, urls.hero, put, () => { if (!again) put(null); lack(); });
+  }, e.querySelector(".h.on") ? 110 : 0);
+}
+function syncLibArt() {
+  safe(() => {
+    const st = settingsNow, d = mainDoc(), path = curPath();
+    const ok = libArtOn(st) && /^\/library(\/|$)/.test(path) && !/^\/library\/(home|app|downloads)/.test(path) && effMode(st, path) !== "menu" && !onGameScreen();
+    const host = ok && d ? [...d.querySelectorAll(".BasicUI.GamepadMode " + LIB_PG)].filter((e) => e.querySelector("[role=tabpanel]")).pop() : null;
+    if (!host) {
+      // saindo da Biblioteca: a arte acompanha a pagina ate ela sumir, em vez de apagar antes
+      if (libFx.host && libFx.host.isConnected && libArtOn(st)) { if (!libFx.left) libFx.left = Date.now(); if (Date.now() - libFx.left < 700) return; }
+      if (libFx.host || libFx.el) libArtDrop();
+      return;
+    }
+    libFx.left = 0;
+    const tab = host.querySelector('[role=tab][aria-selected="true"]'), pid = tab && tab.getAttribute("aria-controls"), panel = (pid && d.getElementById(pid)) || host.querySelector("[role=tabpanel]");
+    if (libFx.host !== host) {
+      libArtDrop(); libFx.host = host;
+      const win = d.defaultView, soon = () => { if (!libFx.raf) libFx.raf = win.requestAnimationFrame(() => { libFx.raf = 0; if (isLive()) syncLibArt(); }); };
+      libFx.obs = new (win.MutationObserver)((q) => { if (q.some((m) => !(libFx.el && libFx.el.contains(m.target)))) soon(); });
+      libFx.obs.observe(host, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "aria-selected"] });
+    }
+    const items = [...panel.querySelectorAll(LIB_IT)];
+    items.forEach((e) => { const a = libApp(e); if (a) e.toggleAttribute("data-x3ni", !libHere(a)); });
+    if (libFx.tab !== (pid || "")) { libFx.tab = pid || ""; libFx.sel = 0; libFx.none = 0; host.removeAttribute("data-x3no"); }
+    const foc = panel.querySelector(LIB_IT + ":is(.gpfocus,.gpfocuswithin)");
+    let app = libApp(foc);
+    // no salto por letra o Steam as vezes foca a capa antes de a grade se refazer e ela para cortada: confere uma vez depois de parar (se ja esta inteira, nada se move)
+    const fid = app ? app.appid : 0;
+    if (libFx.foc !== fid) {
+      libFx.foc = fid; clearTimeout(libFx.ft);
+      if (fid) libFx.ft = setTimeout(() => safe(() => { if (libFx.foc === fid && foc.isConnected && foc.matches(":is(.gpfocus,.gpfocuswithin)")) (foc.querySelector("._8yMpZzQWXLQ-") || foc).scrollIntoView({ behavior: "smooth", block: "nearest" }); }), 420);
+    }
+    if (!app && libFx.sel) app = safe(() => window.appStore.GetAppOverviewByAppID(libFx.sel), null);
+    if (!app) for (const e of items) { app = libApp(e); if (app) break; }
+    if (!app) {
+      // aba sem jogos (espera um instante: a grade pode ainda estar nascendo)
+      if (!libFx.none) libFx.none = Date.now();
+      if (Date.now() - libFx.none > 600) { host.setAttribute("data-x3no", ""); if (libFx.el) { libFx.el.remove(); libFx.el = libFx.box = null; libFx.id = 0; libFx.key = libFx.css = ""; } }
+      return;
+    }
+    if (libFx.none) { libFx.none = 0; host.removeAttribute("data-x3no"); }
+    libFx.sel = app.appid;
+    if (!libFx.el || libFx.el.parentElement !== host) {
+      host.querySelectorAll(":scope>#x3b-libart").forEach((e) => e.remove());
+      const e = d.createElement("div"); e.id = "x3b-libart"; e.setAttribute("aria-hidden", "true");
+      const box = e.attachShadow({ mode: "open" }); box.innerHTML = '<style></style><div class="bx"><div class="h"></div><div class="h"></div><div class="s"></div></div><div class="x"><div class="l"></div><div class="c"></div></div>';
+      host.appendChild(e); libFx.el = e; libFx.box = box; libFx.id = 0; libFx.key = libFx.css = "";
+    }
+    const css = libArtIn(st);
+    if (libFx.css !== css) { libFx.css = css; libFx.box.querySelector("style").textContent = css; }
+    libArtShow(app);
+  });
+}
+function startLibArt() {
+  let n = 0, iv2 = 0;
+  // ao abrir a Biblioteca a pagina leva alguns quadros para existir: procura de perto por um instante
+  const near = () => { n = 25; if (!iv2) iv2 = setInterval(() => { syncLibArt(); if (--n <= 0) { clearInterval(iv2); iv2 = 0; } }, 40); };
+  const off = safe(() => window.DFL.Router.WindowStore.GamepadUIMainWindowInstance.m_history.listen(() => { if (isLive()) near(); }));
+  const iv = setInterval(() => { if (!isLive()) { clearInterval(iv); return; } syncLibArt(); }, 500);
+  return () => { clearInterval(iv); clearInterval(iv2); if (typeof off === "function") safe(off); libArtDrop(); };
+}
 // faixa de informacoes na base da imagem da pagina do jogo (lancamento, desenvolvedora, tamanho, Deck, conquistas) — toggle gameInfo
 function gameInfoData(id) {
   const ov = safe(() => window.appStore.GetAppOverviewByAppID(id), null);
@@ -5476,7 +7186,7 @@ function startGameInfo() {
     safe(() => {
       const d = mainDoc(); if (!d) return;
       const m = /^\/library\/app\/(\d+)/.exec(curPath());
-      const hero = m && d.querySelector("._1IX7FPSY9Jb82KhBVBSkZa");
+      const hero = m && d.querySelector(cls("._1IX7FPSY9Jb82KhBVBSkZa"));
       const old = d.getElementById("x3b-ginfo");
       if (!enabledNow || settingsNow.gameInfo === false || !hero || !m) { if (old) old.remove(); return; }
       const data = gameInfoData(Number(m[1]));
@@ -5489,6 +7199,67 @@ function startGameInfo() {
     });
   }, 900);
   return () => { clearInterval(iv); safe(() => { const e = mainDoc().getElementById("x3b-ginfo"); if (e) e.remove(); }); };
+}
+// ---------- protetor de tela do proprio Steam (apresentacao de slides): o cartao do perfil no canto, no visual do tema ----------
+// O Steam reveza o perfil e a hora a cada minuto: os dois ganham o mesmo cartao. Nessa hora o status e quase sempre "Ausente": no lugar dele ficam a hora e a data. Fica por estrutura, sem os nomes embaralhados do Steam.
+function steamSaverDoc() {
+  const e = safe(() => mainDoc().getElementById("ScreensaverPopup"), null);
+  if (!e) return null;
+  return safe(() => {
+    let f = e[Object.keys(e).find((k) => k.startsWith("__reactFiber"))];
+    for (let n = 0; n < 20 && f; n++, f = f.return) {
+      let s = typeof f.type === "function" ? f.memoizedState : null;
+      for (let i = 0; i < 16 && s && typeof s === "object"; i++, s = s.next) {
+        const v = s.memoizedState;
+        if (v && typeof v.GetViewWindow === "function") return v.GetViewWindow().document;
+      }
+    }
+    return null;
+  }, null);
+}
+function steamSaverCss(st, now) {
+  const C = "div:has(>.Panel>.avatarHolder)", P = C + ">.Panel", A = P + ">.avatarHolder", L = P + "+div", N = L + ">div:nth-child(1)", S = L + ">div:nth-child(2)";
+  const H = "#browserview_target>div>div:nth-child(2)", K = H + " .Panel>div:not(:has(*))";
+  const modern = st.style === "modern", mica = st.style === "mica", dark = !modern || st.modernDark !== false;
+  const a = modern ? mAccent(st) : skinPal(st).accent || "#7dc242", b = modern ? mAcc2(st) : a;
+  const ink = modern ? (dark ? "#f4f6f8" : "#1b1e2a") : mica ? "#f4f6f8" : "#30342f", sub = modern ? (dark ? "rgba(244,246,248,.72)" : "rgba(27,30,42,.72)") : mica ? "rgba(244,246,248,.74)" : "#666c64";
+  const card = modern
+    ? "border-radius:26px;padding:5px 20px 5px 5px;background:linear-gradient(120deg,color-mix(in srgb," + a + (dark ? " 26%,rgba(16,18,28,.86)),color-mix(in srgb," + b + " 16%,rgba(16,18,28,.86)))" : " 16%,rgba(250,251,255,.94)),color-mix(in srgb," + b + " 12%,rgba(250,251,255,.94)))") + ";box-shadow:0 0 0 1px color-mix(in srgb," + a + " 60%,transparent),0 6px 20px rgba(0,0,0,.45)"
+    : mica
+      ? "border-radius:26px;padding:5px 20px 5px 5px;background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.05) 48%,rgba(255,255,255,.1)),rgba(16,20,24,.62);backdrop-filter:blur(18px) saturate(1.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 0 0 1px rgba(255,255,255,.2),0 6px 20px rgba(0,0,0,.45)"
+      : "border-radius:5px;padding:5px 16px 5px 5px;background:linear-gradient(180deg,#fdfdfb,#e6e8e2 52%,#d3d7ce);border-bottom:3px solid " + a + ";box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(0,0,0,.28),0 6px 18px rgba(0,0,0,.5)";
+  const hour = modern && dark || mica ? "color-mix(in srgb," + a + " 45%,#fff)" : "color-mix(in srgb," + a + " 62%,#000)";
+  const q = (t) => JSON.stringify(String(t)), fam = modern || mica ? '"Motiva Sans","Noto Sans",sans-serif' : '"X3B MC360","Motiva Sans",sans-serif';
+  return scaleCss((modern || mica ? "" : "@font-face{font-family:\"X3B MC360\";src:url(data:font/ttf;base64," + FONT_B64 + ") format(\"truetype\")}\n") +
+    H + ":has(.Panel){width:66vw !important;height:84px !important}\n" +
+    C + "," + K + "{position:absolute;top:14px;right:16px;display:flex !important;align-items:center;gap:11px;width:max-content;max-width:62vw;height:50px;margin:0 !important;box-sizing:border-box;" + card + "}\n" +
+    K + "{padding-left:20px !important;gap:0;color:" + hour + " !important;font-size:20px !important;font-weight:600;line-height:1 !important;font-family:" + fam + " !important}\n" +
+    K + "::after{content:" + q("  ·  " + longDate(now)) + ";white-space:pre;font-size:12.5px;font-weight:400;color:" + sub + "}\n" +
+    P + "{margin:0 !important;padding:0 !important;flex:0 0 auto;background:none !important;box-shadow:none !important}\n" +
+    A + "{width:40px !important;height:40px !important;margin:0 !important;box-sizing:border-box;padding:2.5px !important;transform:none !important;" + (modern ? "border-radius:50%;background:linear-gradient(135deg," + a + "," + b + ")" : mica ? "border-radius:50%;background:" + a + ";box-shadow:0 0 12px color-mix(in srgb," + a + " 75%,transparent)" : "border-radius:3px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.3)") + "}\n" +
+    A + " .avatarStatus," + A + " .avatarFrame{display:none !important}\n" +
+    A + " img.avatar{width:100% !important;height:100% !important;border:0 !important;box-shadow:none !important;object-fit:cover;border-radius:" + (modern || mica ? "50%" : "2px") + " !important}\n" +
+    L + "{margin:0 !important;padding:0 !important;min-width:0;line-height:1.2;font-family:" + fam + "}\n" +
+    N + "," + N + " *{color:" + ink + " !important;font-size:15px !important;font-weight:600;font-family:inherit !important;line-height:1.25 !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:none !important}\n" +
+    N + ">:not(:first-child)," + N + " svg{display:none !important}\n" +
+    S + "{display:block !important;white-space:nowrap}\n" + S + ">*{display:none !important}\n" +
+    S + "::before{content:" + q(clockText(now)) + ";font-size:12.5px;font-weight:700;color:" + hour + "}\n" +
+    S + "::after{content:" + q("  ·  " + longDate(now)) + ";white-space:pre;font-size:12.5px;color:" + sub + "}\n");
+}
+function startSteamSaver() {
+  let last = null;
+  const sync = (off) => safe(() => {
+    const d = off ? last : steamSaverDoc();
+    if (!d) { last = null; return; }
+    last = d;
+    let e = d.getElementById("x3b-ss-css");
+    if (off || !enabledNow || settingsNow.skin === false) { if (e) e.remove(); return; }
+    const css = steamSaverCss(settingsNow, new Date());
+    if (!e) { e = d.createElement("style"); e.id = "x3b-ss-css"; d.head.appendChild(e); }
+    if (e.textContent !== css) e.textContent = css;
+  });
+  const iv = setInterval(() => { if (!isLive()) { clearInterval(iv); return; } sync(); }, 300);
+  return () => { clearInterval(iv); sync(true); };
 }
 function startSaver() {
   const bump = () => { saverLast = Date.now(); };
@@ -5556,37 +7327,116 @@ function showNotice(msg) {
 }
 // ---------- indicador de volume e brilho no estilo Xbox (barra de blocos) + som de abertura ----------
 let hudTimer = 0, hudLast = { vol: null, bri: null }, hudBorn = Date.now();
-// volume e brilho no Moderno: uma aba fina e discreta que desce do topo, no canto direito (com o corte curvo das blades)
+// volume e brilho no Moderno: "Feixe no topo". O neon abre do centro para os lados, colado no topo da tela, e uma aba pequena com o corte das blades traz o icone e o numero.
+// So CSS (sem desenho por quadro): fica leve por cima do jogo. Medidas em vh (telas de 720 linhas)
 const MH_SPK = "M4 9v6h4l5 4V5L8 9H4z";
+const MH_CSS = "#x3b-hudm{--v:0;position:fixed;left:0;right:0;top:0;height:6.4vh;z-index:2147483200;pointer-events:none;overflow:hidden;transform:translateY(-6.4vh);opacity:0;transition:transform .3s cubic-bezier(.2,.9,.25,1),opacity .22s ease;font-family:'Motiva Sans','Open Sans',Arial,sans-serif}" +
+  "#x3b-hudm.on{transform:none;opacity:1}#x3b-hudm:not(.on){--v:0 !important}#x3b-hudm>*{position:absolute}#x3b-hudm .tr{left:0;right:0;top:0;height:.56vh;background:rgba(0,0,0,.45)}" +
+  "#x3b-hudm .be,#x3b-hudm .ha{left:0;right:0;top:0;clip-path:inset(0 calc(50% - var(--v)*49.85%));transition:clip-path .2s cubic-bezier(.2,.8,.3,1)}#x3b-hudm .be{height:.63vh}" +
+  "#x3b-hudm .ha{height:6.4vh;-webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.2) 30%,transparent);mask-image:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.2) 30%,transparent)}" +
+  "#x3b-hudm .pt{left:50%;top:-.28vh;width:1.12vh;height:1.12vh;margin-left:-.56vh;border-radius:50%;background:#fff;opacity:.92;box-shadow:0 0 .9vh rgba(255,255,255,.7);transition:transform .2s cubic-bezier(.2,.8,.3,1)}#x3b-hudm .p1{transform:translateX(calc(var(--v)*-49.85vw))}#x3b-hudm .p2{transform:translateX(calc(var(--v)*49.85vw))}" +
+  "#x3b-hudm svg{left:50%;top:0;margin-left:-14.72vh;width:29.44vh;height:5.56vh;overflow:visible}";
 function mHud(d, kind, value, st) {
-  const acc = mAccent(st), mica = mMica(st), TW = 118;
+  const a = mAccent(st), b = mAcc2(st), mica = mMica(st), neon = (c) => "color-mix(in srgb," + c + " 78%,#fff)";
   let css = d.getElementById("x3b-hudm-css");
   if (!css) { css = d.createElement("style"); css.id = "x3b-hudm-css"; d.head.appendChild(css); }
-  const rule = "#x3b-hudm{position:fixed;right:0;top:0;height:4.2vh;width:29.4vh;z-index:2147483200;pointer-events:none;transform:translateY(-110%);opacity:0;transition:transform .28s cubic-bezier(.2,.9,.25,1),opacity .22s ease;font-family:'Motiva Sans','Open Sans',Arial,sans-serif}" +
-    "#x3b-hudm.on{transform:none;opacity:1}#x3b-hudm svg{display:block;width:100%;height:100%;overflow:visible}#x3b-hudm .fill{transition:width .14s ease}";
-  if (css.textContent !== rule) css.textContent = rule;
+  if (css.textContent !== MH_CSS) css.textContent = MH_CSS;
   let e = d.getElementById("x3b-hudm");
-  const look = acc + "|" + mica;
+  const look = a + b + mica;
   if (e && e.dataset.look !== look) { e.remove(); e = null; }
   if (!e) {
     e = d.createElement("div"); e.id = "x3b-hudm"; e.dataset.look = look;
-    const edge = "M 0 0 C 16 0 14 30 36 30 L 210 30";
-    e.innerHTML = '<svg viewBox="0 0 210 30" preserveAspectRatio="xMaxYMin meet">' +
-      '<path d="' + edge + ' L 210 0 Z" fill="' + (mica ? "rgba(14,17,24,.76)" : "rgba(20,22,32,.92)") + '"/>' +
-      '<path d="' + edge + '" fill="none" stroke="' + acc + '" stroke-width="1.4" stroke-opacity=".85"/>' +
-      '<g class="ic" transform="translate(34 7) scale(.64)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></g>' +
-      '<rect x="58" y="13" width="' + TW + '" height="4" rx="2" fill="rgba(255,255,255,.2)"/>' +
-      '<rect class="fill" x="58" y="13" height="4" rx="2" fill="' + acc + '"/>' +
-      '<text class="num" x="201" y="19.6" text-anchor="end" font-size="13" font-weight="600" fill="#fff"></text></svg>';
-    d.body.appendChild(e);
+    const edge = "M0 -4C28 -4 18 36 52 36L160 36C194 36 184 -4 212 -4", bg = "background:linear-gradient(90deg," + neon(a) + "," + neon(b) + ")";
+    e.innerHTML = '<div class="tr"></div><div class="ha" style="' + bg + '"></div><div class="be" style="' + bg + '"></div><div class="pt p1"></div><div class="pt p2"></div>' +
+      '<svg viewBox="0 0 212 40"><defs><linearGradient id="x3bh-g" gradientUnits="userSpaceOnUse" x1="0" x2="212" y1="0" y2="0"><stop style="stop-color:' + neon(a) + '"/><stop offset="1" style="stop-color:' + neon(b) + '"/></linearGradient></defs>' +
+      '<path d="' + edge + 'Z" fill="rgba(13,14,24,' + (mica ? ".9" : ".97") + ')"/><path d="' + edge + '" fill="none" stroke="url(#x3bh-g)" stroke-width="8" stroke-opacity=".2"/><path d="' + edge + '" fill="none" stroke="url(#x3bh-g)" stroke-width="2.6"/>' +
+      '<g class="ic" transform="translate(54 4) scale(1.02)" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"></g>' +
+      '<text class="num" x="158" y="25" text-anchor="end" font-size="21" font-weight="600" fill="#fff"></text></svg>';
+    d.body.appendChild(e); void e.offsetWidth;
   }
-  const v = Math.max(0, Math.min(1, value)), mute = kind !== "bri" && v === 0;
-  e.querySelector(".fill").style.width = (TW * v).toFixed(1) + "px";
-  e.querySelector(".num").textContent = String(Math.round(v * 100));
-  e.querySelector(".ic").innerHTML = kind === "bri" ? '<path d="' + GUIDE_ICON.sun + '"/>' : '<path d="' + MH_SPK + '" fill="#fff"/>' + (mute ? '<path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/>' : v < 0.5 ? '<path d="M16 9a4 4 0 010 6"/>' : '<path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/>');
-  void e.offsetWidth; e.classList.add("on");
+  const v = Math.max(0, Math.min(1, value)), n = Math.round(v * 100), mute = kind !== "bri" && n === 0;
+  e.style.setProperty("--v", v.toFixed(3));
+  e.querySelectorAll(".pt").forEach((p) => { p.style.visibility = n ? "" : "hidden"; });
+  e.querySelector(".num").textContent = String(n);
+  const ic = kind === "bri" ? "bri" : mute ? "mudo" : v < 0.5 ? "baixo" : "alto", g = e.querySelector(".ic");
+  if (g.dataset.k !== ic) { g.dataset.k = ic; g.innerHTML = ic === "bri" ? '<path d="' + GUIDE_ICON.sun + '"/>' : '<path d="' + MH_SPK + '" fill="#fff"/>' + (mute ? '<path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/>' : ic === "baixo" ? '<path d="M16 9a4 4 0 010 6"/>' : '<path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/>'); }
+  e.classList.add("on");
   clearTimeout(hudTimer);
   hudTimer = setTimeout(() => safe(() => e.classList.remove("on")), 1600);
+}
+// Classico: o botao de ligar do 360 (cada quarto do anel vale 25%). Mica: a barra "Continuar", com a luz do tema atras do vidro
+// medidas em vh (telas de 720 linhas): acompanham qualquer resolucao
+const HUD_CSS = "#x3b-hud{position:fixed;z-index:2147483200;pointer-events:none;color:#fff;opacity:0}#x3b-hud svg{display:block;overflow:visible}" +
+  "#x3b-hud.anel{left:50%;margin-left:-9.03vh;bottom:1.1vh;width:18.06vh;height:18.06vh;transform:translateY(3.6vh) scale(.86);transition:opacity .22s,transform .38s cubic-bezier(.2,1.3,.4,1);font-family:'X3B MC360'}#x3b-hud.anel>svg{width:100%;height:100%}" +
+  "#x3b-hud.vidro{left:27.5vw;top:3.9vh;width:54.2vh;height:8.33vh;border-radius:4.17vh;overflow:hidden;transform:translateY(-5vh);transition:opacity .22s,transform .4s cubic-bezier(.2,.9,.25,1);background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.03)),rgba(12,14,20,.62);backdrop-filter:blur(2.2vh);box-shadow:0 1.9vh 4.7vh rgba(0,0,0,.45);outline-offset:.28vh}" +
+  "#x3b-hud .luz{position:absolute;left:0;top:0;height:100%;border-radius:4.17vh;filter:blur(1.5vh);opacity:.92}#x3b-hud .ponta{position:absolute;top:-3vh;width:14.4vh;height:14.4vh;margin-left:-9.2vh;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.75),rgba(255,255,255,0) 66%);mix-blend-mode:soft-light}" +
+  "#x3b-hud .brilho{position:absolute;inset:0;border-radius:4.17vh;box-shadow:inset 0 0 0 .2vh rgba(255,255,255,.36),inset 0 .2vh 0 rgba(255,255,255,.5);background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,0) 46%)}" +
+  "#x3b-hud .selo{position:absolute;left:.83vh;top:.83vh;width:6.67vh;height:6.67vh;border-radius:50%;background:rgba(14,17,24,.82);box-shadow:0 0 0 .2vh rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center}#x3b-hud .selo svg{width:3.6vh;height:3.6vh}" +
+  "#x3b-hud b{position:absolute;right:3.3vh;top:0;line-height:8.33vh;font-size:3.2vh;font-weight:600;text-shadow:0 .14vh .7vh rgba(0,0,0,.75)}#x3b-hud.on{opacity:1;transform:none}";
+function hudIcon(kind, v, mute, color) {
+  const g = (body) => '<g fill="none" stroke="' + color + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + body + "</g>";
+  if (kind === "bri") return g('<path d="' + GUIDE_ICON.sun + '"/>');
+  return g('<path d="' + MH_SPK + '" fill="' + color + '"/>' + (mute ? '<path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/>' : v < 0.34 ? '<path d="M16 9a4 4 0 010 6"/>' : '<path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/>'));
+}
+function hudRing(e, color) {
+  const GAP = 0.13, Q = Math.PI / 2, r = 51;
+  const pt = (a) => (r * Math.sin(a)).toFixed(2) + " " + (-r * Math.cos(a)).toFixed(2);
+  const arc = (n, part, extra) => '<path d="M' + pt(n * Q + GAP / 2) + "A" + r + " " + r + " 0 0 1 " + pt(n * Q + GAP / 2 + (Q - GAP) * part) + '"' + (extra || "") + "/>";
+  const four = [0, 1, 2, 3], lin = (id, a, b, c) => '<linearGradient id="' + id + '" x2="0" y2="1"><stop stop-color="' + a + '"/><stop offset=".5" stop-color="' + b + '"/><stop offset="1" stop-color="' + c + '"/></linearGradient>';
+  e.innerHTML = '<svg viewBox="-75 -75 150 150"><defs>' + lin("x3bh1", "#fdfdfb", "#d9dbd8", "#a5a9a8") + lin("x3bh2", "#b9bdbb", "#eceeeb", "#fff") + '<filter id="x3bhg" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="4.5"/></filter></defs>' +
+    '<circle r="73" cy="4" fill="rgba(0,0,0,.28)"/><circle r="72" fill="url(#x3bh1)" stroke="#fff" stroke-width="1.5"/><circle r="59" fill="#3b3f41"/><g fill="none" stroke="#23282a" stroke-width="10">' + four.map((n) => arc(n, 1)).join("") + '</g>' +
+    '<g class="halo" fill="none" stroke-width="13" filter="url(#x3bhg)"></g><g class="aceso" fill="none" stroke-width="9"></g>' +
+    '<circle r="43" fill="url(#x3bh2)" stroke="#8d9291" stroke-width="1.2"/><circle r="38" fill="url(#x3bh1)"/><text text-anchor="middle" fill="#4a4f50"></text><g class="ic"></g></svg>';
+  const halo = e.querySelector(".halo"), on = e.querySelector(".aceso"), num = e.querySelector("text"), ic = e.querySelector(".ic");
+  let last = "";
+  return (h, t, age) => {
+    let d = "", c = color;
+    // mudo: tres quartos piscando em vermelho, como o erro do console; ao aparecer, a luz da uma volta
+    if (h.mute) { c = "#ff2a1c"; const o = Math.sin(t * 5) > -0.5 ? 1 : 0.15; d = [1, 2, 3].map((n) => arc(n, 1, ' opacity="' + o + '"')).join(""); }
+    else if (age < 0.62) { const s = Math.floor(age / 0.13); d = four.filter((n) => s === n || s >= 4).map((n) => arc(n, 1)).join(""); }
+    else d = four.map((n) => { const p = Math.max(0, Math.min(1, h.cur * 4 - n)); return p > 0.02 ? arc(n, p) : ""; }).join("");
+    if (d + c !== last) { last = d + c; [halo, on].forEach((g) => { g.setAttribute("stroke", c); g.innerHTML = d; }); }
+    const bri = h.kind === "bri", txt = h.mute ? "" : String(Math.round(h.to * 100)), key = h.kind + h.mute;
+    if (num.textContent !== txt) num.textContent = txt;
+    if (ic.dataset.k !== key) {
+      ic.dataset.k = key;
+      num.setAttribute("y", bri ? 23 : 12); num.setAttribute("font-size", bri ? 29 : 35);
+      ic.setAttribute("transform", bri ? "translate(-12 -30)" : "translate(-15 -15) scale(1.25)");
+      ic.innerHTML = bri || h.mute ? hudIcon(h.kind, 0, h.mute, "#4a4f50") : "";
+    }
+  };
+}
+function hudGlass(e, a, b) {
+  e.innerHTML = '<div class="luz"></div><div class="ponta"></div><div class="brilho"></div><div class="selo"><svg viewBox="0 0 24 24"></svg></div><b></b>';
+  const luz = e.querySelector(".luz"), ponta = e.querySelector(".ponta"), ic = e.querySelector("svg"), num = e.querySelector("b");
+  const dark = "color-mix(in srgb," + a + " 78%,#000)", light = "color-mix(in srgb," + b + " 78%,#fff)";
+  let key = "";
+  return (h, t) => {
+    const w = h.mute ? 0 : 7.5 + h.cur * 46.7;
+    luz.style.width = ponta.style.left = w.toFixed(2) + "vh";
+    luz.style.background = "linear-gradient(100deg," + dark + "," + a + " " + (30 + 12 * Math.sin(t * 1.1)).toFixed(1) + "%," + b + " " + (74 + 10 * Math.sin(t * 0.8 + 1)).toFixed(1) + "%," + light + ")";
+    ponta.style.opacity = h.mute ? 0 : (0.75 + 0.25 * Math.sin(t * 3)).toFixed(2);
+    e.style.outline = ".2vh solid color-mix(in srgb," + b + " " + (h.mute ? 0 : Math.round(45 + 40 * h.cur)) + "%,transparent)";
+    const txt = h.mute ? L("mudo") : String(Math.round(h.to * 100)), k = h.kind + h.mute + (h.to < 0.34);
+    if (num.textContent !== txt) num.textContent = txt;
+    if (k !== key) { key = k; ic.innerHTML = hudIcon(h.kind, h.to, h.mute, "#fff"); }
+  };
+}
+let hudNow = null;
+function hudLoop(h) {
+  const win = h.e.ownerDocument.defaultView;
+  const step = (n) => {
+    h.raf = 0;
+    if (!h.e.isConnected) return;
+    const dt = Math.min(0.05, h.at ? (n - h.at) / 1000 : 0.016); h.at = n;
+    h.cur += (h.to - h.cur) * Math.min(1, dt * 13);
+    if (Math.abs(h.cur - h.to) < 0.002) h.cur = h.to;
+    safe(() => h.draw(h, n / 1000, (n - h.born) / 1000));
+    // escondido: mais um instante para terminar de sair, e o desenho para de gastar
+    if (h.off && n - h.off > 450) return;
+    h.raf = win.requestAnimationFrame(step);
+  };
+  if (!h.raf) { h.at = 0; h.raf = win.requestAnimationFrame(step); }
 }
 function showHud(kind, value) {
   hudHideSync();
@@ -5594,28 +7444,25 @@ function showHud(kind, value) {
     const d = mainDoc(); if (!d || !d.body) return;
     const st = settingsNow, mica = st.style === "mica";
     if (st.style === "modern") { mHud(d, kind, value, st); return; }
-    const acc = (mica ? skinPal(st).accent : CLASSIC_ACCENTS[themeKey(st, "green")]) || "#7ab800";
-    let e = d.getElementById("x3b-hud");
-    if (!d.getElementById("x3b-hud-css")) {
-      const c = d.createElement("style"); c.id = "x3b-hud-css";
-      c.textContent = "#x3b-hud{position:fixed;left:50%;bottom:110px;z-index:2147483200;transform:translate(-50%,14px);opacity:0;transition:opacity .18s ease,transform .18s ease;pointer-events:none;display:flex;align-items:center;gap:16px;padding:12px 26px 12px 20px;color:#f4f6f8;font-family:inherit}#x3b-hud.on{opacity:1;transform:translate(-50%,0)}#x3b-hud svg{width:30px;height:30px;flex:0 0 auto}#x3b-hud .blk{display:flex;gap:3px;align-items:flex-end;height:26px}#x3b-hud .blk i{display:block;width:9px;border-radius:2px}#x3b-hud b{font-size:22px;min-width:56px;text-align:right;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.6)}";
-      d.head.appendChild(c);
+    const pair = mica ? kbPair(st) : [CLASSIC_ACCENTS[themeKey(st, texOfBlade(skinBladeId()))] || "#7ab800"];
+    let c = d.getElementById("x3b-hud-css");
+    if (!c) { c = d.createElement("style"); c.id = "x3b-hud-css"; d.head.appendChild(c); }
+    if (c.textContent !== HUD_CSS) c.textContent = HUD_CSS;
+    const look = st.style + pair.join(), v = Math.max(0, Math.min(1, value));
+    let h = hudNow;
+    if (!h || h.look !== look || !h.e.isConnected || h.e.ownerDocument !== d) {
+      const old = d.getElementById("x3b-hud"); if (old) old.remove();
+      const e = d.createElement("div"); e.id = "x3b-hud"; e.className = mica ? "vidro" : "anel";
+      h = hudNow = { e, look, cur: v, off: 1, raf: 0, draw: mica ? hudGlass(e, pair[0], pair[1]) : hudRing(e, lfGlow(themeKey(st, texOfBlade(skinBladeId())))) };
+      d.body.appendChild(e); void e.offsetWidth;
     }
-    if (!e) { e = d.createElement("div"); e.id = "x3b-hud"; d.body.appendChild(e); }
-    const v = Math.max(0, Math.min(1, value)), n = Math.round(v * 20);
-    e.style.background = mica ? "linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.07)),rgba(12,14,24,.7)" : "linear-gradient(180deg,rgba(70,76,84,.97),rgba(24,28,32,.97))";
-    e.style.border = mica ? "1px solid rgba(255,255,255,.3)" : "2px solid rgba(255,255,255,.55)";
-    e.style.borderRadius = mica ? "30px" : "14px";
-    e.style.backdropFilter = mica ? "blur(20px)" : "";
-    e.style.boxShadow = "0 10px 28px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.35)";
-    if (st.style === "modern") modPill(e, st);
-    const icon = kind === "bri" ? GUIDE_ICON.sun : (v === 0 ? "M4 9v6h4l5 4V5L8 9H4zM17 9l5 6M22 9l-5 6" : GUIDE_ICON.vol);
-    let blocks = "";
-    for (let i = 0; i < 20; i++) { const on = i < n; blocks += '<i style="height:' + (10 + (i % 5 === 4 ? 8 : 0) + (i > 12 ? 2 : 0)) + 'px;background:' + (on ? acc : "rgba(255,255,255,.2)") + ";box-shadow:" + (on ? "0 0 6px " + acc : "none") + '"></i>'; }
-    e.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#f4f6f8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="' + icon + '"/></svg><div class="blk">' + blocks + "</div><b>" + Math.round(v * 100) + "%</b>";
-    void e.offsetWidth; e.classList.add("on");
+    const now = d.defaultView.performance.now();
+    if (h.off) h.born = now;
+    if (h.kind !== kind) h.cur = v;
+    h.kind = kind; h.to = v; h.mute = kind !== "bri" && v < 0.005; h.off = 0;
+    h.e.classList.add("on"); hudLoop(h);
     clearTimeout(hudTimer);
-    hudTimer = setTimeout(() => safe(() => e.classList.remove("on")), 1700);
+    hudTimer = setTimeout(() => safe(() => { h.e.classList.remove("on"); h.off = d.defaultView.performance.now(); }), 1700);
   });
 }
 function startHud() {
@@ -5777,6 +7624,57 @@ function syncSteamNotif(wanted) {
     return ready;
   }, false);
 }
+// jogo aberto no MODO DESKTOP com o Big Picture: o Steam so passa o controle para o menu quando reconhece a janela do jogo; com alguns jogos
+// (janela Wayland) ele nao reconhece, fica no perfil "area de trabalho" e os botoes continuam indo para o jogo. Aqui o controle vai para o menu
+// quando ele abre e volta quando fecha, com a mesma chamada que o Steam usa fora do Big Picture. No modo jogo (gamescope) nada e feito
+const askGameMode = callBackend("game_mode");
+function startOverlayPad() {
+  const owner = {}; window.__x3bPadOwner = owner;
+  const mine = () => window.__x3bPadOwner === owner;
+  let held = false, desktop = false, watch = null;
+  const overlayOf = (pid) => safe(() => window.DFL.Router.WindowStore.SteamUIWindows.find((w) => w.IsGamepadUIOverlayWindow() && (!pid || w.params.browserInfo.m_unPID === pid)), null);
+  const hold = (on) => {
+    if (on === held) return;
+    held = on; safe(() => window.SteamClient.Input.ForceConfiguratorFocus(on));
+    clearInterval(watch);
+    // o jogo fechou com o menu aberto (sem o aviso de fechamento): devolve o controle
+    if (on) watch = setInterval(() => { if (!mine()) { clearInterval(watch); return; } if (!overlayOf()) hold(false); }, 1000);
+  };
+  // fora do Big Picture (modo 4) o proprio Steam ja faz a troca
+  const wanted = (pid) => desktop && isLive() && enabledNow && safe(() => window.SteamUIStore.m_mainInstanceUIMode, 0) === 4 && !!overlayOf(pid);
+  const reg = safe(() => window.SteamClient.Overlay.RegisterForOverlayActivated((pid, appid, active) => { if (mine()) hold(!!active && wanted(pid)); }), null);
+  Promise.resolve(askGameMode ? askGameMode() : true).then((game) => {
+    desktop = game === false;
+    const w = overlayOf();
+    if (mine() && w && safe(() => w.m_MenuStore.GetOpenSideMenu(), 0)) hold(wanted());
+  }, () => {});
+  return () => { clearInterval(watch); safe(() => reg && reg.unregister()); if (held && mine()) safe(() => window.SteamClient.Input.ForceConfiguratorFocus(false)); held = false; };
+}
+// som dos avisos: nos nossos avisos dentro do jogo o Steam tocava o som dele por cima (ignora o "playSound: false"); nos outros (mensagem, Decky...)
+// tocava so o dele. Aqui os nossos ficam sem o som do Steam e os demais tocam o som do dashboard. Avisos criticos e o alarme ficam como estao;
+// quem desligou o som de um aviso no Steam continua sem som
+function startNotifSound() {
+  const N = window.NotificationStore;
+  if (!N || typeof N.PlayNotificationSound !== "function" || typeof N.ChooseSound !== "function") return () => {};
+  const P = Object.getPrototypeOf(N), play = P.PlayNotificationSound, choose = P.ChooseSound;
+  if (typeof play !== "function" || typeof choose !== "function") return () => {};
+  let playing = false, swap = false;
+  const mine = (e) => !!(e && e.decky && e.data && e.data.className === "x3b-gametoast");
+  const myChoose = function (info, e) {
+    if (mine(e)) return null;
+    const r = choose.call(this, info, e);
+    if (!r || !playing || !isLive() || !enabledNow || settingsNow.sounds === false || settingsNow.replaceSteam === false || (info && info.bCritical) || e.eType === 38) return r;
+    swap = true; return null;
+  };
+  const myPlay = function (e) {
+    playing = true; swap = false;
+    try { play.call(this, e); } finally { playing = false; }
+    if (swap) sfx(e.eType === 5 ? (settingsNow.style === "classic" ? SND("x360-achievement") : "Achievement.ogg") : SND("notify-popup"), 0.7);
+  };
+  N.ChooseSound = myChoose; N.PlayNotificationSound = myPlay;
+  // num recarregamento a instancia nova ja pos os ganchos dela: so a dona tira
+  return () => safe(() => { if (N.ChooseSound === myChoose) delete N.ChooseSound; if (N.PlayNotificationSound === myPlay) delete N.PlayNotificationSound; });
+}
 function startSteamNotif() {
   const owner = {}; window.__x3bNotifOwner = owner;
   let retry = null;
@@ -5788,15 +7686,30 @@ function startSteamNotif() {
   const l = () => apply();
   sListeners.add(l); listeners.add(l);
   retry = setTimeout(apply, 2000);
+  // o Steam pode religar os avisos dele ao sincronizar a conta: confere de tempos em tempos
+  const again = setInterval(() => { if (window.__x3bNotifOwner !== owner) { clearInterval(again); return; } apply(); }, 30000);
   return () => {
-    clearTimeout(retry); sListeners.delete(l); listeners.delete(l);
+    clearTimeout(retry); clearInterval(again); sListeners.delete(l); listeners.delete(l);
     // num recarregamento a instancia nova ja assumiu: so a dona devolve
     if (window.__x3bNotifOwner === owner) syncSteamNotif({});
   };
 }
+// toque (ou clique) na blade recolhida do menu do jogo: abre a blade, como mostra a seta (no controle e so ir para a esquerda)
+function syncRailTap() {
+  safe(() => window.DFL.Router.WindowStore.SteamUIWindows.forEach((w) => w.m_FocusNavContext.m_rgGamepadNavigationTrees.forEach((t) => {
+    const box = t.m_ID === "MainNavMenuContainer" && t.m_Root && t.m_Root.m_element;
+    if (!box || box.__x3bTap === LOAD_ID) return;
+    box.__x3bTap = LOAD_ID;
+    box.addEventListener("click", (e) => {
+      if (!isLive() || !enabledNow || box.__x3bTap !== LOAD_ID) return;
+      const rail = e.target.closest && e.target.closest("._1dYGeZbWvl8-"), first = rail && rail.querySelector("[role=menuitem]");
+      if (first) first.focus();
+    });
+  })));
+}
 function startSkin() {
   // depois de recarregar/reinstalar o plugin, o dashboard da instancia ANTIGA continua na tela (com o estilo antigo): sai e volta para montar o novo
-  if (safe(() => !!mainDoc().querySelector(".x3b-stage:not(.x3b-gr)") && curPath() === "/library/home", false)) {
+  if (safe(() => !!mainDoc().querySelector(".x3b-stage:not(.x3b-gr), .x3b-root .x3md") && curPath() === "/library/home", false)) {
     setTimeout(() => { if (!isLive()) return; go("/library"); setTimeout(() => go("/library/home"), 350); }, 700);
   }
   const stopPad = startPad();
@@ -5806,20 +7719,27 @@ function startSkin() {
   const stopBattery = startBattery();
   const stopDownloadNotice = startDownloadNotice();
   const stopSteamNotif = startSteamNotif();
+  const stopOverlayPad = startOverlayPad();
+  const stopNotifSound = startNotifSound();
   const stopSaver = startSaver();
+  const stopSteamSaver = startSteamSaver();
   const stopHud = startHud();
   const stopPageSound = startPageSound();
   const stopFriendsSide = startFriendsSide();
   const stopGameInfo = startGameInfo();
+  const stopLibArt = startLibArt();
+  const stopLaunchFx = startLaunchFx();
   let unhook = installButtonHooks();
   let gameScreen = false;
+  const syncGame = () => { if (!isLive()) return; syncLaunch(); syncLaunchFx(); const g = onGameScreen(); if (g !== gameScreen) { gameScreen = g; applySkin(); syncInset(); } };
   let hudCheck = 0;
-  const mm = setInterval(() => { if (!isLive()) { clearInterval(mm); return; } watchMainMenu(); if (++hudCheck % 6 === 0) hudHideSync(); if (hudCheck % 3 === 0) syncCfgBars(); const g = onGameScreen(); if (g !== gameScreen) { gameScreen = g; applySkin(); syncInset(); } }, 150);
+  const mm = setInterval(() => { if (!isLive()) { clearInterval(mm); return; } watchMainMenu(); if (++hudCheck % 6 === 0) { hudHideSync(); syncRailTap(); } if (hudCheck % 3 === 0) syncCfgBars(); syncGame(); }, 150);
+  const lifeReg = safe(() => window.SteamClient.GameSessions.RegisterForAppLifetimeNotifications(() => [0, 40, 90].forEach((ms) => setTimeout(syncGame, ms))), null);
   applySkin();
   const l = () => applySkin();
   sListeners.add(l); listeners.add(l);
   const iv = setInterval(() => { if (!isLive()) { clearInterval(iv); return; } if (!safe(() => window.DFL.Router.WindowStore.GamepadUIMainWindowInstance.__x3bOrig, null)) unhook = installButtonHooks(); applySkin(); syncQamStrip(!!safe(() => mainDoc().documentElement.classList.contains("x3b-qam"), false)); }, 3000);
-  return () => { clearInterval(iv); clearInterval(mm); stopPad(); stopAch(); stopFriendOnline(); stopEco(); stopBattery(); stopDownloadNotice(); stopSteamNotif(); stopSaver(); stopHud(); stopPageSound(); stopGameInfo(); stopFriendsSide(); unhook(); sListeners.delete(l); listeners.delete(l); skinOff(); };
+  return () => { clearInterval(iv); clearInterval(mm); safe(() => lifeReg.unregister()); stopLaunchFx(); stopPad(); stopAch(); stopFriendOnline(); stopEco(); stopBattery(); stopDownloadNotice(); stopSteamNotif(); stopOverlayPad(); stopNotifSound(); stopSaver(); stopSteamSaver(); stopHud(); stopPageSound(); stopGameInfo(); stopLibArt(); stopFriendsSide(); unhook(); sListeners.delete(l); listeners.delete(l); skinOff(); };
 }
 function skinOff() {
   safe(() => {
@@ -5827,8 +7747,9 @@ function skinOff() {
     const doc = mainDoc();
     stopFog();
     if (doc) {
-      safe(() => doc.querySelectorAll("style[data-x3b-kb-off]").forEach((e) => { e.disabled = false; e.removeAttribute("data-x3b-kb-off"); })); const s = doc.getElementById("x3b-skin"); if (s) s.remove(); const bg = doc.getElementById("x3b-skin-bg"); if (bg) bg.remove(); unmountFrame(doc);
-      ["x3b-inset", "x3b-qamstrip", "x3b-guide-css", "x3b-toast", "x3b-toast-css", "x3b-ach", "x3b-ach-css", "x3b-hud-native", "x3b-hudm", "x3b-hudm-css"].forEach((i) => { const e = doc.getElementById(i); if (e) e.remove(); });
+      doc.documentElement.classList.remove("x3b-launch", "x3b-lfx-on");
+      safe(() => doc.querySelectorAll("style[data-x3b-kb-off]").forEach((e) => { e.disabled = false; e.removeAttribute("data-x3b-kb-off"); })); stopKbWatch(); const s = doc.getElementById("x3b-skin"); if (s) s.remove(); { const k = doc.getElementById("x3b-kb"); if (k) k.remove(); } const dlg = doc.getElementById("x3b-skin-dlg"); if (dlg) dlg.remove(); const bg = doc.getElementById("x3b-skin-bg"); if (bg) bg.remove(); unmountFrame(doc);
+      ["x3b-inset", "x3b-qamstrip", "x3b-guide-css", "x3b-toast", "x3b-toast-css", "x3b-ach", "x3b-ach-css", "x3b-hud-native", "x3b-hudm", "x3b-hudm-css", "x3b-lfx", "x3b-lfx-css"].forEach((i) => { const e = doc.getElementById(i); if (e) e.remove(); });
       [doc.documentElement, doc.body].forEach((el) => { if (el) Array.from(el.classList).filter((c) => c.indexOf("x3b-") === 0 || c.indexOf("x3m") === 0).forEach((c) => el.classList.remove(c)); });
     }
     if (syncMenuSkin) syncMenuSkin("");
@@ -5850,11 +7771,183 @@ function HomeSwitch({ original }) {
   return h(Boundary, { key: st.style === "modern" ? "modern" : "blades", fallback: original }, h(st.style === "modern" ? ModernDash : Dashboard, null));
 }
 
+// ---------- luzes RGB dos analogicos ----------
+Object.assign(EN, { "mudo": "muted", "Pérola": "Pearl", "Grafite": "Graphite", "Experimente aqui": "Try it here", "Luzes RGB": "RGB lights", "Efeito": "Effect", "Cor fixa": "Solid", "Pulsar": "Breathing", "Ciclo": "Color cycle", "Arco-íris": "Rainbow", "Piscar": "Strobe", "Cometa": "Comet", "Batida": "Beat", "Fogo": "Fire", "Anel Xbox 360": "Xbox 360 ring", "Com a sua cor": "With your color", "Degradês do Moderno": "Modern gradients", "Especiais": "Special",
+  "Onde": "Where", "Os dois": "Both", "Esquerdo": "Left", "Direito": "Right", "Matiz": "Hue", "Este efeito usa as próprias cores.": "This effect uses its own colors.",
+  "Falta permissão para acender os LEDs": "Missing permission to control the LEDs", "O plugin precisa da permissão \"root\" no Decky. As escolhas ficam salvas e valem assim que ela for ligada.": "The plugin needs the \"root\" permission in Decky. Your choices are saved and apply once it is enabled.",
+  "O aparelho não respondeu": "The device did not respond", "Tente de novo ou reinicie o aparelho.": "Try again or restart the device.", "Efeito, cor e brilho": "Effect, color and brightness",
+  "Sync RGB": "Sync RGB", "As luzes dos analógicos seguem as cores do tema e mudam junto quando você troca a cor ou o estilo": "The stick lights follow the theme colors and change along when you switch color or style",
+  "Com o Sync RGB ligado, as cores vêm do tema. Escolher um efeito desliga o Sync.": "With Sync RGB on, the colors come from the theme. Picking an effect turns Sync off." });
+function hsvToRgb(h, s, v) {
+  const f = (n) => { const k = (n + h / 60) % 6; return Math.round(255 * (v / 100) * (1 - (s / 100) * Math.max(0, Math.min(k, 4 - k, 1)))); };
+  return { r: f(5), g: f(3), b: f(1) };
+}
+function rgbToHsv(r, g, b) {
+  const mx = Math.max(r, g, b), d = mx - Math.min(r, g, b);
+  const k = d === 0 ? 0 : mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return { h: Math.round(k * 60), s: mx ? Math.round((d / mx) * 100) : 0 };
+}
+// estado unico das luzes: o painel e o menu leem daqui, e ele continua valendo depois de fechar o menu rapido
+const rgbStore = (() => {
+  let state = null, timer = null, sending = false, dirty = false;
+  const subs = new Set();
+  const emit = (next) => { state = next; subs.forEach((f) => f(next)); };
+  // um envio por vez; o que mudar no meio vai junto no proximo, para o ultimo valor da barra nunca se perder
+  const flush = async () => {
+    timer = null;
+    if (sending || !rgbSetApi) return;
+    sending = true;
+    while (dirty) {
+      dirty = false;
+      const c = state;
+      const d = await Promise.resolve(rgbSetApi(c.enabled, c.r, c.g, c.b, c.brightness, c.effect, c.speed, c.zone, !!c.sync)).catch(() => ({ available: false, reason: "error" }));
+      if (d) emit({ ...state, available: d.available, reason: d.reason });
+    }
+    sending = false;
+  };
+  return {
+    get: () => state,
+    sub: (f) => { subs.add(f); return () => subs.delete(f); },
+    load: () => { if (rgbInfoApi && !sending && !dirty) Promise.resolve(rgbInfoApi()).then((d) => { if (d && !dirty) emit(d); }).catch(() => {}); },
+    set: (patch) => { if (!state) return; dirty = true; emit({ ...state, ...patch }); if (!timer) timer = setTimeout(flush, 60); },
+  };
+})();
+// Sync RGB: cores do tema em uso (uma ou duas). No Classico o fundo tem uma cor so; no Mica e no Moderno ha a segunda, quando existe
+function rgbThemeColors(st) {
+  if (st.style === "modern") { const c = mColors(st); return c.b ? [c.a, c.b] : [c.a]; }
+  const p = bladePal(st, skinBladeId());
+  return st.style === "mica" ? [p.a, p.b] : [p.a];
+}
+// envia as cores quando mudam; a conferencia periodica cobre a troca de blade, que nao passa pelas configuracoes
+const rgbSync = (() => {
+  let last = "", timer = null;
+  const check = () => {
+    const s = rgbStore.get();
+    if (!s || !s.sync || !rgbThemeApi) { last = ""; return; }
+    const st = settingsNow, colors = safe(() => rgbThemeColors(st), null), key = String(colors);
+    if (!colors || key === last) return;
+    last = key;
+    Promise.resolve(rgbThemeApi(colors, !(st.style === "modern" ? st.modernPerBlade : st.perBlade))).catch(() => { last = ""; });
+  };
+  let off = null;
+  return {
+    start: () => { off = rgbStore.sub(check); sListeners.add(check); timer = setInterval(check, 700); rgbStore.load(); },
+    stop: () => { if (off) off(); sListeners.delete(check); clearInterval(timer); },
+  };
+})();
+const RGB_SYNC_DESC = "As luzes dos analógicos seguem as cores do tema e mudam junto quando você troca a cor ou o estilo";
+const rgbSetSync = (v) => rgbStore.set(v ? { sync: true, enabled: true } : { sync: false });
+function useRgb() {
+  const [v, setV] = R.useState(rgbStore.get());
+  R.useEffect(() => { const off = rgbStore.sub(setV); rgbStore.load(); return off; }, []);
+  return v;
+}
+const RGB_COLORS = ["#ff0000", "#ff5000", "#ffb400", "#a0ff00", "#00ff00", "#00ff8c", "#00ffff", "#0082ff", "#0000ff", "#6e00ff", "#be00ff", "#ff00b4", "#ff0050", "#ffffff"];
+const RGB_FX = [["solid", "Cor fixa"], ["breathing", "Pulsar"], ["strobe", "Piscar"], ["comet", "Cometa"], ["flash", "Batida"]];
+// efeitos com cores proprias: os degrades do Moderno (as mesmas cores estao em RGB_THEMES, no main.py) e os especiais
+const RGB_GRADS = M_GRAD.map(([id, name, a, b]) => [id, name, a + "," + b + "," + a]);
+const RGB_SPECIAL = [["fire", "Fogo", "#ff0f00,#ff5a00,#c81400,#ff4600,#ff0f00"], ["xbox", "Anel Xbox 360", "#0f3b05,#14ff00,#14ff00,#0f3b05"], ["colorcycle", "Ciclo"], ["rainbow", "Arco-íris"]];
+const RGB_SIDE = [["left", "Esquerdo"], ["all", "Os dois"], ["right", "Direito"]];
+const rgbTheme = (e) => RGB_GRADS.concat(RGB_SPECIAL).find((t) => t[0] === e);
+const rgbLook = (e) => { const t = rgbTheme(e); return t && t[2] ? { className: "fx-pal", style: { "--p": t[2] } } : { className: "fx-" + e }; };
+const RGB_CSS = `
+.x3l{--c:#fff;display:flex;flex-direction:column;gap:10px;padding:2px 0 6px}
+.x3l-t{font-size:12px;font-weight:700;opacity:.65;letter-spacing:.04em;margin-top:6px}
+.x3l-stage{display:flex;justify-content:center;gap:34px;padding:16px 0 14px;border-radius:12px;background:radial-gradient(120% 140% at 50% 0,#1b1f2c,#07080c)}
+.x3l-ring{position:relative;width:66px;height:66px;border-radius:50%}
+.x3l-ring i{position:absolute;inset:0;border-radius:50%;background:var(--c);opacity:var(--b);box-shadow:0 0 20px var(--c)}
+.x3l-ring b{position:absolute;inset:7px;border-radius:50%;background:radial-gradient(circle at 38% 30%,#4a4f5c,#15171d 70%)}
+.x3l-ring.off i{background:#2a2d36;box-shadow:none;opacity:1}
+.x3l-bar{display:block;height:8px;border-radius:4px;background:var(--c)}
+.x3l .fx-breathing{animation:x3l-br var(--d) ease-in-out infinite}
+.x3l .fx-colorcycle{background:#f00;color:#f00;animation:x3l-hue var(--d) linear infinite}
+.x3l-ring .fx-rainbow{background:conic-gradient(red,#ff0,#0f0,#0ff,#00f,#f0f,red);box-shadow:none;animation:x3l-spin var(--d) linear infinite}
+.x3l-bar.fx-rainbow{background:linear-gradient(90deg,red,#ff0,#0f0,#0ff,#00f,#f0f,red)}
+.x3l .fx-strobe{animation:x3l-st calc(var(--d) / 4) steps(1) infinite}
+.x3l-ring .fx-comet{background:conic-gradient(transparent 30%,var(--c));box-shadow:none;animation:x3l-spin var(--d) linear infinite}
+.x3l-bar.fx-comet{background:linear-gradient(90deg,transparent,var(--c))}
+.x3l-ring .fx-pal{background:conic-gradient(var(--p));box-shadow:none;animation:x3l-spin calc(var(--d) * 2) linear infinite}
+.x3l-bar.fx-pal{background:linear-gradient(90deg,var(--p)) 0 0/200% 100%;animation:x3l-flow calc(var(--d) * 2) linear infinite}
+.x3l .fx-flash{animation:x3l-fl calc(var(--d) / 2) ease-out infinite}
+@keyframes x3l-br{0%,100%{opacity:.12}50%{opacity:var(--b,1)}}
+@keyframes x3l-hue{to{filter:hue-rotate(360deg)}}
+@keyframes x3l-spin{to{transform:rotate(360deg)}}
+@keyframes x3l-flow{to{background-position:-200% 0}}
+@keyframes x3l-st{0%{opacity:var(--b,1)}50%{opacity:.08}}
+@keyframes x3l-fl{0%{opacity:var(--b,1)}100%{opacity:.08}}
+.x3l-fx{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.x3l-sides{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.x3l-colors{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.x3l-btn{box-sizing:border-box;padding:9px 8px;border-radius:9px;background:rgba(128,128,128,.16);border:2px solid transparent;font-size:12px;text-align:center;cursor:pointer;display:flex;flex-direction:column;gap:7px;justify-content:center}
+.x3l-btn.wide{grid-column:1/-1}
+.x3l-btn.on{background:rgba(128,128,128,.34);border-color:rgba(128,128,128,.9);font-weight:700}
+.x3l-dot{box-sizing:border-box;aspect-ratio:1;border-radius:50%;border:2px solid rgba(128,128,128,.45);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#000}
+.x3l-btn.gpfocus,.x3l-btn:hover,.x3l-dot.gpfocus,.x3l-dot:hover{outline:3px solid #fff!important;outline-offset:1px;box-shadow:0 0 0 5px rgba(0,0,0,.55)!important}
+.x3l-dot.gpfocus{transform:scale(1.12)}
+.x3l-warn{border-radius:10px;padding:10px 12px;background:rgba(255,170,0,.16);border:1px solid rgba(255,170,0,.6);font-size:12px;line-height:1.4}
+.x3l-warn b{display:block;margin-bottom:3px}
+.x3l-note{font-size:12px;opacity:.7}
+`;
+function RgbScreen({ rgb, onClose, D }) {
+  const F = D.Focusable;
+  const now = rgbToHsv(rgb.r, rgb.g, rgb.b);
+  // branco nao tem matiz: guarda a ultima para a barra nao voltar ao vermelho
+  const hue = R.useRef(now.h);
+  if (now.s > 0 && Math.abs(now.h - hue.current) > 2 && Math.abs(now.h - hue.current) < 358) hue.current = now.h;
+  const set = rgbStore.set;
+  const hex = "#" + [rgb.r, rgb.g, rgb.b].map((v) => v.toString(16).padStart(2, "0")).join("");
+  const animated = rgb.sync || rgb.effect !== "solid";
+  const own = rgb.sync || rgbTheme(rgb.effect); // cores que nao sao a escolhida
+  const st = useSettings();
+  const cols = rgb.sync ? rgbThemeColors(st) : null;
+  const look = cols ? { className: "fx-pal", style: { "--p": [cols[0], cols[cols.length - 1], cols[0]].join() } } : rgbLook(rgb.effect);
+  const row = (el) => h(D.PanelSectionRow, null, el);
+  const title = (t) => h("div", { className: "x3l-t" }, t);
+  const item = (key, cls, run, extra, ...kids) => h(F, { key, className: cls, onActivate: run, ...extra }, ...kids);
+  const card = ([id, name]) => { const look = rgbLook(id); return item(id, "x3l-btn" + (id === "solid" ? " wide" : "") + (!rgb.sync && rgb.effect === id ? " on" : ""), () => set({ effect: id, enabled: true, sync: false }), { autoFocus: !rgb.sync && rgb.effect === id }, h("span", { ...look, className: "x3l-bar " + look.className }), h("span", null, name)); };
+  const ring = (side) => { const lit = rgb.enabled && (rgb.zone === "all" || rgb.zone === side); return h("div", { className: "x3l-ring" + (lit ? "" : " off") }, h("i", lit ? look : null), h("b", null)); };
+  const vars = { "--c": hex, "--b": 0.25 + 0.75 * rgb.brightness / 100, "--d": (5 - rgb.speed * 0.035).toFixed(2) + "s" };
+  const warn = rgb.available ? null : rgb.reason === "permission"
+    ? ["Falta permissão para acender os LEDs", "O plugin precisa da permissão \"root\" no Decky. As escolhas ficam salvas e valem assim que ela for ligada."]
+    : ["O aparelho não respondeu", "Tente de novo ou reinicie o aparelho."];
+  return h(F, { onCancel: onClose, onCancelButton: onClose },
+    h("style", null, RGB_CSS),
+    h(D.PanelSection, { title: "Luzes RGB" },
+      row(h("div", { className: "x3l", style: vars },
+        h("div", { className: "x3l-stage" }, ring("left"), ring("right")),
+        warn ? h("div", { className: "x3l-warn" }, h("b", null, warn[0]), warn[1]) : null)),
+      row(h(D.ToggleField, { label: "Sync RGB", description: RGB_SYNC_DESC, checked: !!rgb.sync, autoFocus: !!rgb.sync, onChange: rgbSetSync })),
+      row(h("div", { className: "x3l", style: vars },
+        title("Com a sua cor"),
+        h(F, { className: "x3l-fx", "flow-children": "grid" }, RGB_FX.map(card)),
+        title("Degradês do Moderno"),
+        h(F, { className: "x3l-fx", "flow-children": "grid" }, RGB_GRADS.map(card)),
+        title("Especiais"),
+        h(F, { className: "x3l-fx", "flow-children": "grid" }, RGB_SPECIAL.map(card)),
+        title("Onde"),
+        h(F, { className: "x3l-sides", "flow-children": "row" }, RGB_SIDE.map(([id, name]) => item(id, "x3l-btn" + (rgb.zone === id ? " on" : ""), () => set({ zone: id, enabled: true }), null, h("span", null, name)))),
+        title("Cor"),
+        own ? h("div", { className: "x3l-note" }, rgb.sync ? "Com o Sync RGB ligado, as cores vêm do tema. Escolher um efeito desliga o Sync." : "Este efeito usa as próprias cores.")
+          : h(F, { className: "x3l-colors", "flow-children": "grid" }, RGB_COLORS.map((c) => {
+            const n = parseInt(c.slice(1), 16);
+            return item(c, "x3l-dot", () => set({ r: n >> 16, g: (n >> 8) & 255, b: n & 255, enabled: true }), { style: { background: c } }, c === hex ? "✓" : null);
+          })))),
+      own ? null : row(h(D.SliderField, { label: "Matiz", value: hue.current, min: 0, max: 359, step: 3, onChange: (v) => { hue.current = v; set(hsvToRgb(v, now.s || 100, 100)); } })),
+      own ? null : row(h(D.SliderField, { label: "Saturação", value: now.s, min: 0, max: 100, step: 5, showValue: true, valueSuffix: "%", onChange: (v) => set(hsvToRgb(hue.current, v, 100)) })),
+      row(h(D.SliderField, { label: "Brilho", value: rgb.brightness, min: 0, max: 100, step: 5, showValue: true, valueSuffix: "%", onChange: (v) => set({ brightness: v }) })),
+      animated ? row(h(D.SliderField, { label: "Velocidade", value: rgb.speed, min: 0, max: 100, step: 5, showValue: true, valueSuffix: "%", onChange: (v) => set({ speed: v }) })) : null,
+      row(h(D.ButtonItem, { layout: "below", onClick: onClose }, "Voltar"))));
+}
+
 // ---------- painel do menu rapido ----------
 function QamPanel() {
   const on = useEnabled();
   const st = useSettings();
   const D = window.DFL || {};
+  const modern = st.style === "modern";
+  const rgb = useRgb();
+  const [rgbOpen, setRgbOpen] = R.useState(false);
+  const rgbBack = R.useRef(false);
   const opt = (arr) => arr.map(([data, label]) => ({ data, label: typeof label === "string" ? L(label) : label }));
   if (D.PanelSection && D.PanelSectionRow && D.ToggleField && D.DropdownItem) {
     const pick = (key) => (o) => { const v = o && o.data !== undefined ? o.data : o; if (key === "themeColor") { if (MICA_COLORS[v]) { pickMicaColor(v); return; } if (!micaPal(st) && (!st.bladeColor || st.bladeColor === "auto")) setSetting("bladeColor", themeKey(st, "blue")); } setSetting(key, v); };
@@ -5863,11 +7956,17 @@ function QamPanel() {
     const classic = st.style !== "mica";
     const byBlade = !!st.perBlade;
     const row = (el) => h(D.PanelSectionRow, null, el);
+    if (rgbOpen && rgb) return h(RgbScreen, { rgb, onClose: () => { rgbBack.current = true; setRgbOpen(false); }, D });
+    const rgbShow = rgb && rgb.reason !== "none";
     return h(D.PanelSection, { title: NAME },
-      row(h(D.DropdownItem, { label: "Idioma / Language", rgOptions: opt([["auto", "Automático (idioma do Steam)"], ["pt", "Português (Brasil)"], ["en", "English"]]), selectedOption: st.lang || "auto", onChange: (o) => setSetting("lang", o && o.data !== undefined ? o.data : o) })),
+      rgbShow ? row(h(D.ToggleField, { label: "Luzes RGB", checked: !!rgb.enabled, onChange: (v) => rgbStore.set({ enabled: v }) })) : null,
+      rgbShow ? row(h(D.ToggleField, { label: "Sync RGB", description: RGB_SYNC_DESC, checked: !!rgb.sync, onChange: rgbSetSync })) : null,
+      rgbShow ? row(h(D.ButtonItem, { layout: "below", description: "Efeito, cor e brilho", autoFocus: rgbBack.current, onClick: () => setRgbOpen(true) }, "Configurar RGB")) : null,
+      row(h(D.DropdownItem, { label: "Idioma / Language", rgOptions: opt([["auto", "Automático (idioma do Steam)"], ["pt", "Português (Brasil)"], ["en", "English"], ["es", "Español"]]), selectedOption: st.lang || "auto", onChange: (o) => setSetting("lang", o && o.data !== undefined ? o.data : o) })),
       row(h(D.DropdownItem, { label: "Relógio", rgOptions: opt([["24", "24 horas"], ["12", "12 horas (AM/PM)"]]), selectedOption: st.clock12 === true ? "12" : "24", onChange: (o) => setSetting("clock12", (o && o.data !== undefined ? o.data : o) === "12") })),
-      (refreshBoot(), row(h(D.DropdownItem, { label: "Vídeo de abertura", description: boot.ac ? BOOT_AC : "Vídeo ao ligar. Para usar outro, deixe um .webm em Downloads ou Vídeos", rgOptions: opt(bootOpts()), selectedOption: boot.current, onChange: (o) => setBoot(o && o.data !== undefined ? o.data : o) }))),
       row(h(D.ToggleField, { label: "Sons do tema", description: "Efeitos sonoros ao navegar nas blades e menus", checked: st.sounds !== false, onChange: (v) => setSetting("sounds", v) })),
+      row(h(D.DropdownItem, { label: "Capas da biblioteca", rgOptions: opt(COVER_OPTS.map((o) => [o[0], o[1]])), selectedOption: coverOpt(st)[0], onChange: (o) => setSetting("libCovers", String(o && o.data !== undefined ? o.data : o)) })),
+      st.style === "modern" ? row(h(D.ToggleField, { label: "Arte no topo da biblioteca", description: "A arte, o logo e os dados do jogo escolhido aparecem acima das capas", checked: st.libArt !== false, onChange: (v) => setSetting("libArt", v) })) : null,
       row(h(D.DropdownItem, { label: "Tamanho do texto", rgOptions: opt(TEXT_OPTS.map((o) => [String(o[0]), o[1]])), selectedOption: String(Number(st.textScale) || 100), onChange: (o) => setSetting("textScale", Number(o && o.data !== undefined ? o.data : o) || 100) })),
       row(h(D.ToggleField, { label: "Dashboard na tela inicial", checked: on, onChange: (v) => setEnabled(v) })),
       row(h(D.ToggleField, { label: "Aplicar estilo nas telas do Steam", description: "Biblioteca, loja e menus", checked: st.skin !== false, onChange: (v) => setSetting("skin", v) })),
@@ -5880,25 +7979,26 @@ function QamPanel() {
       st.style === "modern" ? row(h(D.ButtonItem, { layout: "below", description: "Em uso: " + mColors(st).name, onClick: () => { safe(() => window.DFL.Navigation.CloseSideMenus()); setTimeout(openColors, 250); } }, "Moderno: escolher cor")) : null,
       st.style === "modern" ? row(h(D.ToggleField, { label: "Moderno: efeito Mica", description: "Blades e blocos de vidro, arte do jogo atrás das telas e brilho na cor de destaque", checked: st.modernMica !== false, onChange: (v) => setSetting("modernMica", v) })) : null,
       st.style === "modern" ? row(h(D.ToggleField, { label: "Moderno: modo escuro", description: "Blades azul-noite no lugar das brancas", checked: !!st.modernDark, onChange: (v) => setSetting("modernDark", v) })) : null,
-      row(h(D.DropdownItem, { label: "Fundo animado", rgOptions: opt([["auto", "Padrão do estilo"], ["game", "Arte do jogo selecionado"], ["frames", "Névoa (clássico)"], ["glow", "Brilhos de vidro"], ["static", "Cor fixa"], ["gameglow", "Cores do jogo selecionado"], ["video", "Vídeo (pasta Vídeos/Blades)"], ["none", "Sem fundo"]]), selectedOption: st.bg || "auto", onChange: pick("bg") })),
+      row(h(D.DropdownItem, { label: "Fundo animado", rgOptions: opt(modern ? [["auto", "Padrão do estilo"], ["gameglow", "Cores do jogo selecionado"], ["video", "Vídeo (pasta Vídeos/Blades)"]] : [["auto", "Padrão do estilo"], ["game", "Arte do jogo selecionado"], ["frames", "Névoa (clássico)"], ["glow", "Brilhos de vidro"], ["static", "Cor fixa"], ["gameglow", "Cores do jogo selecionado"], ["video", "Vídeo (pasta Vídeos/Blades)"], ["none", "Sem fundo"]]), selectedOption: modern ? mBgKind(st) : st.bg || "auto", onChange: pick("bg") })),
       row(h(D.DropdownItem, { label: "Vídeo: onde aparece", description: "Tela toda (passa por trás das blades) ou só no miolo entre as blades", rgOptions: opt([["full", "Tela toda"], ["center", "Só no centro"]]), selectedOption: st.bgVideoFit === "center" ? "center" : "full", onChange: pick("bgVideoFit") })),
       row(h(D.DropdownItem, { label: "Vídeo de fundo", description: vids.length ? "Arquivos da pasta Vídeos/Blades" : "Coloque arquivos .mp4 ou .webm na pasta Vídeos/Blades", rgOptions: opt([["", "Nenhum"]].concat(vids.map((n) => [n, n]))), selectedOption: st.bg === "video" ? (st.bgVideo || "") : "", onChange: (o) => { const v = o && o.data !== undefined ? o.data : o; if (v) { setSetting("bgVideo", v); setSetting("bg", "video"); } else setSetting("bg", "auto"); } })),
-      row(h(D.DropdownItem, { label: "Textura das blades", description: "Detalhes além da cor, sobre o formato das blades (funciona no Clássico e no Mica)", rgOptions: opt(BLADE_PATTERNS), selectedOption: st.bladePattern || "none", onChange: pick("bladePattern") })),
-      row(h(D.DropdownItem, { label: "Cartão do perfil (Clássico)", description: "Silver (cinza-prata) ou Gold (dourado), como no 360 com e sem Xbox LIVE Gold", rgOptions: opt([["silver", "Silver"], ["gold", "Gold"]]), selectedOption: st.cardTier === "gold" ? "gold" : "silver", onChange: pick("cardTier") })),
-      row(h(D.ToggleField, { label: "Barra Continuar jogo", description: "Barra com o CD do último jogo, em todas as blades (Clássico e Mica)", checked: st.contBar !== false, onChange: (v) => setSetting("contBar", v) })),
-      row(h(D.ButtonItem, { layout: "below", description: "Escolha o visual do teclado, com fotos", onClick: () => { safe(() => window.DFL.Navigation.CloseSideMenus()); setTimeout(openVisual, 250); } }, "Teclado")),
+      row(h(D.DropdownItem, { label: "Textura das blades", description: "Detalhes além da cor, sobre o formato das blades", rgOptions: opt(BLADE_PATTERNS), selectedOption: st.bladePattern || "none", onChange: pick("bladePattern") })),
+      modern ? null : row(h(D.DropdownItem, { label: "Cartão do perfil (Clássico)", description: "Silver (cinza-prata) ou Gold (dourado), como no 360 com e sem Xbox LIVE Gold", rgOptions: opt([["silver", "Silver"], ["gold", "Gold"]]), selectedOption: st.cardTier === "gold" ? "gold" : "silver", onChange: pick("cardTier") })),
+      modern ? null : row(h(D.ToggleField, { label: "Barra Continuar jogo", description: "Barra com o CD do último jogo, em todas as blades (Clássico e Mica)", checked: st.contBar !== false, onChange: (v) => setSetting("contBar", v) })),
+      row(h(D.ButtonItem, { layout: "below", description: "Em uso: " + (KB_LOOKS.find((x) => x[0] === st.kbLook) || ["", "Original / outro plugin"])[1], onClick: () => { safe(() => window.DFL.Navigation.CloseSideMenus()); setTimeout(openVisual, 250); } }, "Teclado")),
       row(h(D.ToggleField, { label: "Toque duplo abre o menu rápido", description: "Aperte o botão Steam ou o \"...\" duas vezes rápido para abrir o menu rápido original do Steam em vez do Guia", checked: st.dblQuick !== false, onChange: (v) => setSetting("dblQuick", v) })),
       row(h(D.ToggleField, { label: "Avisos durante o jogo", description: "Mostra conquista, amigos, bateria e download por cima do jogo, pelo sistema de notificações do Steam", checked: st.inGame !== false, onChange: (v) => setSetting("inGame", v) })),
       row(h(D.ToggleField, { label: "Economia de energia", description: "Parado por 12 s, com jogo aberto ou bateria fraca: as animações do fundo e os vídeos pausam e voltam ao primeiro toque", checked: st.eco !== false, onChange: (v) => setSetting("eco", v) })),
-      row(h(D.ToggleField, { label: "Conquista rara (Mica)", description: "Aviso especial (estouro de cristais, estrela e névoa de luz) para conquistas que menos de 10% dos jogadores têm; só no tema Mica", checked: st.achRare !== false, onChange: (v) => setSetting("achRare", v) })),
-      row(h(D.ToggleField, { label: "Destaque do jogo (Mica)", description: "Card grande com a arte e o logo do jogo selecionado, ao lado do cartão do perfil (só no tema Mica, blade Jogos)", checked: st.spotlight !== false, onChange: (v) => setSetting("spotlight", v) })),
+      row(h(D.ToggleField, { label: modern ? "Conquista rara" : "Conquista rara (Mica)", description: "Aviso especial (estouro de cristais, estrela e névoa de luz) para conquistas que menos de 10% dos jogadores têm; no Mica e no Moderno", checked: st.achRare !== false, onChange: (v) => setSetting("achRare", v) })),
+      modern ? null : row(h(D.ToggleField, { label: "Destaque do jogo (Mica)", description: "Card grande com a arte e o logo do jogo selecionado, ao lado do cartão do perfil (só no tema Mica, blade Jogos)", checked: st.spotlight !== false, onChange: (v) => setSetting("spotlight", v) })),
       row(h(D.DropdownItem, { label: "Proteção de tela", description: "Aparece no dashboard depois de um tempo parado, sem jogo aberto", rgOptions: opt(SAVER_OPTS.map(([m, l]) => [String(m), l])), selectedOption: String(saverMin(st)), onChange: (o) => { const v = o && o.data !== undefined ? o.data : o; setSetting("saver", Number(v)); } })),
-      row(h(D.ToggleField, { label: "Cor diferente em cada blade", description: "Cada seção com a sua cor (Marketplace laranja, Comunidade dourado, Jogos verde, Mídia azul, Sistema roxo). Desligada, o tema inteiro usa uma cor só.", checked: !!st.perBlade, onChange: (v) => setSetting("perBlade", v) })),
+      modern ? null : row(h(D.ToggleField, { label: "Cor diferente em cada blade", description: "Cada seção com a sua cor (Marketplace laranja, Comunidade dourado, Jogos verde, Mídia azul, Sistema roxo). Desligada, o tema inteiro usa uma cor só.", checked: !!st.perBlade, onChange: (v) => setSetting("perBlade", v) })),
       !classic ? row(h(D.DropdownItem, { label: "Moldura do avatar", rgOptions: opt([["round", "Redonda"], ["square", "Quadrada"], ["orb", "Orbe brilhante"]]), selectedOption: st.avatarFrame || "round", onChange: pick("avatarFrame") })) : null,
       D.TextField ? row(h(D.TextField, { label: "Frase do perfil", value: st.motto || "", onChange: (e) => setSetting("motto", String((e && e.target && e.target.value) || "").slice(0, 36)) })) : null,
-      byBlade ? row(h("div", { style: { fontSize: 13, opacity: .8, lineHeight: 1.35 } }, "“Uma cor por blade” está ligada: cada blade usa a sua cor e a cor do tema não vale. Desligue a opção acima para escolher o fundo e as blades.")) : null,
-      !byBlade ? row(h(D.DropdownItem, { label: "Cor do fundo e dos menus", description: "Vale para o fundo, o Guia, os menus e as telas do Steam", rgOptions: opt((classic ? [] : Object.entries(MICA_COLORS).map(([k, p]) => [k, p.name])).concat(THEME_COLORS.map((c) => [c, COLOR_NAMES[c]]))), selectedOption: micaPal(st) ? st.micaColor : themeKey(st, "blue"), onChange: pick("themeColor") })) : null,
-      !byBlade ? row(h(D.DropdownItem, { label: "Cor das blades", description: "Pode ser diferente do fundo", rgOptions: opt([["auto", "Igual ao fundo"], ["silver", "Prata (original)"]].concat(BLADE_STYLES, THEME_COLORS.map((c) => [c, COLOR_NAMES[c]]))), selectedOption: st.bladeColor || "auto", onChange: pick("bladeColor") })) : null);
+      modern ? row(h(D.ToggleField, { label: "Moderno: uma cor por blade", description: "Loja laranja, Jogos verde, Apps azul e Ajustes roxo", checked: !!st.modernPerBlade, onChange: (v) => setSetting("modernPerBlade", v) })) : null,
+      byBlade && !modern ? row(h("div", { style: { fontSize: 13, opacity: .8, lineHeight: 1.35 } }, "“Uma cor por blade” está ligada: cada blade usa a sua cor e a cor do tema não vale. Desligue a opção acima para escolher o fundo e as blades.")) : null,
+      !byBlade && !modern ? row(h(D.DropdownItem, { label: "Cor do fundo e dos menus", description: "Vale para o fundo, o Guia, os menus e as telas do Steam", rgOptions: opt((classic ? [] : Object.entries(MICA_COLORS).map(([k, p]) => [k, p.name])).concat(THEME_COLORS.map((c) => [c, COLOR_NAMES[c]]))), selectedOption: micaPal(st) ? st.micaColor : themeKey(st, "blue"), onChange: pick("themeColor") })) : null,
+      !byBlade && !modern ? row(h(D.DropdownItem, { label: "Cor das blades", description: "Pode ser diferente do fundo", rgOptions: opt([["auto", "Igual ao fundo"], ["silver", "Prata (original)"]].concat(BLADE_STYLES, THEME_COLORS.map((c) => [c, COLOR_NAMES[c]]))), selectedOption: st.bladeColor || "auto", onChange: pick("bladeColor") })) : null);
   }
   return h("button", { onClick: () => setEnabled(!on) }, on ? "Desativar dashboard" : "Ativar dashboard");
 }
@@ -5907,9 +8007,11 @@ const definePlugin = (fn) => (...args) => fn(...args);
 
 export default definePlugin(() => {
   const stopSkin = startSkin();
+  safe(rgbSync.start);
   let patch = null;
   try {
     safe(() => routerHook.addGlobalComponent("X360BladesNotice", CenterLayer));
+    safe(hookCovers);
     patch = routerHook.addPatch(HOME_ROUTE, (props) => {
       try {
         const original = props.children;
@@ -5924,7 +8026,10 @@ export default definePlugin(() => {
     content: h(QamPanel, null),
     icon: h("span", { style: { fontWeight: 700 } }, "X"),
     onDismount() {
+      safe(() => closeMyGames());
       stopSkin();
+      safe(rgbSync.stop);
+      safe(() => coverUndo && coverUndo());
       setCenterLayer(false); safe(() => routerHook.removeGlobalComponent("X360BladesNotice"));
       if (patch) safe(() => routerHook.removePatch(HOME_ROUTE, patch));
     },

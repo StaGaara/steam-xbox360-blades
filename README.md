@@ -1,11 +1,11 @@
 # Xbox 360 Blades — Steam / Decky Loader
 
-![Version](https://img.shields.io/badge/version-2.31.0-107C10?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-2.53.0-107C10?style=for-the-badge)
 ![Platform](https://img.shields.io/badge/Decky%20Loader-SteamOS%20%7C%20Windows%20(exp.)-1b2838?style=for-the-badge)
 ![License](https://img.shields.io/badge/license-GPL--3.0-blue?style=for-the-badge)
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-Apoiar%20%2F%20Support-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/stagaaractba)
 
-[🇧🇷 Português](#-português) • [🇺🇸 English](#-english) • [📸 Imagens / Showcase](#-imagens--visual-showcase) • [📥 Download (v2.31.0)](https://github.com/StaGaara/steam-xbox360-blades/releases/latest)
+[🇧🇷 Português](#-português) • [🇺🇸 English](#-english) • [📸 Imagens / Showcase](#-imagens--visual-showcase) • [📥 Download (v2.53.0)](https://github.com/StaGaara/steam-xbox360-blades/releases/latest)
 
 ---
 
@@ -23,12 +23,14 @@ Sempre gostei do dashboard Blades e quis ter essa sensação no meu portátil. E
 
 ### Extras
 
-- 17 visuais e cores de teclado, entre eles mecânicos, Neon, Retrô e Synthwave
+- **Teclado em 6 materiais:** Pérola, Grafite, Cor do tema, Vidro, Neon e Chatpad (com o botão **Experimente aqui** para testar o teclado na hora)
+- **Luzes RGB (ROG Ally, Ally X e Xbox Ally):** ajuste completo em **Configurar RGB** no menu do Decky (Cor fixa, Pulsar, Piscar, Cometa, Batida, 12 degradês do Moderno, Fogo, Anel Xbox 360, Ciclo e Arco-íris) + **Sync RGB** sincronizado com o tema e a blade atual
+- **Indicador de volume e brilho por tema:** Anel de luz no Clássico, Luz no vidro no Mica e aba de blade no Moderno (também dentro dos jogos)
 - Avisos de conquista, com destaque para as raras no Mica
 - Proteção de tela, menu de energia e telas do Steam no estilo de cada tema
-- **Vídeo de abertura:** já traz vídeo de abertura próprio ligado por padrão (`abertura.webm`), com opção de escolher qualquer `.webm` em `Downloads` ou `Vídeos` (e compatibilidade com Animation Changer)
+- **Vídeo de abertura:** vídeo próprio ligado por padrão (`abertura.webm`), com opção de escolher qualquer `.webm` em `Downloads` ou `Vídeos` (e compatibilidade com Animation Changer)
 - **Relógio, sons e tamanho do texto:** relógio de 24h ou 12h (AM/PM), opção para desligar os sons do tema e ajuste do tamanho do texto (Pequeno, Normal, Grande, Muito grande)
-- **Idioma (PT-BR e Inglês):** segue automaticamente o idioma do Steam ou pode ser escolhido manualmente em *Idioma / Language* nos ajustes do plugin
+- **Idiomas (PT-BR, Inglês e Espanhol):** segue automaticamente o idioma do Steam ou pode ser escolhido manualmente em *Idioma / Language* nos ajustes do plugin
 - **Configurações seguras:** cópia automática em `~/homebrew/settings/Xbox 360 Blades/settings.json`, restaurada caso o Steam perca os dados locais
 
 ### 📥 Como instalar
@@ -69,12 +71,14 @@ I've always loved the Blades dashboard and wanted that feeling on my handheld. T
 
 ### Extras
 
-- 17 keyboard looks and colors, including mechanical, Neon, Retro and Synthwave
+- **Keyboard in 6 materials:** Pearl, Graphite, Theme color, Glass, Neon, and Chatpad (with a **Try it here** field to test the keyboard immediately)
+- **RGB stick lights (ROG Ally, Ally X & Xbox Ally):** full control under **Configure RGB** in the Decky menu (Solid, Pulse, Blink, Comet, Beat, 12 Modern gradients, Fire, Xbox 360 Ring, Cycle, and Rainbow) + **Sync RGB** matching your active theme, color, and blade
+- **Per-theme volume & brightness OSD:** Ring of Light in Classic, Light on glass in Mica, and blade tab in Modern (also shown in-game)
 - Achievement pop-ups, with a special one for rare achievements in Mica
 - Screensaver, power menu and Steam screens styled for each theme
-- **Boot video:** includes a custom startup video enabled by default (`abertura.webm`), plus support for picking any `.webm` from `Downloads` or `Videos` (compatible with Animation Changer)
+- **Boot video:** custom startup video enabled by default (`abertura.webm`), plus support for picking any `.webm` from `Downloads` or `Videos` (compatible with Animation Changer)
 - **Clock, sounds & text size:** 24h or 12h (AM/PM) clock, toggle for theme UI sounds, and text size scaling (Small, Normal, Large, Extra Large)
-- **Language (English & PT-BR):** follows Steam's language automatically or can be selected manually under *Idioma / Language* in the plugin settings
+- **Languages (English, PT-BR & Español):** follows Steam's language automatically or can be selected manually under *Idioma / Language* in the plugin settings
 - **Safe settings backup:** automatically backed up to `~/homebrew/settings/Xbox 360 Blades/settings.json` and restored if Steam loses browser storage
 
 ### 📥 Installation
@@ -125,17 +129,15 @@ Decky > engrenagem > **Developer** > **Install Plugin from ZIP file** > `xbox360
 
 **Windows (experimental):** com o Decky para Windows, o mesmo pacote funciona no Big Picture. No Windows o menu de energia é o do próprio Steam e, na guia Ajustes, ficam de fora os itens que o PC não informa (brilho, bateria, volume), a rede e o desempenho.
 
-**Teclado:** em Guia > Ajustes > Temas (ou no menu do Decky), escolha com fotos o teclado, em qualquer tema: Mecânico (claro, colorido ou escuro, com teclas quase quadradas), Neon na largura toda, o do tema, Chatpad, Fliperama, Retrô, Synthwave ou o original do Steam / o de outro plugin. Enquanto um teclado do tema estiver escolhido, temas de teclado do Panel de Control ou CSS Loader ficam desligados para não se misturarem.
+**Teclado:** em Guia > Ajustes > Temas (ou no menu do Decky), escolha o teclado, em qualquer tema: Pérola, Grafite, Cor do tema, Vidro, Neon ou Chatpad. Todos têm a mesma construção e usam as cores do tema; **Original / outro plugin** deixa o do Steam ou o de outro plugin. O campo **Experimente aqui** abre o teclado na hora. Enquanto um teclado do tema estiver escolhido, temas de teclado do Panel de Control ou CSS Loader ficam desligados para não se misturarem.
 
 **Tela de Configurações:** é uma só, como no vídeo (barra no alto, painel e barra de botões), sobre o mesmo fundo do tema e na cor dele.
 
 **Blades do Clássico:** bateria e hora no alto; barra com o CD do último jogo em todas as blades (também no Mica); a Comunidade tem cartão de status e grade dos amigos online.
 
-**Teclado Neon:** no seletor há paletas (Duelo, Reator, Crepúsculo, Menta, Plasma, Magma, Lendário, Ártico ou as do tema) e o tamanho Normal ou Grande. **Conquistas no Clássico:** as de um jogo aparecem em grade de ícones.
+**Conquistas no Clássico:** as de um jogo aparecem em grade de ícones.
 
 **Barra Continuar:** na blade Jogos ela já vem selecionada (A joga) e o botão **Y** continua o último jogo. No Clássico a lista é curta: Biblioteca de jogos, Meus jogos, Conquistas e os 3 últimos jogos.
-
-**Menu do teclado:** cada opção mostra uma foto real do teclado naquele visual.
 
 **Detalhes do 360 (Clássico):** em Meus jogos a linha escolhida cresce; os totais de conquistas sobem contando; os botões X e B ficam apagados quando não fazem nada; ao carregar aparece o console com a roda de luzes.
 
@@ -143,6 +145,8 @@ Decky > engrenagem > **Developer** > **Install Plugin from ZIP file** > `xbox360
 
 
 **Meus jogos (Clássico e Mica):** item da blade Jogos com abas Favoritos, Recentes, Todos e Instalados, lista e painel com desenvolvedora, tempo de jogo e conquistas. **A** abre o menu do jogo (Jogar ou Instalar, Detalhes, Conquistas, Downloads e Opções); **X** joga.
+
+**Luzes RGB (ROG Ally, Ally X e Xbox Ally):** no menu do Decky, **Configurar RGB** muda as luzes dos analógicos. Com a sua cor: Cor fixa, Pulsar, Piscar, Cometa e Batida. Com cores prontas: os 12 degradês do tema Moderno (Nebula, Galáxia, Synthwave e outros) e os especiais Fogo, Anel Xbox 360, Ciclo e Arco-íris. O **Sync RGB** faz as luzes seguirem as cores do tema e mudarem junto com a cor, o estilo ou a blade. Dá para escolher o lado, o brilho e a velocidade. Precisa da permissão `root` do Decky, usada só para abrir os LEDs.
 
 ## Três temas
 **Nebula e Cyberpunk no Mica:** em Guia > Ajustes > Temas, na lista de cores do fundo, as duas primeiras opções (também no menu do Decky, com “Uma cor por blade” desligada). Elas valem só no Mica: o Clássico mantém as cores escolhidas para ele.
@@ -189,7 +193,7 @@ Fazem parte dos temas e ficam sempre ligados: barra de cima escondida, informaç
 ## Outros recursos
 - Cores (inclusive blades **Preto brilhante**), texturas das blades, uma cor por blade e **vídeo de fundo** (arquivos em `Vídeos/Blades`).
 - **Economia de energia:** parado por 12 s, as animações e os vídeos pausam.
-- Amigos e conversas na barra lateral; teclado nos estilos prata ou Chatpad; indicador de volume e brilho (também no jogo, no lugar do indicador do Steam); proteção de tela.
+- Amigos e conversas na barra lateral; teclado em seis materiais; indicador de volume e brilho próprio de cada tema: Anel de luz no Clássico, Luz no vidro no Mica e aba de blade no Moderno (também no jogo, no lugar do indicador do Steam); proteção de tela.
 
 ## Se algo der errado
 - Tela com visual estranho depois de atualizar: reinicie o Steam.
@@ -201,7 +205,7 @@ Fazem parte dos temas e ficam sempre ligados: barra de cima escondida, informaç
 - `dist/index.js` (front-end, sem etapa de compilação) e `main.py` (back-end: CSS nas outras janelas e vídeos).
 - Cada versão é um commit com a marca `vX.Y.Z`. `git checkout v1.3.55` volta ao estado anterior à limpeza.
 
-**Idioma:** o plugin fala português (Brasil) e inglês. No modo Automático ele segue o idioma do Steam; para escolher à mão, use Idioma / Language nos ajustes do plugin no Decky. As frases do próprio Steam (configurações, página do jogo, rodapés) seguem o idioma do Steam.
+**Idioma:** o plugin fala português (Brasil), inglês e espanhol. No modo Automático ele segue o idioma do Steam; para escolher à mão, use Idioma / Language nos ajustes do plugin no Decky. As frases do próprio Steam (configurações, página do jogo, rodapés) seguem o idioma do Steam.
 
 **Configurações seguras:** as suas escolhas ficam também numa cópia em `~/homebrew/settings/Xbox 360 Blades/settings.json`; se o Steam perder os dados do navegador, o plugin restaura a cópia sozinho.
 

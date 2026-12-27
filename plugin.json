@@ -1,7 +1,7 @@
 {
   "name": "Xbox 360 Blades",
   "author": "deck",
-  "flags": [],
+  "flags": ["root"],
   "api_version": 1,
   "publish": {
     "tags": ["customization"],

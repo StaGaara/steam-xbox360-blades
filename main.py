@@ -8,8 +8,12 @@ import asyncio
 import base64
 import hashlib
 import json
+import math
 import os
+import pwd
+import re
 import ssl
+import threading
 import time
 
 import aiohttp
@@ -49,7 +53,7 @@ CLEAN_JS = (
     "if(o&&s){Object.keys(o).forEach(k=>{if(k[0]==='b'){if(s.friendSettings&&typeof s.friendSettings[k]==='boolean')s.UpdateFriendSetting(k,o[k])}else s.GetClientSetting(k)[1](o[k])});"
     "localStorage.removeItem('x360blades.steamNotif')}}catch(e){}"
     "document.querySelectorAll('style[data-x3b-kb-off]').forEach(s=>{s.disabled=false;s.removeAttribute('data-x3b-kb-off')});"
-    "const ids=['x3b-skin','x3b-skin-bg','x3b-frame','x3b-inset','x3b-qamstrip','x3b-guide-css','x3b-toast','x3b-toast-css','x3b-ach','x3b-ach-css','x3b-hudm','x3b-hudm-css','x3b-gametoast-css','x3b-saver-css','x3b-hud','x3b-hud-css','x3b-hud-native','x3b-notice','x3b-notice-css','x3b-ginfo','x3b-web','x3b-fog'];"
+    "const ids=['x3b-skin','x3b-kb','x3b-skin-dlg','x3b-skin-bg','x3b-frame','x3b-inset','x3b-qamstrip','x3b-guide-css','x3b-toast','x3b-toast-css','x3b-ach','x3b-ach-css','x3b-hudm','x3b-hudm-css','x3b-lfx','x3b-lfx-css','x3b-gametoast-css','x3b-saver-css','x3b-hud','x3b-hud-css','x3b-hud-native','x3b-notice','x3b-notice-css','x3b-ginfo','x3b-web','x3b-fog'];"
     "ids.forEach(i=>{document.querySelectorAll('#'+i).forEach(e=>e.remove())});document.querySelectorAll('.x3b-cfgbars').forEach(e=>e.remove());"
     "document.querySelectorAll('[data-x3g]').forEach(e=>{e.removeAttribute('data-x3g');"
     "['background-color','background-image','border-radius','box-shadow'].forEach(p=>e.style.removeProperty(p))});"
@@ -66,43 +70,486 @@ CLEAN_JS = (
     "try{Object.keys(localStorage).filter(k=>k!=='x360blades.steamNotif'&&(k.indexOf('x360blades')===0||k.indexOf('x3b')===0)).forEach(k=>localStorage.removeItem(k))}catch(e){}}"
     "}catch(e){}return 1})(%s)"
 )
-JS_WEB = (
-    "(c=>{let s=document.getElementById('x3b-web');"
-    "if(!c){if(s)s.remove();if(window.__x3bGlass){clearInterval(window.__x3bGlass);window.__x3bGlass=0}return 0}"
-    "if(s&&s.textContent===c&&(c.indexOf('x3b-mod')<0||window.__x3bTint))return 1;"
-    "if(!s){s=document.createElement('style');s.id='x3b-web';(document.head||document.documentElement).appendChild(s)}"
-    "s.textContent=c;"
-    # tema Moderno: o azul da Steam (fundos e textos) vira a cor de destaque; a marca /*x3b-mod:#rrggbb*/ traz a cor
-    "const mm=c.match(/x3b-mod:(#[0-9a-fA-F]{6})/);if(window.__x3bTint){clearInterval(window.__x3bTint);window.__x3bTint=0}"
-    "if(mm){const acc=mm[1];const rgb=t=>{const x=t.match(/rgba?\\(([^)]+)\\)/);return x?x[1].split(',').map(parseFloat):null};"
-    "const blue=p=>p&&(p.length<4||p[3]>0.35)&&p[2]>140&&p[2]-p[0]>80&&p[2]>=p[1];"
-    # paineis azul-escuros (cartoes e barra da loja): viram vidro escuro com um toque da cor de destaque
-    "const navy=p=>p&&(p.length<4||p[3]>0.3)&&p[2]-p[0]>=12&&p[2]<=150&&p[0]*0.3+p[1]*0.59+p[2]*0.11<85;"
-    "const panels=()=>{if(!document.getElementById('x3b-web'))return;document.querySelectorAll('body div,body a,body li,body section,body nav').forEach(e=>{"
-    "if(e.dataset.x3p)return;const r=e.getBoundingClientRect();if(r.width<90||r.height<24)return;const cs=getComputedStyle(e);if(r.height>900){if(r.width>900&&cs.backgroundImage.indexOf('url(')<0&&navy(rgb(cs.backgroundColor))){e.dataset.x3p='1';e.style.setProperty('background','transparent','important')}return}"
-    "const gr=cs.backgroundImage.indexOf('gradient')>=0?(cs.backgroundImage.match(/rgba?\\([^)]+\\)/g)||[]).map(rgb):[];if(cs.backgroundImage.indexOf('url(')>=0)return;"
-    "if(navy(rgb(cs.backgroundColor))||gr.some(navy)){e.dataset.x3p='1';e.style.setProperty('background','color-mix(in srgb,'+acc+' 14%%,rgba(20,21,30,.78))','important')}})};panels();"
-    "const tint=()=>{if(!document.getElementById('x3b-web'))return;document.querySelectorAll('body a,body button,body div,body span').forEach(e=>{"
-    "if(e.dataset.x3t)return;const r=e.getBoundingClientRect();if(!r.width||r.height>140)return;const cs=getComputedStyle(e);"
-    "const bg=rgb(cs.backgroundColor),gr=cs.backgroundImage.indexOf('gradient')>=0?rgb(cs.backgroundImage):null;"
-    "if(blue(bg)||blue(gr)){e.dataset.x3t='1';e.style.setProperty('background','color-mix(in srgb,'+acc+' 66%%,#000)','important');e.style.setProperty('color','#fff','important')}"
-    "else if(blue(rgb(cs.color))){e.dataset.x3t='1';e.style.setProperty('color','color-mix(in srgb,'+acc+' 55%%,#fff)','important')}})};tint();window.__x3bTint=setInterval(()=>{panels();tint()},1000)}"
-    # paineis escuros e opacos da pagina viram vidro translucido (as classes da loja mudam, entao detecta pela cor e tamanho)
-    "if(c.indexOf('x3b-glass')<0){if(window.__x3bGlass){clearInterval(window.__x3bGlass);window.__x3bGlass=0}return 1}"
-    "if(!window.__x3bGlass){window.__x3bGlass=setInterval(()=>{if(!document.getElementById('x3b-web'))return;"
-    "document.querySelectorAll('body div,body li,body section,body button,body input,body a').forEach(e=>{"
-    "if(e.dataset.x3g)return;const r=e.getBoundingClientRect();if(r.width<120||r.height<28)return;"
-    "const cs=getComputedStyle(e);let m=cs.backgroundColor.match(/rgba?\\(([^)]+)\\)/);let p=m?m[1].split(',').map(parseFloat):null;let a=p?(p.length>3?p[3]:1):0;"
-    "if(!p||a<0.9){const gm=cs.backgroundImage.indexOf('gradient')>=0?cs.backgroundImage.match(/rgba?\\(([^)]+)\\)/):null;if(!gm||r.width<300||r.height<40)return;p=gm[1].split(',').map(parseFloat);a=p.length>3?p[3]:1;if(a<0.9)return;e.style.setProperty('background-image','none','important')}"
-    "if(p[0]*0.3+p[1]*0.59+p[2]*0.11>110)return;e.dataset.x3g='1';"
-    "const big=r.width>900&&r.height>420;"
-    "e.style.setProperty('background-color',big?'transparent':'rgba('+p[0]+','+p[1]+','+p[2]+',.5)','important');"
-    "if(!big){e.style.setProperty('border-radius','10px','important');e.style.setProperty('box-shadow','inset 0 0 0 1px rgba(255,255,255,.16)','important')}"
-    "})},1000)}"
-    "return 1})(%s)"
-)
+# visual das paginas da loja/comunidade. Roda antes de a pagina aparecer (Page.addScriptToEvaluateOnNewDocument) e tambem na que ja estiver aberta;
+# __CSS__ vira o CSS do tema ("" = tirar)
+JS_WEB = r"""(c=>{
+if(window!==window.top||!/^(store\.steampowered|steamcommunity|help\.steampowered)\.com$/.test(location.hostname))return 0;
+const D=document,W=window,H=()=>D.documentElement;
+if(W.__x3bGlass){clearInterval(W.__x3bGlass);W.__x3bGlass=0}
+let s=D.getElementById('x3b-web');
+if(s&&W.__x3bTint&&s.textContent===c)return 1;
+if(W.__x3bWebOff)W.__x3bWebOff();
+if(!c){if(s)s.remove();return 0}
+const mm=c.match(/x3b-mod:(#[0-9a-fA-F]{6})/),glassOn=c.indexOf('x3b-glass')>=0,acc='var(--x3a)',fresh=D.readyState==='loading';
+let cover=null,mo=null,timer=0,cost=0,iv=0;
+// enquanto a pagina nova carrega so aparece o fundo da blade; a animacao mostra a pagina mesmo se algo falhar
+const put=()=>{const h=H();if(!h)return false;if(!s||!s.isConnected){s=D.createElement('style');s.id='x3b-web';h.appendChild(s)}s.textContent=c;
+if(mm)h.style.setProperty('--x3a',mm[1]);
+if(fresh&&!cover){cover=D.createElement('style');cover.id='x3b-web-in';cover.textContent='body{opacity:0;animation:x3bwin .2s ease-out 2.2s forwards}@keyframes x3bwin{to{opacity:1}}';h.appendChild(cover)}return true};
+const show=()=>{if(cover){cover.textContent='body{animation:x3bwin .16s ease-out backwards}@keyframes x3bwin{from{opacity:0}to{opacity:1}}';const k=cover;cover=null;setTimeout(()=>k.remove(),400)}};
+const rgb=t=>{const x=t.match(/rgba?\(([^)]+)\)/);return x?x[1].split(',').map(parseFloat):null};
+const lum=p=>p[0]*.3+p[1]*.59+p[2]*.11;
+const blue=p=>p&&(p.length<4||p[3]>.35)&&p[2]>140&&p[2]-p[0]>80&&p[2]>=p[1];
+const navy=p=>p&&(p.length<4||p[3]>.3)&&p[2]-p[0]>=12&&p[2]<=150&&lum(p)<85;
+const set=(e,k,v)=>e.style.setProperty(k,v,'important');
+// paineis azul-escuros (cartoes e barra da loja): vidro escuro com um toque da cor de destaque
+const panels=()=>{D.querySelectorAll('body div,body a,body li,body section,body nav').forEach(e=>{
+if(e.dataset.x3p)return;const r=e.getBoundingClientRect();if(r.width<90||r.height<24)return;const cs=getComputedStyle(e);
+if(r.height>900){if(r.width>900&&cs.backgroundImage.indexOf('url(')<0&&navy(rgb(cs.backgroundColor))){e.dataset.x3p='1';set(e,'background','transparent')}return}
+if(cs.backgroundImage.indexOf('url(')>=0)return;
+const gr=cs.backgroundImage.indexOf('gradient')>=0?(cs.backgroundImage.match(/rgba?\([^)]+\)/g)||[]).map(rgb):[];
+if(navy(rgb(cs.backgroundColor))||gr.some(navy)){e.dataset.x3p='1';const fl='color-mix(in srgb,'+acc+' 14%,rgba(20,21,30,.78))';set(e,'background',r.width>=innerWidth*.97&&r.height<90?'var(--x3bar,'+fl+')':fl)}})};
+// o azul da Steam (fundos e textos) vira a cor de destaque
+const tint=()=>{D.querySelectorAll('body a,body button,body div,body span').forEach(e=>{
+if(e.dataset.x3t)return;const r=e.getBoundingClientRect();if(!r.width||r.height>140)return;const cs=getComputedStyle(e);
+const bg=rgb(cs.backgroundColor),gr=cs.backgroundImage.indexOf('gradient')>=0?rgb(cs.backgroundImage):null;
+if(blue(bg)||blue(gr)){e.dataset.x3t='1';set(e,'background','color-mix(in srgb,'+acc+' 66%,#000)');set(e,'color','#fff')}
+else if(blue(rgb(cs.color))){e.dataset.x3t='1';set(e,'color','color-mix(in srgb,'+acc+' 55%,#fff)')}})};
+// paineis escuros e opacos viram vidro translucido (as classes da loja mudam, entao detecta pela cor e tamanho)
+const glass=()=>{D.querySelectorAll('body div,body li,body section,body button,body input,body a').forEach(e=>{
+if(e.dataset.x3g)return;const r=e.getBoundingClientRect();if(r.width<120||r.height<28)return;
+const cs=getComputedStyle(e);let p=rgb(cs.backgroundColor),a=p?(p.length>3?p[3]:1):0;
+if(!p||a<.9){const g=cs.backgroundImage.indexOf('gradient')>=0?rgb(cs.backgroundImage):null;if(!g||r.width<300||r.height<40)return;p=g;a=p.length>3?p[3]:1;if(a<.9)return;set(e,'background-image','none')}
+if(lum(p)>110)return;e.dataset.x3g='1';const big=r.width>900&&r.height>420;
+set(e,'background-color',big?'transparent':'rgba('+p[0]+','+p[1]+','+p[2]+',.5)');
+if(!big){set(e,'border-radius','10px');set(e,'box-shadow','inset 0 0 0 1px rgba(255,255,255,.16)')}})};
+const pass=()=>{timer=0;if(D.hidden||!D.body||!s||!s.isConnected)return;const t=performance.now();try{if(mm){panels();tint()}if(glassOn)glass()}catch(e){}cost=performance.now()-t;
+if(cover&&(D.readyState!=='loading'||D.body.getElementsByTagName('*').length>250))show()};
+// itens novos sao pintados logo que chegam; a espera cresce com o peso da pagina para nao gastar processador
+const soon=()=>{if(!timer)timer=setTimeout(pass,Math.min(1000,Math.max(60,cost*8)))};
+const start=()=>{put();mo=new MutationObserver(soon);mo.observe(H(),{childList:true,subtree:true});if(D.readyState!=='loading')pass();else D.addEventListener('DOMContentLoaded',pass,{once:true})};
+let wait=null;
+if(H())start();else{wait=new MutationObserver(()=>{if(H()){wait.disconnect();wait=null;start()}});wait.observe(D,{childList:true})}
+D.addEventListener('visibilitychange',soon);
+iv=W.__x3bTint=setInterval(pass,1000);
+W.__x3bWebOff=()=>{clearInterval(iv);clearTimeout(timer);if(mo)mo.disconnect();if(wait)wait.disconnect();D.removeEventListener('visibilitychange',soon);const k=D.getElementById('x3b-web-in');if(k)k.remove();cover=null;W.__x3bTint=0;W.__x3bWebOff=null;
+D.querySelectorAll('[data-x3p],[data-x3t],[data-x3g]').forEach(e=>{['background','background-color','background-image','color','border-radius','box-shadow'].forEach(p=>{if(e.style.getPropertyPriority(p)||p==='background')e.style.removeProperty(p)});delete e.dataset.x3p;delete e.dataset.x3t;delete e.dataset.x3g})};
+return 1})(__CSS__)"""
+WEB_HOSTS = ("https://store.steampowered.com", "https://steamcommunity.com", "https://help.steampowered.com")
+
+
+class WebSkin:
+    """Fica ligado ao navegador da Steam e recebe um aviso quando uma pagina da loja/comunidade abre, em vez de procurar de tempos em tempos."""
+
+    def __init__(self):
+        self.css = ""
+        self.task = None
+        self.ws = None
+        self.n = 0
+        self.wait = {}      # id do pedido -> (tipo, alvo)
+        self.sessions = {}  # alvo -> [sessao, id do script de pagina nova]
+
+    def js(self):
+        return JS_WEB.replace("__CSS__", json.dumps(self.css))
+
+    async def send(self, method, params=None, session=None, kind=None, target=None):
+        self.n += 1
+        msg = {"id": self.n, "method": method, "params": params or {}}
+        if session:
+            msg["sessionId"] = session
+        if kind:
+            self.wait[self.n] = (kind, target)
+        await self.ws.send_json(msg)
+
+    async def dress(self, target):
+        """Aplica o CSS atual na pagina aberta e em todas as que vierem depois nela."""
+        sid, script = self.sessions[target]
+        if script:
+            self.sessions[target][1] = None
+            await self.send("Page.removeScriptToEvaluateOnNewDocument", {"identifier": script}, sid)
+        if self.css:
+            await self.send("Page.addScriptToEvaluateOnNewDocument", {"source": self.js()}, sid, "script", target)
+        await self.send("Runtime.evaluate", {"expression": self.js()}, sid)
+
+    async def seen(self, info):
+        target = info.get("targetId")
+        if info.get("type") != "page" or target in self.sessions or not str(info.get("url", "")).startswith(WEB_HOSTS):
+            return
+        if any(k == "attach" and t == target for k, t in self.wait.values()):
+            return
+        await self.send("Target.attachToTarget", {"targetId": target, "flatten": True}, None, "attach", target)
+
+    async def handle(self, data):
+        if "id" in data:
+            kind, target = self.wait.pop(data["id"], (None, None))
+            result = data.get("result") or {}
+            if kind == "attach" and result.get("sessionId"):
+                self.sessions[target] = [result["sessionId"], None]
+                await self.send("Page.enable", None, result["sessionId"])
+                await self.dress(target)
+            elif kind == "script" and target in self.sessions:
+                self.sessions[target][1] = result.get("identifier")
+            return
+        method, params = data.get("method"), data.get("params") or {}
+        if method in ("Target.targetCreated", "Target.targetInfoChanged"):
+            await self.seen(params.get("targetInfo") or {})
+        elif method == "Target.targetDestroyed":
+            self.sessions.pop(params.get("targetId"), None)
+        elif method == "Target.detachedFromTarget":
+            for t in [t for t, v in self.sessions.items() if v[0] == params.get("sessionId")]:
+                self.sessions.pop(t, None)
+
+    async def run(self):
+        while True:
+            try:
+                async with aiohttp.ClientSession() as session:
+                    async with session.get(DEBUG + "/json/version", timeout=aiohttp.ClientTimeout(total=5)) as response:
+                        url = (await response.json(content_type=None))["webSocketDebuggerUrl"]
+                    async with session.ws_connect(url, max_msg_size=0) as ws:
+                        self.ws, self.wait, self.sessions = ws, {}, {}
+                        await self.send("Target.setDiscoverTargets", {"discover": True})
+                        async for msg in ws:
+                            if msg.type == aiohttp.WSMsgType.TEXT:
+                                await self.handle(json.loads(msg.data))
+            except asyncio.CancelledError:
+                raise
+            except Exception as e:
+                decky.logger.info("loja: ligacao refeita (%s)", type(e).__name__)
+            finally:
+                self.ws = None
+            await asyncio.sleep(2)
+
+    async def apply(self, css):
+        changed, self.css = css != self.css, css
+        if css and (self.task is None or self.task.done()):
+            self.task = asyncio.get_event_loop().create_task(self.run())
+        elif changed and self.ws is not None:
+            for target in list(self.sessions):
+                await self.dress(target)
+
+
+_web = WebSkin()
 _applied = {}
-_applied_web = {}
+
+# ---------- luzes RGB dos analogicos (ROG Ally, Ally X, Xbox Ally) ----------
+# O kernel expoe os aneis em /sys/class/leds, mas corta cada valor em 255 e so sobra o azul; por isso a cor vai direto pelo HID.
+# O InputPlumber deixa esse hidraw sem permissao para usuarios comuns: o plugin precisa da flag "root" no plugin.json. O processo passa
+# a rodar como o usuario normal logo na carga e so volta a ser root pelo instante de abrir o aparelho.
+RGB_FILE = os.path.join(_SETTINGS_DIR, "rgb.json")
+RGB_HW_MODE = {"solid": 0x00, "breathing": 0x01, "colorcycle": 0x02, "rainbow": 0x03}
+def _led(color):
+    """Cor de tela para LED: sem desfazer a curva do sRGB ela sai desbotada; o canal mais forte vai ao maximo."""
+    v = [(int(color[i:i + 2], 16) / 255) ** 2.2 for i in (1, 3, 5)]
+    top = max(v)
+    return tuple(round(255 * x / top) for x in v) if top else (255, 255, 255)  # preto nao existe em LED: vira branco
+
+
+# os mesmos degrades do tema Moderno (M_GRAD em index.js)
+RGB_THEMES = {name: tuple(map(_led, colors)) for name, colors in {
+    "nebula": ("#4d55ea", "#bd2780"),
+    "galaxy": ("#4a2fd6", "#d12fb0"),
+    "synth": ("#e81cc4", "#ff7a18"),
+    "cyber": ("#ff2a8b", "#00d9ff"),
+    "aurora": ("#12d18e", "#7a3cff"),
+    "ocean": ("#00c6ff", "#2447e0"),
+    "sunset": ("#ff7e29", "#e8247a"),
+    "lava": ("#ff1f2f", "#ff9d00"),
+    "ember": ("#d8002c", "#5a0f9c"),
+    "emerald": ("#2fd66b", "#0a8fa8"),
+    "frost": ("#35d6f5", "#8f7bff"),
+    "candy": ("#ff6fcf", "#6fa8ff"),
+}.items()}
+RGB_SOFT = ("strobe", "comet", "flash", "fire", "xbox") + tuple(RGB_THEMES)
+RGB_EFFECTS = tuple(RGB_HW_MODE) + RGB_SOFT
+RGB_SIDES = {"all": (1, 2, 3, 4), "left": (1, 2), "right": (3, 4)}
+RGB_FPS = 15
+
+_ROOT = os.geteuid() == 0
+if _ROOT:
+    _owner = pwd.getpwuid(os.stat(_HOME).st_uid)
+    os.initgroups(_owner.pw_name, _owner.pw_gid)
+    os.setegid(_owner.pw_gid)
+    os.seteuid(_owner.pw_uid)
+
+
+def _open_as_root(path):
+    if not _ROOT:
+        return os.open(path, os.O_RDWR | os.O_CLOEXEC)
+    user = os.geteuid()
+    os.seteuid(0)
+    try:
+        return os.open(path, os.O_RDWR | os.O_CLOEXEC)
+    finally:
+        os.seteuid(user)
+
+
+def _clamp8(v):
+    return max(0, min(255, round(v)))
+
+
+def _find_rgb_node():
+    """hidraw da ASUS cujo descritor tem a pagina 0xFF31 e o relatorio 0x5D (Aura)."""
+    base = "/sys/class/hidraw"
+    try:
+        names = sorted(os.listdir(base))
+    except OSError:
+        return None
+    for name in names:
+        try:
+            with open(os.path.join(base, name, "device", "uevent"), encoding="utf8") as f:
+                if ":00000B05:" not in f.read().upper():
+                    continue
+            with open(os.path.join(base, name, "device", "report_descriptor"), "rb") as f:
+                desc = f.read()
+        except OSError:
+            continue
+        if b"\x06\x31\xff" in desc and b"\x85\x5d" in desc:
+            return "/dev/" + name
+    return None
+
+
+def _blend(palette, pos):
+    """Cor na posicao pos (0 a 1, circular) da paleta, com passagem suave."""
+    pos = pos % 1 * len(palette)
+    i = int(pos)
+    k = pos - i
+    k = k * k * (3 - 2 * k)
+    a, b = palette[i % len(palette)], palette[(i + 1) % len(palette)]
+    return tuple(x + (y - x) * k for x, y in zip(a, b))
+
+
+def _waves(t, *freqs):
+    """Oscilacao de 0 a 1 que nao parece repetir: soma de senos de ritmos sem relacao entre si."""
+    return 0.5 + sum(math.sin(t * f) for f in freqs) / (2 * len(freqs))
+
+
+def _packet(*values):
+    return bytes(values) + bytes(64 - len(values))
+
+
+class RgbLeds:
+    def __init__(self):
+        self.fd = None
+        self.mode = None
+        self.reason = "none"
+        self.task = None
+        self.watch = None
+        self.cfg = {"enabled": False, "r": 0, "g": 120, "b": 255, "brightness": 80, "effect": "solid", "speed": 50, "zone": "all",
+                    "sync": False, "colors": ["#46d62c"]}  # Sync RGB: as cores do tema em uso, enviadas pelo painel
+        self.tint = None
+
+    def load(self):
+        try:
+            with open(RGB_FILE, encoding="utf8") as f:
+                self.update(json.load(f))
+            return True
+        except (OSError, ValueError):
+            return False
+
+    def save(self):
+        try:
+            os.makedirs(_SETTINGS_DIR, exist_ok=True)
+            with open(RGB_FILE + ".tmp", "w", encoding="utf8") as f:
+                json.dump(self.cfg, f)
+            os.replace(RGB_FILE + ".tmp", RGB_FILE)
+        except OSError as e:
+            decky.logger.warning("rgb: nao salvou: %s", e)
+
+    def update(self, new):
+        c = self.cfg
+        if new.get("enabled") is not None:
+            c["enabled"] = bool(new["enabled"])
+        for key, top in (("r", 255), ("g", 255), ("b", 255), ("brightness", 100), ("speed", 100)):
+            if new.get(key) is not None:
+                c[key] = max(0, min(top, int(new[key])))
+        if new.get("sync") is not None:
+            c["sync"] = bool(new["sync"])
+        colors = new.get("colors")
+        if isinstance(colors, list) and 0 < len(colors) < 3 and all(isinstance(x, str) and re.fullmatch("#[0-9a-fA-F]{6}", x) for x in colors):
+            c["colors"] = colors
+        if new.get("effect") in RGB_EFFECTS:
+            c["effect"] = new["effect"]
+        if new.get("zone") in RGB_SIDES:
+            c["zone"] = new["zone"]
+
+    def state(self):
+        return {"available": self.open(), "reason": self.reason, **self.cfg}
+
+    def open(self):
+        if self.fd is not None:
+            return True
+        node = _find_rgb_node()
+        if not node:
+            self.reason = "none"
+            return False
+        try:
+            self.fd = _open_as_root(node)
+        except OSError as e:
+            self.reason = "permission" if isinstance(e, PermissionError) else "error"
+            return False
+        self.reason = "ok"
+        self.mode = None
+        return True
+
+    def close(self):
+        if self.fd is not None:
+            try:
+                os.close(self.fd)
+            except OSError:
+                pass
+        self.fd = None
+
+    def write(self, packets):
+        for attempt in (0, 1):  # depois de suspender o aparelho reaparece: reabre uma vez
+            if not self.open():
+                return False
+            try:
+                for p in packets:
+                    os.write(self.fd, p)
+                return True
+            except OSError as e:
+                self.reason = "error"
+                self.close()
+                if attempt:
+                    decky.logger.warning("rgb: falha ao escrever: %s", e)
+        return False
+
+    def zones(self, colors, mode=0x00, speed=0x00):
+        return [_packet(0x5D, 0xB3, z, mode, *(colors.get(z) or (0, 0, 0)), speed) for z in RGB_SIDES["all"]]
+
+    def begin(self, level, packets):
+        """Troca de modo: energia, aperto de mao do firmware, brilho, zonas e gravacao."""
+        return self.write([_packet(0x5A, 0xD1, 0x09, 0x01, 0x02), _packet(0x5D, *b"ASUS Tech.Inc."),
+                           _packet(0x5A, 0xBA, 0xC5, 0xC4, level), *packets, _packet(0x5D, 0xB5), _packet(0x5D, 0xB4)])
+
+    def scaled(self, k=1.0, color=None):
+        k *= self.cfg["brightness"] / 100
+        return tuple(_clamp8(c * k) for c in color or (self.cfg["r"], self.cfg["g"], self.cfg["b"]))
+
+    def apply(self, force=False):
+        if self.task:
+            self.task.cancel()
+            self.task = None
+        if force:
+            self.mode = None
+        c = self.cfg
+        sides = RGB_SIDES[c["zone"]]
+        if not c["enabled"]:
+            self.mode = None
+            return self.begin(0, self.zones({}))
+        if c["sync"] or c["effect"] in RGB_SOFT:
+            self.mode = None
+            ok = self.begin(3, self.zones({}))
+            if ok:
+                self.task = asyncio.get_running_loop().create_task(self.animate())
+            return ok
+        if c["effect"] == "solid":
+            packets = self.zones({z: self.scaled() for z in sides})
+            if self.mode == "solid":
+                return self.write([*packets, _packet(0x5D, 0xB5)])
+            ok = self.begin(3, packets)
+        else:
+            level = 0 if c["brightness"] == 0 else 1 if c["brightness"] <= 33 else 2 if c["brightness"] <= 66 else 3
+            speed = 0xE1 if c["speed"] < 34 else 0xEB if c["speed"] < 67 else 0xF5
+            packets = [_packet(0x5D, 0xB3, z, RGB_HW_MODE[c["effect"]], c["r"], c["g"], c["b"], speed) if z in sides
+                       else _packet(0x5D, 0xB3, z) for z in RGB_SIDES["all"]]
+            ok = self.begin(level, packets)
+        self.mode = c["effect"] if ok else None
+        return ok
+
+    def drift(self, t, pace, sides, palette):
+        """Degrade que passeia devagar: cada anel mostra as duas cores, um espelho do outro, com um brilho que respira de leve."""
+        pos = t * (0.03 + 0.17 * pace)
+        return {z: self.scaled(1 - 0.3 * _waves(t * (0.5 + pace) + i * 2.1, 1.0, 1.73), _blend(palette, pos + (0.5 if z in (2, 3) else 0)))
+                for i, z in enumerate(sides)}
+
+    def frame(self, t):
+        c = self.cfg
+        sides = RGB_SIDES[c["zone"]]
+        pace = c["speed"] / 100
+        if c["sync"]:
+            goal = [_led(x) for x in (c["colors"][0], c["colors"][-1])]
+            # troca de cor do tema: chega na nova em cerca de um segundo, sem corte
+            self.tint = [tuple(a + (b - a) * 0.2 for a, b in zip(x, y)) for x, y in zip(self.tint or goal, goal)]
+            return self.drift(t, pace, sides, self.tint)
+        if c["effect"] == "strobe":  # no maximo 3 piscadas por segundo (limite seguro para fotossensibilidade)
+            on = (t * (1 + 2 * pace)) % 1 < 0.5
+            return {z: self.scaled(1.0 if on else 0.0) for z in sides}
+        if c["effect"] == "flash":
+            return {z: self.scaled((1 - (t * (0.4 + 0.8 * pace)) % 1) ** 2) for z in sides}
+        if c["effect"] in RGB_THEMES:
+            return self.drift(t, pace, sides, RGB_THEMES[c["effect"]])
+        if c["effect"] == "fire":
+            out = {}
+            for i, z in enumerate(sides):
+                heat = _waves(t * (2 + 4 * pace) + i * 7.3, 1.0, 2.31, 3.77)
+                out[z] = self.scaled(0.35 + 0.65 * heat, (255, 15 + 75 * heat, 0))
+            return out
+        if c["effect"] == "xbox":  # anel de luz do 360: os quadrantes acendem em volta, ficam todos acesos e recomecam
+            step = (t * (0.18 + 0.32 * pace)) % 1 * 10
+            return {z: self.scaled(0.08 + 0.92 * max(0.0, min(1.0, step - i * 4 / len(sides), 10 - step)), (20, 255, 0)) for i, z in enumerate(sides)}
+        pos = (t * (0.5 + 1.5 * pace)) % 1 * len(sides)
+        return {z: self.scaled(max(0.0, 1 - ((pos - i) % len(sides)) / 1.6)) for i, z in enumerate(sides)}
+
+    async def animate(self):
+        start, last = time.monotonic(), None
+        while True:
+            packets = self.zones(self.frame(time.monotonic() - start))
+            if packets != last and not self.write([*packets, _packet(0x5D, 0xB5)]):
+                return
+            last = packets
+            await asyncio.sleep(1 / RGB_FPS)
+
+    async def watch_resume(self):
+        """O firmware esquece a cor ao suspender; a diferenca entre os dois relogios cresce exatamente nesse caso."""
+        asleep = time.clock_gettime(time.CLOCK_BOOTTIME) - time.monotonic()
+        while True:
+            await asyncio.sleep(3)
+            now = time.clock_gettime(time.CLOCK_BOOTTIME) - time.monotonic()
+            if now - asleep > 1:
+                asleep = now
+                self.close()
+                self.apply(force=True)
+
+    def start(self):
+        if self.load():
+            self.apply(force=True)
+        self.watch = asyncio.get_running_loop().create_task(self.watch_resume())
+
+    def stop(self):
+        for task in (self.task, self.watch):
+            if task:
+                task.cancel()
+        self.task = self.watch = None
+        self.close()
+
+
+_rgb = RgbLeds()
+
+
+def _calm_reader():
+    """Ao parar um plugin, o Decky fecha o canal e a rotina que o escuta passa a ler o fim dele em um laco sem pausa. As vezes o laco
+    comeca antes do aviso de encerrar, que entao nunca e atendido (nem o _unload roda). Canal terminado nao traz mais nada: a segunda
+    leitura fica parada e deixa o resto do processo trabalhar. Vale so para o processo deste plugin."""
+    original = asyncio.StreamReader.readuntil
+
+    async def readuntil(self, *args, **kwargs):
+        if self.at_eof():
+            if getattr(self, "_x3b_ended", False):
+                await asyncio.Event().wait()
+            self._x3b_ended = True
+        return await original(self, *args, **kwargs)
+    asyncio.StreamReader.readuntil = readuntil
+
+
+_calm_reader()
+
+
+def _apart(job, limit):
+    """Faz a limpeza de saida em outra thread, com loop proprio, e espera por ela sem devolver a vez ao loop do Decky:
+    ao parar um plugin, o Decky fecha o canal e a rotina que o escuta passa a girar sem pausa; nenhum "await" daqui voltaria
+    antes de o processo ser morto (5 s), e o _uninstall nem chegava a ser chamado."""
+    async def limited():
+        await asyncio.wait_for(job(), limit)
+
+    def run():
+        try:
+            asyncio.run(limited())
+        except Exception as e:
+            decky.logger.warning("saida: %s", type(e).__name__)
+    t = threading.Thread(target=run, daemon=True)
+    t.start()
+    t.join(limit + 0.4)
 
 
 async def _evaluate(session, ws_url, expression):
@@ -128,7 +575,8 @@ async def _value(session, ws_url, expression, wait=False):
 
 
 # vitrine da Loja (tema Moderno): lista publica da loja Steam; o pedido nao leva nenhum dado do usuario
-STORE_URL = "https://store.steampowered.com/api/featuredcategories?cc=br&l=%s"
+# sem "cc" a propria loja usa o pais da conexao: precos e moeda certos em qualquer lugar
+STORE_URL = "https://store.steampowered.com/api/featuredcategories?l=%s"
 STORE_KEYS = ("specials", "top_sellers", "new_releases", "coming_soon")
 STORE_TTL = 1800
 _store = {"at": 0.0, "data": None, "lang": ""}
@@ -155,115 +603,14 @@ def _store_items(block):
         seen.add(appid)
         out.append({"id": appid, "name": str(name)[:120], "img": img, "off": int(it.get("discount_percent") or 0),
                     "old": int(it.get("original_price") or 0), "price": int(it.get("final_price") or 0),
-                    "cur": str(it.get("currency") or "BRL")[:4]})
+                    "cur": str(it.get("currency") or "")[:4]})
     return out[:10]
 
 
-# video de abertura: a pessoa deixa um .webm em Downloads ou Videos e escolhe no plugin. Ele vira o
-# deck_startup.webm do Steam; o que havia antes (arquivo ou atalho) e guardado e volta na opcao "como estava".
-MOVIE_DIR = os.path.join(_HOME, ".local", "share", "Steam", "config", "uioverrides", "movies")
-MOVIE = os.path.join(MOVIE_DIR, "deck_startup.webm")
-MOVIE_BACKUP = MOVIE + ".antes-do-blades"
-BOOT_STATE = os.path.join(_SETTINGS_DIR, "boot.json")
-BLANK_MOVIE = "GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZwEAAAAAAAJnEU2bdLpNu4tTq4QVSalmU6yBoU27i1OrhBZUrmtTrIHYTbuMU6uEElTDZ1OsggEnTbuMU6uEHFO7a1OsggJR7AEAAAAAAABZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVSalmsirXsYMPQkBNgI1MYXZmNjIuMTIuMTAyV0GNTGF2ZjYyLjEyLjEwMkSJiEBZAAAAAAAAFlSua8quAQAAAAAAAEHXgQFzxYjkMMuGLrTle5yBACK1nIN1bmSIgQCGhVZfVlA5g4EBI+ODhAX14QDgkrCCBQC6ggMgmoECVbCEVbmBARJUw2dAgHNzoGPAgGfImkWjh0VOQ09ERVJEh41MYXZmNjIuMTIuMTAyc3PaY8CLY8WI5DDLhi605XtnyKVFo4dFTkNPREVSRIeYTGF2YzYyLjI4LjEwMiBsaWJ2cHgtdnA5Z8ihRaOIRFVSQVRJT05Eh5MwMDowMDowMC4xMDAwMDAwMDAAH0O2dUCe54EAo0CYgQAAgIJJg0IAT/Ax9gA4JBwYShgAKGH2OvpALmj/SoAAAAAbZxqa+OCw1ksFVJYKpSvVSleplK5TJbNZyBQAAAAAG2camvjgsNZLBVSWCqUr1UpXqZSuUyWzWcgUAAAAABtnGpr44LDWSwVUlgqlK9VKV6mUrlMls1nIFABnGpr44LDWSwVUlgqlK9VKV6mUrlMls1nIFAAcU7trkbuPs4EAt4r3gQHxggGt8IED"
-
-
-# o video que vem com o plugin: ligado por padrao ("blades") ate a pessoa escolher outra opcao
-BUNDLED_MOVIE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "dist", "assets", "abertura.webm")
-
-
-def _boot_default():
-    # primeira vez: aplica o video do Blades (com o Animation Changer instalado, quem manda no video e ele)
-    if not os.path.exists(BOOT_STATE) and os.path.exists(BUNDLED_MOVIE) and not _has_animation_changer():
-        _boot_apply("blades")
-
-
-def _boot_files():
-    found = {}
-    for folder in ("Downloads", "Videos", "Vídeos"):
-        base = os.path.join(_HOME, folder)
-        try:
-            for name in sorted(os.listdir(base)):
-                path = os.path.join(base, name)
-                if name.lower().endswith(".webm") and os.path.isfile(path):
-                    found.setdefault(name, path)
-        except OSError:
-            pass
-    return found
-
-
-def _boot_current():
-    try:
-        with open(BOOT_STATE, encoding="utf-8") as f:
-            return str(json.load(f).get("current", ""))
-    except (OSError, ValueError, AttributeError):
-        return ""
-
-
-def _has_animation_changer():
-    base = os.path.join(_HOME, "homebrew", "plugins")
-    try:
-        names = os.listdir(base)
-    except OSError:
-        return False
-    for name in names:
-        try:
-            with open(os.path.join(base, name, "plugin.json"), encoding="utf-8") as f:
-                if json.load(f).get("name") == "Animation Changer":
-                    return True
-        except (OSError, ValueError, AttributeError):
-            pass
-    return False
-
-
-def _boot_info():
-    return json.dumps({"current": _boot_current(), "files": list(_boot_files()), "ac": _has_animation_changer()})
-
-
-def _boot_apply(choice):
-    active = _boot_current() != ""
-    if choice == "":
-        if active:
-            if os.path.lexists(MOVIE):
-                os.remove(MOVIE)
-            if os.path.lexists(MOVIE_BACKUP):
-                os.replace(MOVIE_BACKUP, MOVIE)
-        os.makedirs(os.path.dirname(BOOT_STATE), exist_ok=True)
-        with open(BOOT_STATE, "w", encoding="utf-8") as f:
-            json.dump({"current": ""}, f)
-        return
-    if choice == "none":
-        data = base64.b64decode(BLANK_MOVIE)
-    else:
-        with open(BUNDLED_MOVIE if choice == "blades" else _boot_files()[choice], "rb") as f:
-            data = f.read()
-    os.makedirs(MOVIE_DIR, exist_ok=True)
-    os.makedirs(os.path.dirname(BOOT_STATE), exist_ok=True)
-    tmp = MOVIE + ".tmp"
-    with open(tmp, "wb") as f:
-        f.write(data)
-    if not active and os.path.lexists(MOVIE):
-        os.replace(MOVIE, MOVIE_BACKUP)
-    # os.replace troca o proprio atalho, sem escrever no arquivo para onde ele aponta
-    os.replace(tmp, MOVIE)
-    with open(BOOT_STATE, "w", encoding="utf-8") as f:
-        json.dump({"current": choice}, f)
-
-
 class Plugin:
-    async def boot_info(self) -> str:
-        return _boot_info()
-
-    async def boot_set(self, choice: str) -> str:
-        try:
-            _boot_apply(str(choice))
-        except (OSError, KeyError) as e:
-            decky.logger.error("video de abertura: %s", e)
-        return _boot_info()
-
     async def store_featured(self, lang: str = "brazilian") -> dict:
         """Ofertas, mais vendidos, lancamentos e em breve (com capa e preco), guardados por 30 minutos."""
-        lang = "english" if lang == "english" else "brazilian"
+        lang = lang if lang in ("english", "spanish", "latam") else "brazilian"
         if _store["data"] and _store["lang"] == lang and time.time() - _store["at"] < STORE_TTL:
             return _store["data"]
         try:
@@ -282,16 +629,16 @@ class Plugin:
 
     async def _main(self):
         _applied.clear()
-        try:
-            _boot_default()
-        except (OSError, KeyError) as e:
-            decky.logger.error("video de abertura: %s", e)
         self._runner = None
         try:
             os.makedirs(VIDEO_DIR, exist_ok=True)
             await self._start_video_server()
         except Exception:
             pass
+        try:
+            _rgb.start()
+        except Exception as e:
+            decky.logger.warning("rgb: %s", e)
 
     async def _start_video_server(self):
         async def handler(request):
@@ -309,6 +656,18 @@ class Plugin:
         await runner.setup()
         await web.TCPSite(runner, "127.0.0.1", VIDEO_PORT).start()
         self._runner = runner
+
+    # modo jogo (gamescope) ou modo desktop
+    async def game_mode(self) -> bool:
+        for pid in os.listdir("/proc"):
+            if pid.isdigit():
+                try:
+                    with open("/proc/" + pid + "/comm") as f:
+                        if f.read().startswith("gamescope"):
+                            return True
+                except OSError:
+                    pass
+        return False
 
     async def load_settings(self) -> str:
         """Copia das configuracoes (texto JSON) ou vazio."""
@@ -344,48 +703,33 @@ class Plugin:
 
     async def _unload(self):
         # recarregar/atualizar: so tira o CSS das janelas (a frente reaplica); a remocao total fica em _uninstall
-        # tem de ser rapido: o Decky mata o plugin se o _unload passar de 5 s
-        try:
-            if getattr(self, "_runner", None):
-                await asyncio.wait_for(self._runner.cleanup(), 2)
-        except Exception:
-            pass
-        for coro in (self.apply_menu_skin(""), self.apply_web_skin("")):
-            try:
-                await asyncio.wait_for(coro, 2)
-            except Exception:
-                pass
+        # o servidor de videos e a ligacao com a loja caem sozinhos com o processo
+        _rgb.stop()
+        _apart(lambda: asyncio.gather(self.apply_menu_skin(""), self.undress_web(), return_exceptions=True), 1.5)
 
     async def _uninstall(self):
         # plugin removido: apaga todos os resquicios do tema e das configuracoes em todas as janelas do Steam
-        try:
-            await asyncio.wait_for(self.cleanup_all(True), 4)
-        except Exception:
-            pass
-        try:
-            if _boot_current():
-                _boot_apply("")  # devolve o video que a pessoa tinha
-            if os.path.exists(BOOT_STATE):
-                os.remove(BOOT_STATE)
-        except Exception:
-            pass
+        _apart(lambda: self.cleanup_all(True), 2.5)
+
+    async def undress_web(self):
+        """Tira o visual das paginas da loja/comunidade abertas (as proximas ja vem sem: o script morre com a ligacao)."""
+        js = JS_WEB.replace("__CSS__", json.dumps(""))
+        async with aiohttp.ClientSession() as session:
+            async with session.get(DEBUG + "/json") as response:
+                targets = await response.json()
+            await asyncio.gather(*(_evaluate(session, t["webSocketDebuggerUrl"], js) for t in targets
+                                   if t.get("webSocketDebuggerUrl") and str(t.get("url", "")).startswith(WEB_HOSTS)), return_exceptions=True)
 
     async def cleanup_all(self, purge: bool = False) -> bool:
         try:
-            timeout = aiohttp.ClientTimeout(total=20)
-            async with aiohttp.ClientSession(timeout=timeout) as session:
+            js = CLEAN_JS % json.dumps(bool(purge))
+            async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=20)) as session:
                 async with session.get(DEBUG + "/json") as response:
                     targets = await response.json()
-                for target in targets:
-                    ws_url = target.get("webSocketDebuggerUrl")
-                    if target.get("type") != "page" or not ws_url:
-                        continue
-                    try:
-                        await asyncio.wait_for(_evaluate(session, ws_url, CLEAN_JS % json.dumps(bool(purge))), 1.5)
-                    except Exception:
-                        pass
+                # todas as janelas ao mesmo tempo: uma que nao responda nao atrasa as outras
+                await asyncio.gather(*(asyncio.wait_for(_evaluate(session, t["webSocketDebuggerUrl"], js), 1.5) for t in targets
+                                       if t.get("type") == "page" and t.get("webSocketDebuggerUrl")), return_exceptions=True)
             _applied.clear()
-            _applied_web.clear()
             return True
         except Exception:
             return False
@@ -435,27 +779,27 @@ class Plugin:
         return -1
 
     async def apply_web_skin(self, css: str) -> bool:
-        """Recorte curvo das paginas web em tela cheia (loja, comunidade) para que fiquem encaixadas entre as blades."""
-        digest = hashlib.sha1(css.encode("utf-8")).hexdigest() if css else ""
+        """Visual do tema nas paginas da loja, da comunidade e da ajuda ("" = tirar)."""
         try:
-            timeout = aiohttp.ClientTimeout(total=6)
-            async with aiohttp.ClientSession(timeout=timeout) as session:
-                async with session.get(DEBUG + "/json") as response:
-                    targets = await response.json()
-                alive = set()
-                for target in targets:
-                    url = str(target.get("url", ""))
-                    if target.get("type") != "page" or not (url.startswith("https://store.steampowered.com") or url.startswith("https://steamcommunity.com") or url.startswith("https://help.steampowered.com")):
-                        continue
-                    tid = target.get("id")
-                    ws_url = target.get("webSocketDebuggerUrl")
-                    if not tid or not ws_url:
-                        continue
-                    alive.add(tid)
-                    if await _evaluate(session, ws_url, JS_WEB % json.dumps(css)):
-                        _applied_web[tid] = digest
-                for stale in [t for t in _applied_web if t not in alive]:
-                    _applied_web.pop(stale, None)
+            await _web.apply(css or "")
             return True
         except Exception:
             return False
+
+    async def rgb_info(self) -> dict:
+        """Configuracao das luzes e se o aparelho pode ser controlado (reason: ok, none, permission, error)."""
+        return _rgb.state()
+
+    async def rgb_set(self, enabled=None, r=None, g=None, b=None, brightness=None, effect=None, speed=None, zone=None, sync=None) -> dict:
+        """Muda as luzes, aplica e salva."""
+        _rgb.update({"enabled": enabled, "r": r, "g": g, "b": b, "brightness": brightness, "effect": effect, "speed": speed, "zone": zone, "sync": sync})
+        _rgb.apply()
+        _rgb.save()
+        return _rgb.state()
+
+    async def rgb_theme(self, colors, keep=True) -> bool:
+        """Sync RGB: recebe as cores do tema (uma ou duas, "#rrggbb"); a animacao em curso passa para elas sozinha."""
+        _rgb.update({"colors": colors})
+        if keep:
+            _rgb.save()
+        return True
