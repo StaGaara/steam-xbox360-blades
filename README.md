@@ -4,8 +4,9 @@
 ![Platform](https://img.shields.io/badge/Decky%20Loader-SteamOS%20%7C%20Windows%20(exp.)-1b2838?style=for-the-badge)
 ![License](https://img.shields.io/badge/license-GPL--3.0-blue?style=for-the-badge)
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-Apoiar%20%2F%20Support-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/stagaaractba)
+[![YouTube](https://img.shields.io/badge/YouTube-STA%20Gaara-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=32swnB-BU8s)
 
-[🇧🇷 Português](#-português) • [🇺🇸 English](#-english) • [📸 Imagens / Showcase](#-imagens--visual-showcase) • [📥 Download (v2.56.1)](https://github.com/StaGaara/steam-xbox360-blades/releases/latest)
+[🇧🇷 Português](#-português) • [🇺🇸 English](#-english) • [🎬 Vídeo](#-vídeo--video-showcase) • [📸 Imagens](#-imagens--visual-showcase) • [📥 Download (v2.56.1)](https://github.com/StaGaara/steam-xbox360-blades/releases/latest)
 
 ---
 
@@ -104,6 +105,14 @@ Likes, comments and suggestions help a lot too. 💚
 Fan project, not affiliated with Microsoft or Valve.
 Third-party material: MC360 (Team Blackbolt), DashX360, 360dashes and XBOX360 Achievement (Kai Schtrom).
 Modern theme inspired by Elliot Parker's "Blades Reimagined". Keyboards inspired by Hooandee's themes.
+
+---
+
+## 🎬 Vídeo / Video Showcase
+
+Clique na imagem abaixo para assistir ao vídeo no canal [**STA Gaara**](https://www.youtube.com/@stagaara) / Click below to watch the video on YouTube:
+
+[![Criei o Tema Xbox 360 Blades para SteamOS / Big Picture!](https://i.ytimg.com/vi/32swnB-BU8s/maxresdefault.jpg)](https://www.youtube.com/watch?v=32swnB-BU8s)
 
 ---
 
