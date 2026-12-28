@@ -1,12 +1,12 @@
 # Xbox 360 Blades — Steam / Decky Loader
 
-![Version](https://img.shields.io/badge/version-2.56.1-107C10?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-2.56.3-107C10?style=for-the-badge)
 ![Platform](https://img.shields.io/badge/Decky%20Loader-SteamOS%20%7C%20Windows%20(exp.)-1b2838?style=for-the-badge)
 ![License](https://img.shields.io/badge/license-GPL--3.0-blue?style=for-the-badge)
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-Apoiar%20%2F%20Support-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/stagaaractba)
 [![YouTube](https://img.shields.io/badge/YouTube-STA%20Gaara-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=32swnB-BU8s)
 
-[🇧🇷 Português](#-português) • [🇺🇸 English](#-english) • [🎬 Vídeo](#-vídeo--video-showcase) • [📸 Imagens](#-imagens--visual-showcase) • [📥 Download (v2.56.1)](https://github.com/StaGaara/steam-xbox360-blades/releases/latest)
+[🇧🇷 Português](#-português) • [🇺🇸 English](#-english) • [🎬 Vídeo](#-vídeo--video-showcase) • [📸 Imagens](#-imagens--visual-showcase) • [📥 Download (v2.56.3)](https://github.com/StaGaara/steam-xbox360-blades/releases/latest)
 
 ---
 

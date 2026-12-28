@@ -250,6 +250,9 @@ Object.assign(EN, {"conecte o carregador":"plug in the charger","Progresso":"Pro
 EN_RULES.unshift([/^(\d+) raras?$/, "$1 rare"], [/^(\d+) completos$/, "$1 complete"], [/^(\d+) downloads concluídos$/, "$1 downloads complete"]);
 // tela Animacoes (o que ja existia nos dicionarios fica como estava)
 { const add = (o, n) => Object.keys(n).forEach((k) => { if (!(k in o)) o[k] = n[k]; }); add(EN, {"Dados na biblioteca": "Library details", "Clássico: estojo com o disco. Mica: blade de vidro. Moderno: arte no topo": "Classic: game case with the disc. Mica: glass blade. Modern: art at the top", "Animações": "Animations", "Volume, brilho e bateria de cada tema, com prévia": "Volume, brightness and battery for each theme, with a preview", "Volume e brilho": "Volume and brightness", "Usar": "Use", "Cheia": "Full", "Metade": "Half", "Fraca": "Low", "Carregando": "Charging", "Mudo": "Muted", "mudo": "muted", "Anel de luz": "Ring of light", "O botão de ligar do console: cada quarto do anel vale 25%": "The console power button: each quarter of the ring is 25%", "Blade de volume": "Volume blade", "Uma blade a mais desliza da lateral e enche de luz": "An extra blade slides in from the side and fills with light", "Bandeja de disco": "Disc tray", "O disco gira e as trilhas acendem do centro para fora": "The disc spins and its tracks light up from the center out", "Luz no vidro": "Light in the glass", "Uma barra de vidro com a luz do tema por trás": "A glass bar with the theme light behind it", "Cinco blades": "Five blades", "Cada blade vale 20% e acende na sua vez": "Each blade is 20% and lights up in turn", "Contorno aceso": "Glowing outline", "O brilho do item escolhido vira o medidor": "The glow of the selected item becomes the gauge", "Feixe no topo": "Beam at the top", "A luz abre do centro para os lados, colada no topo da tela": "Light spreads from the center to the sides, along the top of the screen", "Aba acesa": "Glowing tab", "O contorno da aba, no canto de cima, mostra o volume": "The outline of the tab in the top corner shows the volume", "Blade neon": "Neon blade", "Uma blade entra pela direita e a luz sobe pela borda": "A blade slides in from the right and light climbs its edge", "Equalizador de blades": "Blade equalizer", "Quinze lâminas curvas acendem e dançam quando você mexe": "Fifteen curved blades light up and dance as you change it", "Card neon": "Neon card", "Um card com a arte do jogo: o neon dá a volta na borda": "A card with the game art: neon runs around its border", "Bateria prateada": "Silver battery", "O corpo prateado e as quatro barras do 360": "The silver body and four bars of the 360", "Lâminas de vidro": "Glass blades", "Quatro blades de vidro que acendem uma a uma": "Four glass blades that light up one by one", "Cápsula de vidro": "Glass capsule", "Um tubo de vidro com a cor do tema dentro": "A glass tube with the theme color inside", "Anel aceso": "Glowing ring", "O anel de luz se fecha conforme a carga": "The ring of light closes as it charges", "Curva da blade": "Blade curve", "O contorno tem a curva das blades e enche com a cor do tema": "The outline has the curve of the blades and fills with the theme color", "Número dentro": "Number inside", "A porcentagem fica dentro da bateria": "The percentage sits inside the battery", "Feixe de luz": "Light beam", "Um feixe de luz embaixo da porcentagem": "A beam of light under the percentage"}); add(ES, {"Dados na biblioteca": "Datos en biblioteca", "Clássico: estojo com o disco. Mica: blade de vidro. Moderno: arte no topo": "Clásico: caja del juego con el disco. Mica: blade de vidrio. Moderno: arte superior", "Animações": "Animaciones", "Volume, brilho e bateria de cada tema, com prévia": "Volumen, brillo y batería de cada tema, con vista previa", "Volume e brilho": "Volumen y brillo", "Usar": "Usar", "Cheia": "Llena", "Metade": "Mitad", "Fraca": "Baja", "Carregando": "Cargando", "Mudo": "Silencio", "mudo": "silencio", "Anel de luz": "Anillo de luz", "O botão de ligar do console: cada quarto do anel vale 25%": "El botón de encendido de la consola: cada cuarto del anillo es un 25%", "Blade de volume": "Blade de volumen", "Uma blade a mais desliza da lateral e enche de luz": "Una blade más se desliza desde el lado y se llena de luz", "Bandeja de disco": "Bandeja de disco", "O disco gira e as trilhas acendem do centro para fora": "El disco gira y las pistas se encienden del centro hacia afuera", "Luz no vidro": "Luz en el vidrio", "Uma barra de vidro com a luz do tema por trás": "Una barra de vidrio con la luz del tema detrás", "Cinco blades": "Cinco blades", "Cada blade vale 20% e acende na sua vez": "Cada blade es un 20% y se enciende por turno", "Contorno aceso": "Contorno encendido", "O brilho do item escolhido vira o medidor": "El brillo del elemento elegido se vuelve el medidor", "Feixe no topo": "Haz superior", "A luz abre do centro para os lados, colada no topo da tela": "La luz se abre del centro a los lados, pegada al borde superior", "Aba acesa": "Pestaña encendida", "O contorno da aba, no canto de cima, mostra o volume": "El contorno de la pestaña, en la esquina superior, muestra el volumen", "Blade neon": "Blade neón", "Uma blade entra pela direita e a luz sobe pela borda": "Una blade entra por la derecha y la luz sube por el borde", "Equalizador de blades": "Ecualizador de blades", "Quinze lâminas curvas acendem e dançam quando você mexe": "Quince láminas curvas se encienden y bailan cuando lo cambias", "Card neon": "Tarjeta neón", "Um card com a arte do jogo: o neon dá a volta na borda": "Una tarjeta con el arte del juego: el neón recorre el borde", "Bateria prateada": "Batería plateada", "O corpo prateado e as quatro barras do 360": "El cuerpo plateado y las cuatro barras del 360", "Lâminas de vidro": "Láminas de vidrio", "Quatro blades de vidro que acendem uma a uma": "Cuatro blades de vidrio que se encienden una a una", "Cápsula de vidro": "Cápsula de vidrio", "Um tubo de vidro com a cor do tema dentro": "Un tubo de vidrio con el color del tema dentro", "Anel aceso": "Anillo encendido", "O anel de luz se fecha conforme a carga": "El anillo de luz se cierra según la carga", "Curva da blade": "Curva de la blade", "O contorno tem a curva das blades e enche com a cor do tema": "El contorno tiene la curva de las blades y se llena con el color del tema", "Número dentro": "Número dentro", "A porcentagem fica dentro da bateria": "El porcentaje va dentro de la batería", "Feixe de luz": "Haz de luz", "Um feixe de luz embaixo da porcentagem": "Un haz de luz bajo el porcentaje"}); }
+Object.assign(EN, { "guia": "guide", "Baixando o jogo…": "Downloading the game…", "Baixando itens da Oficina…": "Downloading Workshop items…", "Preparando os shaders…": "Preparing shaders…", "Atualizando os dados do jogo…": "Updating game info…", "Sincronizando com a nuvem…": "Syncing with the cloud…", "Verificando os arquivos…": "Verifying files…", "Abrindo o jogo…": "Opening the game…", "Conectando ao Steam…": "Connecting to Steam…", "favoritos, recentes, todos e instalados": "favorites, recent, all and installed", "este jogo não tem": "none in this game", "Vale para o tema. As telas do próprio Steam seguem o idioma escolhido no Steam": "Applies to the theme. Steam's own screens follow the language set in Steam" });
+Object.assign(ES, { "guia": "guía", "Baixando o jogo…": "Descargando el juego…", "Baixando itens da Oficina…": "Descargando artículos de Workshop…", "Preparando os shaders…": "Preparando los shaders…", "Atualizando os dados do jogo…": "Actualizando los datos del juego…", "Sincronizando com a nuvem…": "Sincronizando con la nube…", "Verificando os arquivos…": "Verificando los archivos…", "Abrindo o jogo…": "Abriendo el juego…", "Conectando ao Steam…": "Conectando con Steam…", "favoritos, recentes, todos e instalados": "favoritos, recientes, todos e instalados", "este jogo não tem": "este juego no tiene", "Vale para o tema. As telas do próprio Steam seguem o idioma escolhido no Steam": "Se aplica al tema. Las pantallas propias de Steam siguen el idioma elegido en Steam" });
+EN_RULES.unshift([/^(\d+–\d+) de (\d+)$/, "$1 of $2"]);
 const EN_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const EN_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 function L(s) {
@@ -416,18 +419,48 @@ function totalHours(games) {
   }, 0);
 }
 function achTotals() {
-  return safe(() => {
-    const map = window.appAchievementProgressCache.m_achievementProgress.mapCache;
-    let u = 0, t = 0, g = 0;
-    for (const v of map.values()) { if (v && v.total) { u += v.unlocked || 0; t += v.total; g += 1; } }
-    return { unlocked: u, total: t, games: g };
-  }, { unlocked: 0, total: 0, games: 0 });
+  const l = achGames();
+  return { unlocked: l.reduce((n, g) => n + g.unlocked, 0), total: l.reduce((n, g) => n + g.total, 0), games: l.length };
+}
+// o Steam so guarda o progresso dos jogos que ja apareceram em alguma tela, e a conta ficava faltando quase tudo.
+// Aqui o plugin pede os que faltam pela propria fila do Steam, em grupos (jogados mais recentemente primeiro); ele grava, e nas proximas vezes so vem o que mudou
+let achVer = 0, achWarmBusy = false;
+const achWatch = new Set(), achAsked = new Set();
+function useAchVer() {
+  const [v, setV] = R.useState(achVer);
+  R.useEffect(() => { const l = () => setV(achVer); achWatch.add(l); l(); return () => achWatch.delete(l); }, []);
+  return v;
+}
+async function achWarm() {
+  if (achWarmBusy || !isLive() || !enabledNow || !navigator.onLine || runningApps().length) return;
+  achWarmBusy = true;
+  try {
+    const c = window.appAchievementProgressCache, map = () => (c.m_achievementProgress ? c.m_achievementProgress.mapCache : new Map());
+    if (!c || !c.m_CMInterface || !c.m_mapQueuedCacheMisses) return;
+    const key = (a) => a.appid + ":" + (a.rt_last_time_played || 0);
+    const need = [...window.collectionStore.allGamesCollection.allApps].filter((a) => { const v = map().get(a.appid); return a.app_type !== 1073741824 && !achAsked.has(key(a)) && (!v || (a.rt_last_time_played || 0) > v.cache_time); })
+      .sort((a, b) => (b.rt_last_time_played || 0) - (a.rt_last_time_played || 0));
+    for (let i = 0; i < need.length; i += 50) {
+      if (!isLive() || runningApps().length) return;
+      const part = need.slice(i, i + 50);
+      part.forEach((a) => c.GetAchievementProgress(a.appid));
+      for (let n = 0; n < 80 && c.m_mapQueuedCacheMisses.size; n++) await new Promise((ok) => setTimeout(ok, 100));
+      if (c.m_mapQueuedCacheMisses.size) return; // sem resposta: tenta de novo mais tarde
+      part.forEach((a) => achAsked.add(key(a)));
+      achVer += 1; achWatch.forEach((l) => safe(l));
+      await new Promise((ok) => setTimeout(ok, 250));
+    }
+  } catch (e) { /* o Steam mudou por dentro: fica como era antes */ } finally { achWarmBusy = false; }
+}
+function startAchWarm() {
+  const t = setTimeout(achWarm, 6000), iv = setInterval(() => { if (!isLive()) { clearInterval(iv); return; } achWarm(); }, 180000);
+  return () => { clearTimeout(t); clearInterval(iv); };
 }
 function useProfile(games) {
   const [p, setP] = R.useState(readProfile);
   R.useEffect(() => { const iv = setInterval(() => setP(readProfile()), 8000); return () => clearInterval(iv); }, []);
   const hours = R.useMemo(() => totalHours(games), [games]);
-  const ach = R.useMemo(achTotals, []);
+  const ver = useAchVer(), ach = R.useMemo(achTotals, [ver, games]);
   return { ...p, hours, ach };
 }
 const fmtNum = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, TSEP());
@@ -731,18 +764,25 @@ function achOf(id) {
   return p;
 }
 function Achievements360({ closeModal, start, onBack }) {
-  const [order, setOrder] = R.useState(0), base = R.useMemo(achGames, []);
-  const games = R.useMemo(() => achOrderGames(base, ACH_SORTS.games[order][0]), [order]);
+  // a lista cresce enquanto o Steam responde, mas so com a pessoa ainda no comeco dela: depois disso nada muda de lugar
+  const ver = useAchVer(), idle = R.useRef(true), seen = R.useRef(ver); if (idle.current) seen.current = ver;
+  const [order, setOrder] = R.useState(0), base = R.useMemo(achGames, [seen.current]);
+  const games = R.useMemo(() => achOrderGames(base, ACH_SORTS.games[order][0]), [order, base]);
   const [gi, setGi] = R.useState(() => Math.max(0, 1 + games.findIndex((g) => g.id === start))); // 0 = todos os jogos
   const [ai, setAi] = R.useState(null); // conquista escolhida na grade (null = coluna dos jogos)
-  const [all, setAll] = R.useState([]), [one, setOne] = R.useState({ id: null, list: null }), [ready, setReady] = R.useState(false);
-  const game = gi ? games[gi - 1] : null;
+  const [all, setAll] = R.useState([]), got = R.useRef(new Map()), [one, setOne] = R.useState({ id: null, list: null }), [ready, setReady] = R.useState(false);
+  const game = gi ? games[gi - 1] : null; idle.current = !gi && ai === null;
   R.useEffect(() => {
     let alive = true;
     // "Todos os jogos": vai somando jogo a jogo, como no original
-    (async () => { let acc = []; for (const g of base.filter((x) => x.unlocked).slice(0, 15)) { const l = await achOf(g.id); if (!alive) return; acc = acc.concat(l.filter((a) => a.bAchieved).map((a) => ({ ...a, g }))).sort((a, b) => b.rtUnlocked - a.rtUnlocked); setAll(acc); } if (alive) setReady(true); })();
+    // (todos os jogos com conquista, seis pedidos por vez; a tela e refeita no maximo a cada meio segundo)
+    const todo = base.filter((x) => x.unlocked && !got.current.has(x.id)); let at = 0, last = 0;
+    const show = (end) => { const now = Date.now(); if (!alive || (!end && now - last < 500)) return; last = now; setAll([].concat(...got.current.values()).sort((a, b) => b.rtUnlocked - a.rtUnlocked)); };
+    const run = async () => { while (alive && at < todo.length) { const g = todo[at++], l = await achOf(g.id); if (!alive) return; got.current.set(g.id, l.filter((a) => a.bAchieved).map((a) => ({ ...a, g }))); show(); } };
+    if (!todo.length) { setReady(true); return () => { alive = false; }; }
+    setReady(false); Promise.all([0, 1, 2, 3, 4, 5].map(run)).then(() => { if (alive) { show(true); setReady(true); } });
     return () => { alive = false; };
-  }, []);
+  }, [base]);
   R.useEffect(() => {
     if (!game || one.id === game.id) return undefined;
     let alive = true; setOne({ id: game.id, list: null });
@@ -1611,7 +1651,7 @@ function bat360(level, charging) {
   let bars = "";
   for (let i = 0; i < 4; i++) bars += '<rect x="' + (5 + i * 6.4) + '" y="5" width="5" height="10" rx="1" fill="' + (i < n ? "url(#x3bat-" + (low ? "r" : "g") + ")" : "rgba(255,255,255,.12)") + '"/>';
   const grad = (id, a, b, c) => '<linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + a + '"/><stop offset=".48" stop-color="' + b + '"/><stop offset="1" stop-color="' + c + '"/></linearGradient>';
-  return '<svg width="36" height="20" viewBox="0 0 36 20" aria-label="Bateria" style="display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.55))"><defs>' + grad("x3bat-s", "#ffffff", "#c3c9ce", "#7d858c") + grad("x3bat-g", "#e4ff9a", "#8fd61f", "#4f9a0c") + grad("x3bat-r", "#ffb3a6", "#ef3b24", "#a11508") + "</defs>" +
+  return '<svg width="36" height="20" viewBox="0 0 36 20" aria-label="' + L("Bateria") + '" style="display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.55))"><defs>' + grad("x3bat-s", "#ffffff", "#c3c9ce", "#7d858c") + grad("x3bat-g", "#e4ff9a", "#8fd61f", "#4f9a0c") + grad("x3bat-r", "#ffb3a6", "#ef3b24", "#a11508") + "</defs>" +
     '<rect x="1" y="1" width="31" height="18" rx="5" fill="url(#x3bat-s)"/><rect x="3.4" y="3.4" width="26.2" height="13.2" rx="3" fill="#1b2024"/><path d="M32 6h1.8a1.5 1.5 0 0 1 1.5 1.500v5a1.5 1.5 0 0 1-1.500 1.500H32z" fill="url(#x3bat-s)"/>' + bars +
     '<rect x="3.4" y="3.4" width="26.2" height="5.500" rx="2.500" fill="rgba(255,255,255,.22)"/>' + (charging ? '<path d="M19.500 1.500L11 11h5l-2.500 7.500L22.500 8.500h-5.2z" fill="#fff" stroke="#2b3136" stroke-width="1"/>' : "") + "</svg>";
 }
@@ -2377,7 +2417,7 @@ function achGames() {
     const map = window.appAchievementProgressCache.m_achievementProgress.mapCache, out = [];
     map.forEach((v) => {
       const ov = safe(() => window.appStore.GetAppOverviewByAppID(v.appid), null);
-      if (!ov || !v.total) return;
+      if (!ov || !v.total || (!v.unlocked && !ov.rt_last_time_played && !ov.minutes_playtime_forever)) return; // so os jogos que a pessoa ja comecou, como no 360
       out.push({ id: v.appid, name: String(ov.display_name || v.appid), unlocked: v.unlocked || 0, total: v.total, pct: Math.max(0, Math.min(100, v.percentage || 0)), last: ov.rt_last_time_played || 0, shortcut: ov.app_type === 1073741824 });
     });
     // primeiro os que ja tem alguma conquista, do jogado mais recentemente para o mais antigo
@@ -2473,7 +2513,7 @@ function achViewMica(v) {
       h("div", { style: { display: "flex", gap: 22 } }, orb("#2e9b25", "A", game ? "Selecionar" : "Ver conquistas"), orb("#c2312b", "B", "Voltar")),
       h("div", { style: { display: "flex", gap: 22 } }, orb("#d8b418", "Y", "Mudar ordem"), orb("#2a6fc4", "X", "Página do jogo"))),
     // blades de vidro, como no dashboard Mica
-    blade("blades-size1-left-nf", PL - 119, TABW, 3, 0.32), vlabel(PL - 119 + 54, "guia", H * 0.275),
+    blade("blades-size1-left-nf", PL - 119, TABW, 3, 0.32), vlabel(PL - 119 + 54, guideTab(), H * 0.275),
     blade("blades-size4-header", PL - 72, TABW, 4, 0.5), vlabel(PL - 72 + HEAD_LABEL_X, "conquistas", H * 0.225, { fontWeight: 600 }),
     blade("blades-size1-right-nf", RX - 3, TABW, 5, 0.32),
     h("div", { style: { position: "absolute", left: RX + 28, top: H * 0.17, width: 36, height: 36, zIndex: 6, borderRadius: "50%", overflow: "hidden", border: "2px solid " + accent, boxShadow: "0 0 12px " + accent } }, v.avatar ? h("img", { src: v.avatar, alt: "", style: { width: "100%", height: "100%", objectFit: "cover" } }) : null),
@@ -2483,6 +2523,7 @@ function achViewMica(v) {
 const ACH_SORTS = { games: [["recent", "Jogos por último acesso"], ["name", "Jogos por nome"], ["done", "Jogos por progresso"]], list: [["date", "Conquistas por data"], ["name", "Conquistas por nome"], ["locked", "Bloqueadas primeiro"]] };
 const achOrderGames = (l, k) => l.slice().sort(k === "name" ? (a, b) => a.name.localeCompare(b.name) : k === "done" ? (a, b) => b.pct - a.pct || a.name.localeCompare(b.name) : (a, b) => (b.unlocked ? 1 : 0) - (a.unlocked ? 1 : 0) || b.last - a.last || a.name.localeCompare(b.name));
 const achOrderList = (l, k) => (k === "name" ? l.slice().sort((a, b) => String(a.strName).localeCompare(String(b.strName))) : k === "locked" ? achSort(l).sort((a, b) => (a.bAchieved ? 1 : 0) - (b.bAchieved ? 1 : 0)) : achSort(l));
+const guideTab = () => L("guia"); // dentro das telas abaixo, L e uma medida
 function achViewClassic(v) {
   const { H, games, game, list, sel, detail, sortLabel, clock, gamertag, fontUrl, bladeUrl, darkBlade } = v;
   // a tela e uma blade: painel entre as laminas prata originais (cabecalho da blade a esquerda, aba com o nome a direita), recortado pela silhueta delas
@@ -2556,7 +2597,7 @@ function achViewClassic(v) {
       h("div", { style: { position: "absolute", left: 112, bottom: 14, display: "flex", flexDirection: "column", gap: 4, color: "#fff", textShadow: "0 1px 2px rgba(0,0,0,.7)" } }, hint("#d8b418", "Y", "Mudar ordem"), hint("#2a6fc4", "X", "Página do jogo")),
       h("div", { style: { position: "absolute", right: 92, bottom: 14, display: "flex", flexDirection: "column", gap: 4, alignItems: "flex-end", color: "#fff", textShadow: "0 1px 2px rgba(0,0,0,.7)" } }, hint("#c2312b", "B", "Voltar", true), hint("#2e9b25", "A", "Selecionar", true))),
     // laminas: a esquerda a aba "guia" e o cabecalho da blade; a direita a aba com o nome do jogador e o anel de luz
-    blade("blades-size1-left-nf", PL - 119, TABW, 3), vlabel(PL - 119 + 54, "guia", H * 0.275),
+    blade("blades-size1-left-nf", PL - 119, TABW, 3), vlabel(PL - 119 + 54, guideTab(), H * 0.275),
     blade("blades-size4-header", PL - 72, TABW, 4), vlabel(PL - 72 + HEAD_LABEL_X, "conquistas", H * 0.225),
     blade("blades-size1-right-nf", RX - 3, TABW, 5),
     h("div", { style: { position: "absolute", left: RX + 35, top: H * 0.205, width: 22, height: 22, borderRadius: "50%", zIndex: 6, background: "conic-gradient(from -90deg,#63c723 0 25%,#7f878c 0 100%)", WebkitMask: "radial-gradient(circle,transparent 38%,#000 42%)" } }),
@@ -2564,7 +2605,8 @@ function achViewClassic(v) {
 }
 function AchScreen({ closeModal }) {
   const st = useSettings();
-  const games = R.useMemo(() => achGames(), []);
+  const ver = useAchVer(), idle = R.useRef(true), seen = R.useRef(ver); if (idle.current) seen.current = ver;
+  const games = R.useMemo(() => achGames(), [seen.current]);
   const [game, setGame] = R.useState(null);
   const [list, setList] = R.useState(null);
   const [gsel, setGsel] = R.useState(0);
@@ -2574,6 +2616,7 @@ function AchScreen({ closeModal }) {
   const mica = st.style === "mica";
   const gamertag = R.useMemo(() => safe(() => String(readProfile().name), "Perfil"), []);
   safe(() => ensureBladeTextures()); // textura das blades (composta em segundo plano; a tela redesenha quando fica pronta)
+  idle.current = !game && !gsel;
   const okKind = game ? "list" : "games", sortNow = ACH_SORTS[okKind][order[okKind]];
   const gamesNow = achOrderGames(games, ACH_SORTS.games[order.games][0]);
   const listNow = !list ? list : achOrderList(list, ACH_SORTS.list[order.list][0]);
@@ -2810,7 +2853,7 @@ function useShots(active) {
 const albumUrl = (a) => safe(() => { const ap = window.appStore, ov = ap.GetAppOverviewByAppID(a.id); return [].concat(ap.GetCachedAlbumCoverURLs(ov) || [], ap.GetAlbumCoverURLsForApp(ov) || [])[0]; }, null) || artUrl(a);
 function achPanel(byId) {
   return safe(() => [...window.appAchievementProgressCache.m_achievementProgress.mapCache.values()].filter((v) => v && v.total && v.unlocked && byId.get(v.appid))
-    .sort((a, b) => b.percentage - a.percentage).slice(0, 10).map((v) => ({ key: "a" + v.appid, game: byId.get(v.appid), done: v.unlocked, total: v.total, pct: Math.round(v.percentage), run: () => openGame(byId.get(v.appid)) })), []);
+    .sort((a, b) => b.percentage - a.percentage).map((v) => ({ key: "a" + v.appid, game: byId.get(v.appid), done: v.unlocked, total: v.total, pct: Math.round(v.percentage), run: () => openGame(byId.get(v.appid)) })), []);
 }
 // o que mostrar em cada linha: { kind, title, cols, per, list } (so listas podem ser percorridas com X) ou null (fica a previa de antes)
 function classicPanel(blade, it, c) {
@@ -3036,7 +3079,22 @@ function hookCovers() {
 }
 let qamScaled = false;
 function qamHookOk() { return !!(qamHook && qamHook.box.isConnected && qamHook.slide.isConnected && qamHook.slide.ownerDocument.defaultView); }
-function qamUnhook() { if (qamHook) safe(() => qamHook.obs.disconnect()); qamHook = null; }
+function qamUnhook() { if (qamHook) safe(() => { qamHook.obs.disconnect(); if (qamHook.size) qamHook.size.disconnect(); qamHook.box.style.removeProperty("height"); }); qamHook = null; }
+// teclado aberto com o menu rapido (conversa com um amigo): o vidro e a blade do menu ficam na frente da tela inteira e tapavam o teclado,
+// e o Steam conta com o teclado dele, mais baixo que o nosso: a janela da conversa cobria a fileira dos numeros.
+// O vidro e a janela passam a terminar onde o teclado comeca
+function kbRoom() {
+  safe(() => {
+    const doc = mainDoc(), kb = doc && doc.querySelector('[id="virtual keyboard"]'), el = doc && doc.getElementById("x3b-qamstrip"), box = qamHookOk() ? qamHook.box : null;
+    const on = kb && enabledNow && settingsNow.skin !== false, r = on ? kb.getBoundingClientRect() : null, y = r && r.height > 80 ? r.top : 0;
+    const clip = y ? "inset(0px 0px " + Math.max(0, doc.defaultView.innerHeight - y).toFixed(1) + "px 0px)" : "";
+    if (el && el.dataset.kb !== clip) { el.style.clipPath = clip; el.dataset.kb = clip; }
+    if (!box) return;
+    const h = y ? y - box.offsetTop : 0, was = parseFloat(box.style.height) || 0;
+    if (h > 90) { if (Math.abs(h - was) > .4) box.style.setProperty("height", h.toFixed(2) + "px", "important"); }
+    else if (was) box.style.removeProperty("height");
+  });
+}
 function qamHookUp() {
   if (qamHookOk()) return true;
   qamUnhook();
@@ -3060,7 +3118,12 @@ function qamHookUp() {
     if (!slide) return false;
     const obs = new (doc.defaultView.MutationObserver)(() => { if (!isLive()) { obs.disconnect(); return; } qamFollow(); });
     [box, slide].forEach((e) => obs.observe(e, { attributes: true, attributeFilter: ["class"] }));
-    qamHook = { box, slide, obs };
+    // a tela encolhe na hora em que o teclado entra ou sai
+    const page = doc.getElementById("GamepadUI_Full_Root"), RO = doc.defaultView.ResizeObserver;
+    const size = page && RO ? new RO(() => { if (!isLive()) { size.disconnect(); return; } kbRoom(); }) : null;
+    if (size) size.observe(page);
+    qamHook = { box, slide, obs, size };
+    kbRoom();
     return true;
   }, false);
 }
@@ -3117,6 +3180,7 @@ function QamWatch() {
     if (!fn) return undefined;
     let live = true;
     const tick = async () => {
+      kbRoom();
       if (qamHookOk()) { const n = qamHookLeft(); if (n !== qamLeftNow) { qamLeftNow = n; syncQamStrip(true); } return; }
       const x = await safe(() => fn(), -1);
       if (qamHookOk()) return;
@@ -3185,6 +3249,7 @@ function syncQamStrip(open) {
     el.style.left = qamLeftNow !== null ? qamLeftNow - peek + "px" : "calc(100vw - " + (348 + peek) + "px)";
     el.style.top = top;
     if (el.dataset.k !== out) { el.innerHTML = out; el.dataset.k = out; }
+    kbRoom();
   });
 }
 
@@ -4799,7 +4864,9 @@ function hideTopCss(st) {
 // com o teclado aberto sobre uma janela de confirmacao (ex.: codigo do modo familia), o Steam escurece so ate o alto do teclado:
 // a faixa do teclado recebe o mesmo escurecimento, e as dicas de botoes da tela inicial saem de tras / do lado dele
 function kbModalCss(dim) {
-  return "html body:has(.ModalOverlayContent.active) [id=\"virtual keyboard\"]{background:" + dim + " !important;backdrop-filter:blur(10px) !important;-webkit-backdrop-filter:blur(10px) !important}\n" +
+  // os tres :not vencem a regra que deixa transparente a caixa do teclado do tema
+  const KB = "[id=\"virtual keyboard\"]:not(#x3a):not(#x3b):not(#x3c)";
+  return "html body:has(.ModalOverlayContent.active) " + KB + ",html.x3b-qam body " + KB + "{background:" + dim + " !important;backdrop-filter:blur(10px) !important;-webkit-backdrop-filter:blur(10px) !important}\n" +
     // o teclado ampliado passa um pouco do alto da caixa dele, que no Steam corta o excesso
     "html body [id=\"virtual keyboard\"]{overflow:visible !important}\nhtml body div:has(>[id=\"virtual keyboard\"]){overflow:visible !important;position:relative !important;z-index:7000 !important}\n" +
     "html body:has([id=\"virtual keyboard\"]) :is(.x3md-hints,.x3b-dhints){visibility:hidden !important}\n";
@@ -6645,10 +6712,12 @@ function syncBack(on, stat) {
   backGame = null;
 }
 let launchFx = null, launchAct = null, launchSkip = 0;
-// etapa atual, com o texto do proprio Steam (ja no idioma dele)
+// etapa atual, com o texto do proprio Steam; se o tema esta em outro idioma que o do Steam, com os textos daqui
+const LAUNCH_STEPS = { Starting: "Iniciando…", DownloadingDepots: "Baixando o jogo…", DownloadingWorkshop: "Baixando itens da Oficina…", ProcessingShaderCache: "Preparando os shaders…", UpdatingAppInfo: "Atualizando os dados do jogo…", SynchronizingCloud: "Sincronizando com a nuvem…",
+  VerifyingFiles: "Verificando os arquivos…", CreatingProcess: "Abrindo o jogo…", WaitingGameWindow: "Abrindo o jogo…", ConnectingToSteam: "Conectando ao Steam…" };
 function launchStep(f) {
   if (launchAct) safe(() => window.SteamClient.Apps.GetGameActionDetails(launchAct, (r) => { if (r && r.strActionName === "LaunchApp") f.act = r; }));
-  const r = f.act || {}, task = String(r.strTaskName || ""), T = (k) => safe(() => window.LocalizationManager.LocalizeString("#LaunchApp_Action_" + k), "");
+  const r = f.act || {}, task = String(r.strTaskName || ""), T = (k) => LANG === langFromSteam(steamLang) ? safe(() => window.LocalizationManager.LocalizeString("#LaunchApp_Action_" + k), "") : LAUNCH_STEPS[k] ? L(LAUNCH_STEPS[k]) + (/^(Downloading|ProcessingSh)/.test(k) ? " %1$s%" : "") : "";
   const done = Number(r.numDone ?? r.strNumDone) || 0, all = Number(r.numTotal ?? r.strNumTotal) || 0, pct = all > 0 && done <= all ? Math.floor(done * 100 / all) : 0;
   let s = "", p = null;
   if (/^(DownloadingDepots|DownloadingWorkshop|DelayLaunch|ProcessingShaderCache)$/.test(task)) { s = T(task).replace("%1$s", pct); if (all > 0) p = pct / 100; }
@@ -6908,6 +6977,16 @@ function chatFitCss() {
   return "html body " + P + "{margin-left:" + cut + " !important;width:calc(100vw - " + cut + ") !important;max-width:none !important;box-sizing:border-box !important}\n" +
     "html body " + P + ">.Panel>.Panel:last-child{-webkit-mask-image:none !important;mask-image:none !important;min-width:0 !important;max-width:none !important}\n";
 }
+// com o teclado aberto o menu rapido fica com uns 165 px de altura: os icones da coluna encolhem para nao ficarem um em cima do outro
+function kbRailCss(st) {
+  const T = ".BasicUI>.Panel ._3rjuhFM0LL6GjUamku12u6 ._1S76C3gQf4oOTbLdTMVH0m";
+  return "@media (max-height:300px){" + T + " :is(svg,img){width:min(16px,9.7vh) !important;height:min(16px,9.7vh) !important}" +
+    (st.style === "modern" ? "" : T + T.slice(T.lastIndexOf(".")) + "{height:calc(11.5vh - 2px) !important;margin:1px 0 !important}") + "}\n" +
+    // botao de enviar com texto escrito: na cor do tema, no lugar do quadrado azul do Steam
+    "html body .BasicUI .tab_Friends .chatEntry form button[type=submit]:not([disabled]){background:" + (st.style === "classic" ? "linear-gradient(180deg,#fff,#d3d8da)" : st.style === "modern" ? mPal(st).acc : skinPal(st).accent) +
+    " !important;clip-path:" + (st.style === "classic" ? "inset(5px round 5px)" : "circle(17px at 50% 50%)") + "}\n" +
+    "html body .BasicUI .tab_Friends .chatEntry form button[type=submit]:not([disabled]) svg{width:20px !important;height:20px !important;color:" + (st.style === "classic" ? "#1d2419" : "#fff") + " !important}\n";
+}
 // teclado: folha propria, que continua valendo com um jogo aberto (a do resto do tema sai) e nao e refeita junto com as telas.
 // Assim o teclado ja nasce pronto, sem mostrar antes o do Steam
 const isKbRule = (l) => l.includes("virtual keyboard");
@@ -6952,7 +7031,7 @@ function applySkin() {
     const kbCss = mainOn || (on && st.kbLook !== "steam") ? cls(full.filter(isKbRule).join("\n")) : "";
     const css = mainOn ? cls(full.filter((l) => !isKbRule(l)).join("\n") + cfgLookCss(st) + DECKY_ROW_CSS + "#x3b-ginfo{transition:opacity .2s}\nhtml.x3b-launch #x3b-ginfo{opacity:0}\nhtml body .P_AlEAb9tP0lcq1K5lA_z{background:transparent !important}\nhtml body .P_AlEAb9tP0lcq1K5lA_z ._2pEfNHw1jpQ-{color:rgba(255,255,255,.88) !important;text-shadow:0 1px 3px rgba(0,0,0,.55)}\n" + safe(() => roundCss(st), "")) : "";
     syncCfgBars();
-    const menuCss = on ? GAME_TOAST_CSS + cls(skinCss(st, "menu") + GAME_PANEL_CSS + chatLookCss(st) + qamGameCss(st)) + railCss(st) + chatFitCss() + ".BasicUI:not(.QAMFriendExpanded) .SteamDeckChats{opacity:0 !important}\n" + (st.style === "modern" ? ".nYSRqsISvko-:not(.K5gxAOC-Crk-){transform:translate(" + (348 + QAM_PEEK) + "px) !important}\n.nYSRqsISvko-.Zvt57afU2Ro-:not(.K5gxAOC-Crk-){transform:translate(" + (854 + QAM_PEEK) + "px) !important}\n" : st.footer === false ? ".nYSRqsISvko-:not(.K5gxAOC-Crk-){transform:translate(" + (348 + QL.peek) + "px) !important}\n.nYSRqsISvko-.Zvt57afU2Ro-:not(.K5gxAOC-Crk-){transform:translate(" + (854 + QL.peek) + "px) !important}\n" : "") : "";
+    const menuCss = on ? GAME_TOAST_CSS + cls(skinCss(st, "menu") + GAME_PANEL_CSS + chatLookCss(st) + qamGameCss(st) + kbRailCss(st)) + railCss(st) + chatFitCss() + ".BasicUI:not(.QAMFriendExpanded) .SteamDeckChats{opacity:0 !important}\n" + (st.style === "modern" ? ".nYSRqsISvko-:not(.K5gxAOC-Crk-){transform:translate(" + (348 + QAM_PEEK) + "px) !important}\n.nYSRqsISvko-.Zvt57afU2Ro-:not(.K5gxAOC-Crk-){transform:translate(" + (854 + QAM_PEEK) + "px) !important}\n" : st.footer === false ? ".nYSRqsISvko-:not(.K5gxAOC-Crk-){transform:translate(" + (348 + QL.peek) + "px) !important}\n.nYSRqsISvko-.Zvt57afU2Ro-:not(.K5gxAOC-Crk-){transform:translate(" + (854 + QL.peek) + "px) !important}\n" : "") : "";
     const doc = mainDoc();
     hudHideSync();
     if (doc && doc.head && doc.body) {
@@ -8166,6 +8245,7 @@ function startSkin() {
   const stopPageSound = startPageSound();
   const stopFriendsSide = startFriendsSide();
   const stopGameInfo = startGameInfo();
+  const stopAchWarm = startAchWarm();
   const stopLibArt = startLibArt();
   const stopLaunchFx = startLaunchFx();
   let unhook = installButtonHooks();
@@ -8178,11 +8258,12 @@ function startSkin() {
   const l = () => applySkin();
   sListeners.add(l); listeners.add(l);
   const iv = setInterval(() => { if (!isLive()) { clearInterval(iv); return; } if (!safe(() => window.DFL.Router.WindowStore.GamepadUIMainWindowInstance.__x3bOrig, null)) unhook = installButtonHooks(); applySkin(); syncQamStrip(!!safe(() => mainDoc().documentElement.classList.contains("x3b-qam"), false)); }, 3000);
-  return () => { clearInterval(iv); clearInterval(mm); safe(() => lifeReg.unregister()); stopLaunchFx(); stopPad(); stopAch(); stopFriendOnline(); stopEco(); stopBattery(); stopDownloadNotice(); stopSteamNotif(); stopOverlayPad(); stopNotifSound(); stopSaver(); stopSteamSaver(); stopHud(); stopPageSound(); stopGameInfo(); stopLibArt(); stopFriendsSide(); unhook(); sListeners.delete(l); listeners.delete(l); skinOff(); };
+  return () => { clearInterval(iv); clearInterval(mm); stopAchWarm(); safe(() => lifeReg.unregister()); stopLaunchFx(); stopPad(); stopAch(); stopFriendOnline(); stopEco(); stopBattery(); stopDownloadNotice(); stopSteamNotif(); stopOverlayPad(); stopNotifSound(); stopSaver(); stopSteamSaver(); stopHud(); stopPageSound(); stopGameInfo(); stopLibArt(); stopFriendsSide(); unhook(); sListeners.delete(l); listeners.delete(l); skinOff(); };
 }
 function skinOff() {
   safe(() => {
     steamDocs().forEach((d) => safe(() => { ["x3b-hud-native", "x3b-skin-dlg"].forEach((i) => { const e = d.getElementById(i); if (e) e.remove(); }); }));
+    qamUnhook();
     const doc = mainDoc();
     stopFog();
     if (doc) {
@@ -8207,7 +8288,7 @@ function HomeSwitch({ original }) {
   const on = useEnabled();
   const st = useSettings();
   if (!on) return h(R.Fragment, null, original);
-  return h(Boundary, { key: st.style === "modern" ? "modern" : "blades", fallback: original }, h(st.style === "modern" ? ModernDash : Dashboard, null));
+  return h(Boundary, { key: (st.style === "modern" ? "modern" : "blades") + LANG, fallback: original }, h(st.style === "modern" ? ModernDash : Dashboard, null));
 }
 
 // ---------- luzes RGB dos analogicos ----------
@@ -8379,6 +8460,14 @@ function RgbScreen({ rgb, onClose, D }) {
 }
 
 // ---------- painel do menu rapido ----------
+// depois de uma atualizacao, o Decky continua mostrando o painel da versao anterior ate a pessoa sair dele, e o que se escolhia ali (como o idioma)
+// nao chegava na versao nova. O painel mostra sempre o da versao que esta valendo
+function QamHost() {
+  const [, tick] = R.useState(0), cur = safe(() => window.__x3bQam, null) || QamPanel;
+  R.useEffect(() => { const iv = setInterval(() => { if ((window.__x3bQam || QamPanel) !== cur) tick((n) => n + 1); }, 700); return () => clearInterval(iv); }, [cur]);
+  return R.createElement(cur, null);
+}
+safe(() => { window.__x3bQam = QamPanel; });
 function QamPanel() {
   const on = useEnabled();
   const st = useSettings();
@@ -8401,7 +8490,7 @@ function QamPanel() {
       rgbShow ? row(h(D.ToggleField, { label: "Luzes RGB", checked: !!rgb.enabled, onChange: (v) => rgbStore.set({ enabled: v }) })) : null,
       rgbShow ? row(h(D.ToggleField, { label: "Sync RGB", description: RGB_SYNC_DESC, checked: !!rgb.sync, onChange: rgbSetSync })) : null,
       rgbShow ? row(h(D.ButtonItem, { layout: "below", description: "Efeito, cor e brilho", autoFocus: rgbBack.current, onClick: () => setRgbOpen(true) }, "Configurar RGB")) : null,
-      row(h(D.DropdownItem, { label: "Idioma / Language", rgOptions: opt([["auto", "Automático (idioma do Steam)"], ["pt", "Português (Brasil)"], ["en", "English"], ["es", "Español"]]), selectedOption: st.lang || "auto", onChange: (o) => setSetting("lang", o && o.data !== undefined ? o.data : o) })),
+      row(h(D.DropdownItem, { label: "Idioma / Language", description: "Vale para o tema. As telas do próprio Steam seguem o idioma escolhido no Steam", rgOptions: opt([["auto", "Automático (idioma do Steam)"], ["pt", "Português (Brasil)"], ["en", "English"], ["es", "Español"]]), selectedOption: st.lang || "auto", onChange: (o) => setSetting("lang", o && o.data !== undefined ? o.data : o) })),
       row(h(D.DropdownItem, { label: "Relógio", rgOptions: opt([["24", "24 horas"], ["12", "12 horas (AM/PM)"]]), selectedOption: st.clock12 === true ? "12" : "24", onChange: (o) => setSetting("clock12", (o && o.data !== undefined ? o.data : o) === "12") })),
       row(h(D.ToggleField, { label: "Sons do tema", description: "Efeitos sonoros ao navegar nas blades e menus", checked: st.sounds !== false, onChange: (v) => setSetting("sounds", v) })),
       row(h(D.DropdownItem, { label: "Capas da biblioteca", rgOptions: opt(COVER_OPTS.map((o) => [o[0], o[1]])), selectedOption: coverOpt(st)[0], onChange: (o) => setSetting("libCovers", String(o && o.data !== undefined ? o.data : o)) })),
@@ -8413,7 +8502,7 @@ function QamPanel() {
       row(h(D.ToggleField, { label: "Guia central nos botões Steam e ...", description: "Abre o Guia no lugar dos menus laterais (o menu rápido e o Decky continuam no Guia)", checked: st.guide !== false, onChange: (v) => setSetting("guide", v) })),
       row(h(D.ToggleField, { label: "Moldura nas telas do Steam", description: "Faixas de vidro e fundo da seção", checked: st.frame !== false, onChange: (v) => setSetting("frame", v) })),
       row(h(D.DropdownItem, { label: "Telas do Steam", rgOptions: opt([["auto", "Automático (blades, menus sem blades)"], ["menu", "Sempre só o fundo"], ["blades", "Blades nas bordas (menus sem blades)"]]), selectedOption: st.frameMode || "auto", onChange: pick("frameMode") })),
-      row(h(D.DropdownItem, { label: "Estilo", rgOptions: opt([["classic", "Clássico (Xbox 360)"], ["mica", "Mica (vidro)"], ["modern", "Moderno (novo)"]].map(([id, label]) => [id, h("span", { style: { display: "inline-flex", alignItems: "center", gap: 10 } }, themeIcon(id), label)])), selectedOption: st.style, onChange: pick("style") })),
+      row(h(D.DropdownItem, { key: "estilo" + LANG, label: "Estilo", rgOptions: opt([["classic", "Clássico (Xbox 360)"], ["mica", "Mica (vidro)"], ["modern", "Moderno (novo)"]].map(([id, label]) => [id, h("span", { style: { display: "inline-flex", alignItems: "center", gap: 10 } }, themeIcon(id), label)])), selectedOption: st.style, onChange: pick("style") })),
       st.style === "modern" ? row(h(D.ToggleField, { label: "Moderno: Jogos em vitrine", description: "Destaques, categorias e uma fileira que rola. Desligado, volta a grade da biblioteca", checked: st.modernShelf !== false, onChange: (v) => setSetting("modernShelf", v) })) : null,
       st.style === "modern" ? row(h(D.ButtonItem, { layout: "below", description: "Em uso: " + mColors(st).name, onClick: () => { safe(() => window.DFL.Navigation.CloseSideMenus()); setTimeout(openColors, 250); } }, "Moderno: escolher cor")) : null,
       st.style === "modern" ? row(h(D.ToggleField, { label: "Moderno: efeito Mica", description: "Blades e blocos de vidro, arte do jogo atrás das telas e brilho na cor de destaque", checked: st.modernMica !== false, onChange: (v) => setSetting("modernMica", v) })) : null,
@@ -8463,7 +8552,7 @@ export default definePlugin(() => {
   return {
     name: NAME,
     titleView: h("div", { className: safe(() => window.DFL.staticClasses.Title, "") }, NAME),
-    content: h(QamPanel, null),
+    content: h(QamHost, null),
     icon: h("span", { style: { fontWeight: 700 } }, "X"),
     onDismount() {
       safe(() => closeMyGames()); safe(closeAnims);
