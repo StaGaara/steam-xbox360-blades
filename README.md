@@ -33,6 +33,8 @@ Sempre gostei do dashboard Blades e quis ter essa sensação no meu portátil. E
 - **Animações (com prévia ao vivo):** estilos de volume e bateria por tema em *Efeitos e sons* no painel do Decky
 - **Teclado em 6 materiais:** Pérola, Grafite, Cor do tema, Vidro, Neon e Chatpad (com o botão **Experimente aqui**)
 - **Luzes RGB + reativas (ROG Ally, Ally X e Xbox Ally):** efeitos em **Configurar RGB**, **Sync RGB** e luzes que reagem a conquistas, amigos, downloads e bateria fraca
+- **Novo painel no Decky + ícone anel de luz:** opções organizadas em 8 blocos com ícones, atalho *"Temas e ajustes"* na blade Sistema e novo ícone com o anel de luz e botão de ligar
+- **Visual refeito e navegação:** Clássico ainda mais fiel ao 360 (faixas, cantos, bateria, Configurações, confirmações/modo família prateados e página do jogo); menu do botão Steam redesenhado no Moderno; menu Ligar/Desligar, busca e pedidos de amizade refeitos nos 3 temas; menu central (Guia) removido (o botão Steam abre o menu do Steam com a cara do tema e `"..."` abre o menu rápido com o Decky)
 - **Relógio, sons, tamanho do texto e idiomas:** 24h/12h (AM/PM), controle de sons, escala de texto, suporte a **PT-BR, Inglês e Espanhol**, e backup automático de configurações
 
 ### 📥 Como instalar
@@ -82,6 +84,8 @@ I've always loved the Blades dashboard and wanted that feeling on my handheld. T
 - **Animations (with live preview):** per-theme volume and battery OSD styles under *Effects & sounds* in Decky
 - **Keyboard in 6 materials:** Pearl, Graphite, Theme color, Glass, Neon, and Chatpad (with a **Try it here** field)
 - **RGB & reactive stick lights (ROG Ally, Ally X & Xbox Ally):** effects in **Configure RGB**, **Sync RGB**, plus reactive alerts for achievements, friends, downloads, and low battery
+- **New Decky panel & Ring-of-Light icon:** settings organized into 8 icon blocks, *"Themes & settings"* shortcut in the System blade, and new Ring-of-Light power button plugin icon
+- **Visual overhaul & navigation:** Classic closer to original 360 (bars, corners, battery, Settings, silver confirmation/family dialogs, game page); redesigned Modern Steam menu; revamped Power menu, search bar & friend requests across all 3 themes; central Guide menu removed (Steam button opens theme-styled Steam menu, `"..."` opens Decky Quick Access Menu)
 - **Clock, sounds, text scaling & languages:** 24h/12h (AM/PM) clock, UI sound toggle, text scaling, **English, PT-BR & Español** support, and automatic settings backup
 
 ### 📥 Installation
