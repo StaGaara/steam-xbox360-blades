@@ -4,6 +4,9 @@ Injeta (ou remove) o CSS do estilo nas janelas do menu principal e do menu rapid
 paginas separadas e que o frontend do plugin nao alcanca. Usa a porta de depuracao local do Steam
 (a mesma que o CSS Loader usa).
 """
+import tempfile
+import shutil
+import filecmp
 import asyncio
 import base64
 import hashlib
@@ -52,8 +55,12 @@ CLEAN_JS = (
     "try{const o=JSON.parse(localStorage.getItem('x360blades.steamNotif')||'null'),s=window.settingsStore;"
     "if(o&&s){Object.keys(o).forEach(k=>{if(k[0]==='b'){if(s.friendSettings&&typeof s.friendSettings[k]==='boolean')s.UpdateFriendSetting(k,o[k])}else s.GetClientSetting(k)[1](o[k])});"
     "localStorage.removeItem('x360blades.steamNotif')}}catch(e){}"
+    "try{const o=JSON.parse(localStorage.getItem('x360blades.bootMovie')||'null'),s=window.settingsStore;"
+    "if(o&&s){const g=k=>s.GetClientSetting(k);if(/Xbox360Blades-/.test(g('startup_movie_local_path')[0]||'')){"
+    "g('startup_movie_id')[1](o.id||'');g('startup_movie_local_path')[1](o.path||'');if(o.shuffle)g('startup_movie_shuffle')[1](true)}"
+    "localStorage.removeItem('x360blades.bootMovie')}}catch(e){}"
     "document.querySelectorAll('style[data-x3b-kb-off]').forEach(s=>{s.disabled=false;s.removeAttribute('data-x3b-kb-off')});"
-    "const ids=['x3b-skin','x3b-kb','x3b-skin-dlg','x3b-skin-bg','x3b-frame','x3b-inset','x3b-qamstrip','x3b-guide-css','x3b-toast','x3b-toast-css','x3b-ach','x3b-ach-css','x3b-hudm','x3b-hudm-css','x3b-lfx','x3b-lfx-css','x3b-gametoast-css','x3b-saver-css','x3b-hud','x3b-hud-css','x3b-hud-native','x3b-notice','x3b-notice-css','x3b-ginfo','x3b-web','x3b-fog'];"
+    "const ids=['x3b-skin','x3b-kb','x3b-skin-dlg','x3b-skin-bg','x3b-frame','x3b-inset','x3b-qamstrip','x3b-guide-css','x3b-toast','x3b-toast-css','x3b-ach','x3b-ach-fx','x3b-ach-css','x3b-hudm','x3b-hudm-css','x3b-lfx','x3b-lfx-css','x3b-gametoast-css','x3b-saver-css','x3b-hud','x3b-hud-css','x3b-hud-native','x3b-notice','x3b-notice-css','x3b-ginfo','x3b-web','x3b-fog'];"
     "ids.forEach(i=>{document.querySelectorAll('#'+i).forEach(e=>e.remove())});document.querySelectorAll('.x3b-cfgbars').forEach(e=>e.remove());"
     "document.querySelectorAll('[data-x3g]').forEach(e=>{e.removeAttribute('data-x3g');"
     "['background-color','background-image','border-radius','box-shadow'].forEach(p=>e.style.removeProperty(p))});"
@@ -67,7 +74,7 @@ CLEAN_JS = (
     "try{if(window.__x3bGuideDev&&window.__x3bGuideDev.back)window.__x3bGuideDev.back()}catch(e){}"
     "if(purge){window.__x3bLoad='removido';"
     "Object.keys(window).filter(k=>k.indexOf('__x3b')===0&&k!=='__x3bLoad').forEach(k=>{try{delete window[k]}catch(e){}});"
-    "try{Object.keys(localStorage).filter(k=>k!=='x360blades.steamNotif'&&(k.indexOf('x360blades')===0||k.indexOf('x3b')===0)).forEach(k=>localStorage.removeItem(k))}catch(e){}}"
+    "try{Object.keys(localStorage).filter(k=>k!=='x360blades.steamNotif'&&k!=='x360blades.bootMovie'&&(k.indexOf('x360blades')===0||k.indexOf('x3b')===0)).forEach(k=>localStorage.removeItem(k))}catch(e){}}"
     "}catch(e){}return 1})(%s)"
 )
 # visual das paginas da loja/comunidade. Roda antes de a pagina aparecer (Page.addScriptToEvaluateOnNewDocument) e tambem na que ja estiver aberta;
@@ -253,6 +260,8 @@ RGB_SOFT = ("strobe", "comet", "flash", "fire", "xbox") + tuple(RGB_THEMES)
 RGB_EFFECTS = tuple(RGB_HW_MODE) + RGB_SOFT
 RGB_SIDES = {"all": (1, 2, 3, 4), "left": (1, 2), "right": (3, 4)}
 RGB_FPS = 15
+# avisos nas luzes: quanto dura cada um (s) e a ordem de importancia (um aviso nao corta outro mais importante)
+RGB_EVENTS = {"friend": (1.8, 0), "download": (2.8, 1), "ach": (4.6, 2), "rare": (6.0, 3), "battery": (4.0, 4)}
 
 _ROOT = os.geteuid() == 0
 if _ROOT:
@@ -327,6 +336,7 @@ class RgbLeds:
         self.cfg = {"enabled": False, "r": 0, "g": 120, "b": 255, "brightness": 80, "effect": "solid", "speed": 50, "zone": "all",
                     "sync": False, "colors": ["#46d62c"]}  # Sync RGB: as cores do tema em uso, enviadas pelo painel
         self.tint = None
+        self.event = None  # aviso em curso: (tipo, cores, inicio)
 
     def load(self):
         try:
@@ -422,6 +432,7 @@ class RgbLeds:
             self.task = None
         if force:
             self.mode = None
+        self.event = None
         c = self.cfg
         sides = RGB_SIDES[c["zone"]]
         if not c["enabled"]:
@@ -481,10 +492,72 @@ class RgbLeds:
         pos = (t * (0.5 + 1.5 * pace)) % 1 * len(sides)
         return {z: self.scaled(max(0.0, 1 - ((pos - i) % len(sides)) / 1.6)) for i, z in enumerate(sides)}
 
+    def soft(self):
+        """A luz escolhida e desenhada quadro a quadro aqui (as outras, o proprio aparelho anima)."""
+        return self.cfg["sync"] or self.cfg["effect"] in RGB_SOFT
+
+    def react(self, kind, colors):
+        """Aviso nas luzes (conquista, amigo...): toca uma vez e volta ao que estava. Com as luzes desligadas nada acontece."""
+        c = self.cfg
+        if kind not in RGB_EVENTS or not c["enabled"] or not c["brightness"]:
+            return False
+        now = time.monotonic()
+        if self.event and now - self.event[2] < RGB_EVENTS[self.event[0]][0] and RGB_EVENTS[self.event[0]][1] >= RGB_EVENTS[kind][1]:
+            return False
+        tones = [_led(x) for x in colors or () if isinstance(x, str) and re.fullmatch("#[0-9a-fA-F]{6}", x)][:2] or [(20, 255, 0)]
+        if not self.task or self.task.done():
+            if self.mode != "solid" and not self.begin(3, self.zones({})):
+                return False
+            self.mode = None
+            self.event = (kind, tones, now)
+            self.task = asyncio.get_running_loop().create_task(self.animate())
+        self.event = (kind, tones, now)
+        return True
+
+    def event_frame(self, kind, tones, t):
+        """Cor de cada zona no instante t do aviso. Tudo sobe e desce devagar, no maximo 2 vezes por segundo (seguro para fotossensiveis)."""
+        sides = RGB_SIDES[self.cfg["zone"]]
+        a, b = tones[0], tones[-1]
+        n = len(sides)
+        if kind == "battery":  # vermelho que respira
+            return {z: self.scaled(math.sin(math.pi * t) ** 2, (255, 0, 0)) for z in sides}
+        if kind == "friend":  # um pulso so
+            return {z: self.scaled(math.sin(math.pi * min(1.0, t / 1.8)) ** 2, a) for z in sides}
+        if kind == "download":  # as zonas enchem uma a uma e o anel todo pulsa
+            tail = 0.65 + 0.35 * math.cos(2 * math.pi * max(0.0, t - 1.4))
+            return {z: self.scaled(max(0.0, min(1.0, t * n / 1.2 - i)) * tail, _blend(tones, i / n)) for i, z in enumerate(sides)}
+        spin = 3.6 if kind == "rare" else 2.6
+        if t < spin:  # o anel gira, cada vez mais rapido, e vai se enchendo de luz
+            pos = (0.9 * t + 0.28 * t * t) * n / 2
+            floor = 0.55 * (t / spin) ** 2
+            return {z: self.scaled(max(floor, 1 - min((pos - i) % n, (i - pos) % n) / 1.2), _blend(tones, i / n + t * 0.2)) for i, z in enumerate(sides)}
+        k = 0.5 + 0.5 * math.cos(2 * math.pi * (t - spin) * (1.5 if kind == "rare" else 1))
+        if kind == "rare":  # brilhos brancos, um lado de cada vez
+            return {z: self.scaled(1.0, tuple(x + (255 - x) * 0.85 * (k if i % 2 else 1 - k) for x in (a, b)[i % 2])) for i, z in enumerate(sides)}
+        return {z: self.scaled(0.55 + 0.45 * k, _blend(tones, i / n)) for i, z in enumerate(sides)}
+
+    def blended(self, t):
+        """Quadro com o aviso por cima da luz normal, entrando e saindo sem corte."""
+        if not self.event:
+            return self.frame(t)
+        kind, tones, since = self.event
+        at, total = time.monotonic() - since, RGB_EVENTS[kind][0]
+        if at >= total:
+            self.event = None
+            return self.frame(t) if self.soft() else None
+        base = self.frame(t) if self.soft() else {z: self.scaled() for z in RGB_SIDES[self.cfg["zone"]]}
+        k = max(0.0, min(1.0, at / 0.25, (total - at) / 0.6))
+        return {z: tuple(_clamp8(x + (y - x) * k) for x, y in zip(base.get(z, (0, 0, 0)), c)) for z, c in self.event_frame(kind, tones, at).items()}
+
     async def animate(self):
         start, last = time.monotonic(), None
         while True:
-            packets = self.zones(self.frame(time.monotonic() - start))
+            colors = self.blended(time.monotonic() - start)
+            if colors is None:  # acabou o aviso e a luz normal e do proprio aparelho: devolve a ela
+                self.task = None
+                self.apply(force=True)
+                return
+            packets = self.zones(colors)
             if packets != last and not self.write([*packets, _packet(0x5D, 0xB5)]):
                 return
             last = packets
@@ -515,6 +588,46 @@ class RgbLeds:
 
 
 _rgb = RgbLeds()
+
+
+# videos de abertura (um por tema): o Steam lista os que estao nesta pasta em Configuracoes > Personalizacao > Video de Inicializacao
+BOOT_SRC = os.path.join(os.path.dirname(os.path.realpath(__file__)), "dist", "assets", "boot")
+BOOT_FILES = ("Xbox360Blades-Classico.webm", "Xbox360Blades-Mica.webm", "Xbox360Blades-Moderno.webm")
+STEAM_DIR = os.path.join(_HOME, ".local", "share", "Steam")
+BOOT_DIR = os.path.join(STEAM_DIR, "config", "uioverrides", "movies")
+
+def _boot_copy():
+    """Copia so o que falta ou mudou. O plugin roda como root: os arquivos ficam do dono da pasta do Steam."""
+    owner = os.stat(STEAM_DIR)
+    parts = [os.path.dirname(BOOT_DIR), BOOT_DIR]
+    for folder in parts:
+        if not os.path.isdir(folder):
+            os.mkdir(folder)
+            os.chown(folder, owner.st_uid, owner.st_gid)
+    for name in BOOT_FILES:
+        src, dst = os.path.join(BOOT_SRC, name), os.path.join(BOOT_DIR, name)
+        if os.path.isfile(dst) and filecmp.cmp(src, dst, shallow=False):
+            continue
+        fd, tmp = tempfile.mkstemp(prefix=".x3b-", dir=BOOT_DIR)
+        try:
+            with os.fdopen(fd, "wb") as out, open(src, "rb") as data:
+                shutil.copyfileobj(data, out)
+                os.fchmod(out.fileno(), 0o644)
+                os.fchown(out.fileno(), owner.st_uid, owner.st_gid)
+            os.replace(tmp, dst)
+        except BaseException:
+            if os.path.exists(tmp):
+                os.unlink(tmp)
+            raise
+    return True
+
+def _boot_remove():
+    for name in BOOT_FILES:
+        for path in (name, name.replace(".webm", ".jpg")):
+            try:
+                os.unlink(os.path.join(BOOT_DIR, path))
+            except OSError:
+                pass
 
 
 def _calm_reader():
@@ -607,6 +720,52 @@ def _store_items(block):
     return out[:10]
 
 
+# porcentagem mundial das conquistas, guardada em disco por uma semana (muda muito devagar)
+PCT_URL = "https://api.steampowered.com/ISteamUserStats/GetGlobalAchievementPercentagesForApp/v2/?gameid=%d"
+PCT_FILE = os.path.join(_SETTINGS_DIR, "achievements.json")
+PCT_TTL = 7 * 86400
+_pct = {"data": None}
+
+
+async def _global_pct(appids):
+    if _pct["data"] is None:
+        try:
+            with open(PCT_FILE, encoding="utf8") as f:
+                _pct["data"] = json.load(f)
+        except (OSError, ValueError):
+            _pct["data"] = {}
+        if not isinstance(_pct["data"], dict):
+            _pct["data"] = {}
+    data, now, gate = _pct["data"], time.time(), asyncio.Semaphore(6)
+
+    async def one(session, appid):
+        async with gate:
+            try:
+                async with session.get(PCT_URL % appid, ssl=ctx) as response:
+                    if response.status == 200:
+                        raw = await response.json(content_type=None)
+                        rows = (raw.get("achievementpercentages") or {}).get("achievements") or []
+                        data[str(appid)] = {"at": now, "pct": {str(x["name"]): round(float(x["percent"]), 1) for x in rows}}
+                    elif response.status in (400, 403, 404):  # jogo sem conquistas publicas: nao pergunta de novo tao cedo
+                        data[str(appid)] = {"at": now, "pct": {}}
+            except Exception:
+                pass  # sem internet: fica o que ja havia
+
+    need = [a for a in appids if now - (data.get(str(a)) or {}).get("at", 0) > PCT_TTL]
+    if need:
+        ctx = _ssl_context()
+        async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=10)) as session:
+            await asyncio.gather(*(one(session, a) for a in need))
+        try:
+            os.makedirs(_SETTINGS_DIR, exist_ok=True)
+            with open(PCT_FILE + ".tmp", "w", encoding="utf8") as f:
+                json.dump(data, f, separators=(",", ":"))
+            os.replace(PCT_FILE + ".tmp", PCT_FILE)
+        except OSError:
+            pass
+    return {str(a): data[str(a)]["pct"] for a in appids if str(a) in data}
+
+
 class Plugin:
     async def store_featured(self, lang: str = "brazilian") -> dict:
         """Ofertas, mais vendidos, lancamentos e em breve (com capa e preco), guardados por 30 minutos."""
@@ -658,6 +817,14 @@ class Plugin:
         self._runner = runner
 
     # modo jogo (gamescope) ou modo desktop
+    async def boot_videos(self) -> bool:
+        """Deixa os videos de abertura dos temas na pasta de videos locais do Steam."""
+        try:
+            return await asyncio.to_thread(_boot_copy)
+        except Exception as e:
+            decky.logger.warning("abertura: %s", e)
+            return False
+
     async def game_mode(self) -> bool:
         for pid in os.listdir("/proc"):
             if pid.isdigit():
@@ -710,6 +877,7 @@ class Plugin:
     async def _uninstall(self):
         # plugin removido: apaga todos os resquicios do tema e das configuracoes em todas as janelas do Steam
         _apart(lambda: self.cleanup_all(True), 2.5)
+        _boot_remove()
 
     async def undress_web(self):
         """Tira o visual das paginas da loja/comunidade abertas (as proximas ja vem sem: o script morre com a ligacao)."""
@@ -796,6 +964,14 @@ class Plugin:
         _rgb.apply()
         _rgb.save()
         return _rgb.state()
+
+    async def rgb_react(self, kind, colors=None) -> bool:
+        """Aviso nas luzes: "ach", "rare", "friend", "download" ou "battery", nas cores do tema."""
+        return _rgb.react(kind, colors)
+
+    async def ach_global(self, appids) -> dict:
+        """Porcentagem de jogadores com cada conquista, por jogo. Consulta publica do Steam: vai so o codigo do jogo, nada da pessoa."""
+        return await _global_pct([a for a in appids if isinstance(a, int) and a > 0][:40])
 
     async def rgb_theme(self, colors, keep=True) -> bool:
         """Sync RGB: recebe as cores do tema (uma ou duas, "#rrggbb"); a animacao em curso passa para elas sozinha."""
