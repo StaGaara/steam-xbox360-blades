@@ -1,12 +1,12 @@
 # Xbox 360 Blades — Steam / Decky Loader
 
-![Version](https://img.shields.io/badge/version-2.70.0-107C10?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-2.72.0-107C10?style=for-the-badge)
 ![Platform](https://img.shields.io/badge/Decky%20Loader-SteamOS%20%7C%20Windows%20(exp.)-1b2838?style=for-the-badge)
 ![License](https://img.shields.io/badge/license-GPL--3.0-blue?style=for-the-badge)
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-Apoiar%20%2F%20Support-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/stagaaractba)
 [![YouTube](https://img.shields.io/badge/YouTube-STA%20Gaara-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=32swnB-BU8s)
 
-[🇧🇷 Português](#-português) • [🇺🇸 English](#-english) • [🎬 Vídeo](#-vídeo--video-showcase) • [📸 Imagens](#-imagens--visual-showcase) • [📥 Download (v2.70.0)](https://github.com/StaGaara/steam-xbox360-blades/releases/latest)
+[🇧🇷 Português](#-português) • [🇺🇸 English](#-english) • [🎬 Vídeo](#-vídeo--video-showcase) • [📸 Imagens](#-imagens--visual-showcase) • [📥 Download (v2.72.0)](https://github.com/StaGaara/steam-xbox360-blades/releases/latest)
 
 ---
 
@@ -24,6 +24,7 @@ Sempre gostei do dashboard Blades e quis ter essa sensação no meu portátil. E
 
 ### Extras
 
+- **Imagem de fundo (~/Pictures/Blades):** use uma imagem sua atrás das blades além do vídeo (com escurecimento automático quando a imagem for clara)
 - **Vídeos de abertura por tema:** ao entrar no Big Picture, toca um vídeo exclusivo para o tema ativo — esfera de pérola no verde (Clássico), esfera de vidro (Mica) e ônix com luz (Moderno), com opção de fixar um ou deixar em *"Não alterar"* sem precisar do Animation Changer
 - **Primeiros passos:** guia rápido em 4 etapas na primeira instalação para configurar estilo, cor, luzes, sons e teclado vendo a mudança na hora
 - **Perfil completo:** horas jogadas, jogos mais jogados, conquistas mais raras e jogos 100% (cartão prata/dourado no Clássico, vidro no Mica e arte do jogo favorito no Moderno)
@@ -34,7 +35,7 @@ Sempre gostei do dashboard Blades e quis ter essa sensação no meu portátil. E
 - **Teclado em 6 materiais:** Pérola, Grafite, Cor do tema, Vidro, Neon e Chatpad (com o botão **Experimente aqui**)
 - **Luzes RGB + reativas (ROG Ally, Ally X e Xbox Ally):** efeitos em **Configurar RGB**, **Sync RGB** e luzes que reagem a conquistas, amigos, downloads e bateria fraca
 - **Novo painel no Decky + ícone anel de luz:** opções organizadas em 8 blocos com ícones, atalho *"Temas e ajustes"* na blade Sistema e novo ícone com o anel de luz e botão de ligar
-- **Visual refeito e navegação:** Clássico ainda mais fiel ao 360 (faixas, cantos, bateria, Configurações, confirmações/modo família prateados e página do jogo); menu do botão Steam redesenhado no Moderno; menu Ligar/Desligar, busca e pedidos de amizade refeitos nos 3 temas; menu central (Guia) removido (o botão Steam abre o menu do Steam com a cara do tema e `"..."` abre o menu rápido com o Decky)
+- **Visual refeito e navegação:** blades mais perto das bordas para dar mais largura a jogos e capas; Clássico ainda mais fiel ao 360 (faixas transparentes sobre fundo/vídeo, cantos, bateria, Configurações, confirmações/modo família prateados e página do jogo); menu do botão Steam redesenhado no Moderno; menu Ligar/Desligar, busca e pedidos de amizade refeitos nos 3 temas; menu central (Guia) removido (o botão Steam abre o menu do Steam com a cara do tema e `"..."` abre o menu rápido com o Decky)
 - **Relógio, sons, tamanho do texto e idiomas:** 24h/12h (AM/PM), controle de sons, escala de texto, suporte a **PT-BR, Inglês e Espanhol**, e backup automático de configurações
 
 ### 📥 Como instalar
@@ -75,6 +76,7 @@ I've always loved the Blades dashboard and wanted that feeling on my handheld. T
 
 ### Extras
 
+- **Custom background image (~/Pictures/Blades):** use your own image behind the blades in addition to video (auto-dimmed when bright so text stays readable)
 - **Per-theme boot videos:** plays a matching startup video for your active theme — pearl sphere in Classic green, glass sphere in Mica, and onyx with light in Modern (configurable in Decky without needing Animation Changer)
 - **First-run setup:** quick 4-step onboarding to pick theme, color, lights, sounds, and keyboard with live preview
 - **Full Profile screen:** playtime, most-played games, rarest achievements, and 100% completions (Silver/Gold card in Classic, glass in Mica, favorite game art in Modern)
@@ -85,7 +87,7 @@ I've always loved the Blades dashboard and wanted that feeling on my handheld. T
 - **Keyboard in 6 materials:** Pearl, Graphite, Theme color, Glass, Neon, and Chatpad (with a **Try it here** field)
 - **RGB & reactive stick lights (ROG Ally, Ally X & Xbox Ally):** effects in **Configure RGB**, **Sync RGB**, plus reactive alerts for achievements, friends, downloads, and low battery
 - **New Decky panel & Ring-of-Light icon:** settings organized into 8 icon blocks, *"Themes & settings"* shortcut in the System blade, and new Ring-of-Light power button plugin icon
-- **Visual overhaul & navigation:** Classic closer to original 360 (bars, corners, battery, Settings, silver confirmation/family dialogs, game page); redesigned Modern Steam menu; revamped Power menu, search bar & friend requests across all 3 themes; central Guide menu removed (Steam button opens theme-styled Steam menu, `"..."` opens Decky Quick Access Menu)
+- **Visual overhaul & navigation:** blades closer to screen edges for wider game lists & covers; Classic closer to original 360 (transparent bars over video/image backgrounds, corners, battery, Settings, silver confirmation/family dialogs, game page); redesigned Modern Steam menu; revamped Power menu, search bar & friend requests across all 3 themes; central Guide menu removed (Steam button opens theme-styled Steam menu, `"..."` opens Decky Quick Access Menu)
 - **Clock, sounds, text scaling & languages:** 24h/12h (AM/PM) clock, UI sound toggle, text scaling, **English, PT-BR & Español** support, and automatic settings backup
 
 ### 📥 Installation
@@ -214,7 +216,7 @@ Os avisos (e sons) de conquista e de amigo do Steam são desligados, no lugar do
 Fazem parte dos temas e ficam sempre ligados: barra de cima escondida, informações na página do jogo, tela de conquistas, substituição dos avisos do Steam, avisos de bateria fraca, de amigo online, de amigo jogando e de download concluído, a animação de conquista, as animações do Moderno, o som ao abrir um jogo e o indicador de volume.
 
 ## Outros recursos
-- Cores (inclusive blades **Preto brilhante**), texturas das blades, uma cor por blade e **vídeo de fundo** (arquivos em `Vídeos/Blades`).
+- Cores (inclusive blades **Preto brilhante**), texturas das blades, uma cor por blade e **vídeo ou imagem de fundo** (vídeos em `Vídeos/Blades` e imagens em `Imagens/Blades`, ou seja, `~/Videos/Blades` e `~/Pictures/Blades`). Com um deles no fundo, as faixas de cima e de baixo do Clássico ficam bem mais transparentes.
 - **Primeiros passos:** na primeira instalação, quatro passos curtos para escolher o estilo, a cor, as luzes, os sons e o teclado, vendo a mudança na hora. Dá para rever pelo painel do Decky, em **Ver os primeiros passos**.
 - **Downloads:** a página de downloads com a cara de cada tema: anel de luz no Clássico, blade de vidro que enche no Mica e arte do jogo no Moderno. **A** pausa ou continua, ou passa um jogo da fila na frente; **Y** abre a página original do Steam.
 - **Resgatar código:** na blade marketplace, abre a janela do próprio Steam para ativar um jogo com o código de produto, no estilo de cada tema. O código vai direto para o Steam: o plugin não lê nem guarda. No Steam, a mesma opção fica em Configurações → Biblioteca → Adicionar jogo.

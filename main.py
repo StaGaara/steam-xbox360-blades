@@ -40,6 +40,16 @@ SETTINGS_FILE = os.path.join(_SETTINGS_DIR, "settings.json")
 VIDEO_DIR = os.path.join(_HOME, "Videos", "Blades")
 VIDEO_PORT = 1338
 VIDEO_EXT = (".mp4", ".webm", ".m4v", ".ogv", ".mov")
+# imagens de fundo: arquivos em ~/Pictures/Blades, servidos em http://127.0.0.1:1338/i/<arquivo>
+IMAGE_DIR = os.path.join(_HOME, "Pictures", "Blades")
+IMAGE_EXT = (".jpg", ".jpeg", ".png", ".webp", ".gif")
+
+def _own_dir(folder):
+    """Cria a pasta da pessoa; o plugin roda como root, entao ela passa a ser do dono da pasta pessoal."""
+    if not os.path.isdir(folder):
+        os.makedirs(folder, exist_ok=True)
+        owner = os.stat(_HOME)
+        os.chown(folder, owner.st_uid, owner.st_gid)
 
 DEBUG = "http://127.0.0.1:8080"
 TITLES = ("QuickAccess_", "MainMenu_", "notificationtoasts_")
@@ -790,7 +800,8 @@ class Plugin:
         _applied.clear()
         self._runner = None
         try:
-            os.makedirs(VIDEO_DIR, exist_ok=True)
+            _own_dir(VIDEO_DIR)
+            _own_dir(IMAGE_DIR)
             await self._start_video_server()
         except Exception:
             pass
@@ -801,9 +812,10 @@ class Plugin:
 
     async def _start_video_server(self):
         async def handler(request):
+            image = request.path.startswith("/i/")
             name = os.path.basename(request.match_info["name"])
-            path = os.path.join(VIDEO_DIR, name)
-            if not name.lower().endswith(VIDEO_EXT) or not os.path.isfile(path):
+            path = os.path.join(IMAGE_DIR if image else VIDEO_DIR, name)
+            if not name.lower().endswith(IMAGE_EXT if image else VIDEO_EXT) or not os.path.isfile(path):
                 raise web.HTTPNotFound()
             resp = web.FileResponse(path)
             resp.headers["Access-Control-Allow-Origin"] = "*"
@@ -811,6 +823,7 @@ class Plugin:
 
         app = web.Application()
         app.router.add_get("/v/{name}", handler)
+        app.router.add_get("/i/{name}", handler)
         runner = web.AppRunner(app)
         await runner.setup()
         await web.TCPSite(runner, "127.0.0.1", VIDEO_PORT).start()
@@ -863,8 +876,16 @@ class Plugin:
     async def list_videos(self) -> list:
         """Videos disponiveis em ~/Videos/Blades (so os formatos que o Steam toca)."""
         try:
-            os.makedirs(VIDEO_DIR, exist_ok=True)
+            _own_dir(VIDEO_DIR)
             return sorted(f for f in os.listdir(VIDEO_DIR) if f.lower().endswith(VIDEO_EXT) and not f.startswith("."))
+        except Exception:
+            return []
+
+    async def list_images(self) -> list:
+        """Imagens disponiveis em ~/Pictures/Blades."""
+        try:
+            _own_dir(IMAGE_DIR)
+            return sorted(f for f in os.listdir(IMAGE_DIR) if f.lower().endswith(IMAGE_EXT) and not f.startswith("."))
         except Exception:
             return []
 
